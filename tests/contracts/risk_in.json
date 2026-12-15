@@ -1,0 +1,94 @@
+{
+  "additionalProperties": false,
+  "description": "One way the feature could fail, scored the way an FMEA scores it.",
+  "properties": {
+    "category": {
+      "default": "functional",
+      "description": "One of: security, performance, reliability, data, usability, accessibility, functional. Anything else is read as functional.",
+      "maxLength": 40,
+      "title": "Category",
+      "type": "string"
+    },
+    "cause": {
+      "default": "",
+      "description": "Why it would happen.",
+      "maxLength": 600,
+      "title": "Cause",
+      "type": "string"
+    },
+    "effect": {
+      "default": "",
+      "description": "What the user suffers when it happens.",
+      "maxLength": 600,
+      "title": "Effect",
+      "type": "string"
+    },
+    "how_bad": {
+      "default": 3,
+      "description": "How bad it is if it happens, 1 to 5. 5 is the worst.",
+      "maximum": 5,
+      "minimum": 1,
+      "title": "How Bad",
+      "type": "integer"
+    },
+    "how_hard_to_notice": {
+      "default": 3,
+      "description": "How hard it would be to notice, 1 to 5. 5 means it could happen and nobody would find out.",
+      "maximum": 5,
+      "minimum": 1,
+      "title": "How Hard To Notice",
+      "type": "integer"
+    },
+    "how_likely": {
+      "default": 3,
+      "description": "How likely it is to happen, 1 to 5. 5 is near certain.",
+      "maximum": 5,
+      "minimum": 1,
+      "title": "How Likely",
+      "type": "integer"
+    },
+    "id": {
+      "default": "",
+      "description": "Your id for this risk, such as \"R1\".",
+      "maxLength": 40,
+      "title": "Id",
+      "type": "string"
+    },
+    "linked_criteria": {
+      "description": "The criterion ids this risk belongs to, such as [\"AC-2\"].",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Linked Criteria",
+      "type": "array"
+    },
+    "test_idea": {
+      "default": "",
+      "description": "One line saying what a test for this would do.",
+      "maxLength": 600,
+      "title": "Test Idea",
+      "type": "string"
+    },
+    "tested_by": {
+      "description": "The test ids you believe already reach this risk. The check reads those tests and will disagree if their words do not match what the risk says goes wrong.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 300,
+      "title": "Tested By",
+      "type": "array"
+    },
+    "title": {
+      "description": "The failure, in one line.",
+      "maxLength": 300,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "title": "RiskIn",
+  "type": "object"
+}
