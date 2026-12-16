@@ -58,8 +58,14 @@ def test_the_saved_answer_still_matches(name):
     )
 
 
+# Not a frozen answer: the inputs of the live run of 2026-12-16, which the
+# ship_check and false-alarm tests read. It has no "output" to compare.
+RAW_INPUTS = {"coupon_run_2026_12_16"}
+
+
 def test_no_saved_answer_is_left_behind():
-    assert {path.stem for path in GOLDEN_DIR.glob("*.json")} == set(GOLDEN)
+    found = {path.stem for path in GOLDEN_DIR.glob("*.json")} - RAW_INPUTS
+    assert found == set(GOLDEN)
 
 
 # ── the findings these fixtures exist for ────────────────────────────────

@@ -54,9 +54,9 @@ def test_the_header_and_the_table():
         "",
         f"**Story:** {STORY}",
         f"**Checked:** 2 of 3 · {date.today().isoformat()}",
-        # 2 of 4 points: fine plus needs fixing, and the cap bites
-        # nothing this low.
-        "**Grade:** F — 2 of 4 points",
+        # 2 of 6 points: fine, needs fixing, and a third check nobody ran,
+        # which scores 0 of 2 rather than being left out of the sum.
+        "**Grade:** F — 2 of 6 points",
         "",
         "| Check | Status | Summary |",
         "|---|---|---|",

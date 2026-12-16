@@ -78,11 +78,81 @@ def test_an_accepted_risk_scores_the_same_as_check_this() -> None:
     assert accepted.letter == checked.letter
 
 
-def test_a_check_that_never_ran_is_not_counted_either_way() -> None:
-    """Two checks fine out of two is full marks, however many never ran."""
+def test_a_check_that_never_ran_scores_nothing_and_still_counts() -> None:
+    """A live run was graded A+ off two checks of seven. Not done is not fine.
+
+    The old rule left a missing check out of the sum, so two checks fine read
+    exactly like seven checks fine. Every check counts now, and one that did
+    not run is worth 0 of 2.
+    """
     grade = grade_for(report(["pass", "pass", "not_checked", "not_checked"]))
-    assert (grade.points, grade.max_points, grade.percent) == (4, 4, 100)
-    assert len(grade.lines) == 2
+    assert (grade.points, grade.max_points, grade.percent) == (4, 8, 50)
+    assert grade.letter == "F"
+    assert grade.not_done == 2
+    assert len(grade.lines) == 4
+    assert "2 checks not done yet count as 0." in grade.reason
+
+
+def test_two_fine_and_five_missing_is_an_f_not_an_a() -> None:
+    """The run of 2026-12-16, which the old rule graded A+."""
+    grade = grade_for(
+        report(["pass", "pass"] + ["not_checked"] * 5, verdict="ship_with_risks")
+    )
+    assert (grade.letter, grade.points, grade.max_points) == ("F", 4, 14)
+    assert grade.not_done == 5
+
+
+def test_a_check_that_cannot_run_from_here_is_left_out_of_the_sum() -> None:
+    """The two-reader check needs an AI key, so MCP is not marked down for it."""
+    made = report(["pass", "pass"] + ["not_checked"] * 5, verdict="ship_with_risks")
+    named = ShipReport(
+        verdict=made.verdict,
+        verdict_reason="",
+        items=[
+            item("clarity", "pass", "How clear the story is"),
+            item("coverage", "pass", "Criteria with a test"),
+            item("duel", "not_checked", "Two-reader check"),
+            item("depth", "not_checked", "How well tested"),
+            item("risks", "not_checked", "High risks without a test"),
+            item("automation", "not_checked", "Automation"),
+            item("matrix", "not_checked", "Test matrix"),
+        ],
+        counts=made.counts,
+        checked=2,
+    )
+    grade = grade_for(named, left_out=frozenset({"duel"}))
+    assert (grade.points, grade.max_points, grade.not_done) == (4, 12, 4)
+    assert not any("Two-reader" in line for line in grade.lines)
+
+
+def test_all_seven_fine_says_nothing_about_missing_checks() -> None:
+    grade = grade_for(report(["pass"] * 7))
+    assert (grade.letter, grade.points, grade.max_points) == ("A+", 14, 14)
+    assert grade.not_done == 0
+    assert grade.reason == "A+ — 14 of 14 points."
+    assert "not done" not in grade.reason
+
+
+def test_one_missing_check_is_said_in_the_singular() -> None:
+    grade = grade_for(report(["pass", "pass", "not_checked"]))
+    assert grade.not_done == 1
+    assert "1 check not done yet counts as 0." in grade.reason
+
+
+def test_a_check_that_did_not_run_gets_its_own_line() -> None:
+    made = report(["pass", "not_checked"])
+    named = ShipReport(
+        verdict=made.verdict,
+        verdict_reason="",
+        items=[
+            item("clarity", "pass", "How clear the story is"),
+            item("matrix", "not_checked", "Test matrix"),
+        ],
+        counts=made.counts,
+        checked=1,
+    )
+    grade = grade_for(named)
+    assert "Test matrix: not done yet (0 of 2)" in grade.lines
 
 
 def test_no_check_ran_means_no_grade() -> None:

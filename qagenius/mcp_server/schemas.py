@@ -15,7 +15,7 @@ import hashlib
 import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SCHEMA_VERSION = "1.0"
 
@@ -42,7 +42,8 @@ LABEL_MAX = 24
 
 TestKind = Literal["normal", "wrong input", "at the limit", "unusual"]
 ProblemKind = Literal[
-    "limit", "gap", "copy", "weak", "depth", "clarity", "epic", "missing"
+    "limit", "wrong", "gap", "copy", "weak", "depth", "clarity", "epic",
+    "missing",
 ]
 Level = Literal["high", "medium", "low"]
 Decision = Literal["Ready", "Release with known risks", "Not ready"]
@@ -489,6 +490,39 @@ class ShipIn(ToolIn):
         ),
         max_length=MAX_RISKS,
     )
+    framework: Literal[
+        "",
+        "playwright-ts",
+        "playwright-js",
+        "playwright-py",
+        "cypress",
+        "selenium-py",
+        "selenium-java",
+    ] = Field(
+        default="",
+        description=(
+            "What the automation is written with. Needed only when you send "
+            "code_files."
+        ),
+    )
+    code_files: list[CodeFileIn] = Field(
+        default_factory=list,
+        description=(
+            "The automation files for these tests. Send them and the "
+            "automation check runs. Leave them out and it says not done yet, "
+            "never fine."
+        ),
+        max_length=MAX_CODE_FILES,
+    )
+
+    @model_validator(mode="after")
+    def _framework_with_code(self) -> "ShipIn":
+        """Files with no framework cannot be checked, so say that plainly."""
+        if self.code_files and not self.framework:
+            raise ValueError(
+                "Say which framework the code_files are written with."
+            )
+        return self
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -508,6 +542,8 @@ class Problem(Strict):
     kind: ProblemKind = Field(
         description=(
             "limit: a number two places disagree about, or nobody decided. "
+            "wrong: a test whose own data breaks the rule it says it checks, "
+            "so it cannot pass however the code behaves. "
             "gap: something a senior tester always checks that no test does. "
             "copy: two tests that are the same test. "
             "weak: a test whose expected result cannot be judged true or false. "
@@ -619,6 +655,12 @@ class GradeOut(Strict):
     lines: list[str] = Field(
         default_factory=list,
         description="One line per check, saying what it scored and why.",
+    )
+    not_done: int = Field(
+        default=0,
+        description=(
+            "How many checks in this grade did not run. Each one scored 0."
+        ),
     )
 
 

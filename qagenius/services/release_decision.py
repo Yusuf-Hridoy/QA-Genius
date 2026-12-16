@@ -16,6 +16,13 @@ def decide_release(inputs: ShipInputs) -> ShipReport:
     return compute_ship_report(inputs)
 
 
-def release_grade(report: ShipReport) -> Grade | None:
-    """The letter for a report, or None when no check ran at all."""
-    return grade_for(report)
+def release_grade(
+    report: ShipReport, left_out: frozenset[str] = frozenset()
+) -> Grade | None:
+    """The letter for a report, or None when no check ran at all.
+
+    `left_out` names the checks that cannot run from this door, so they are
+    neither scored nor counted. The website leaves it empty; ship_check over
+    MCP leaves out the two-reader check, which needs an AI key.
+    """
+    return grade_for(report, left_out=left_out)

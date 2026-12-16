@@ -249,6 +249,23 @@ def _cap_amount(text: str) -> tuple[str, float] | None:
     return None
 
 
+# QA-Genius writes the sentence below itself, to say where a cap starts
+# biting. A real agent copied that answer back into the context on its next
+# call, and the limit reader took its own arithmetic for a new rule from the
+# team: a $5000 limit nobody had ever written. One regex, next to the words
+# it matches, so the two can never drift apart.
+OWN_CAP_EXPLANATION = re.compile(r"cap starts at a[^.]*order", re.IGNORECASE)
+# A sentence that works a sum out in front of you — "10% of $500 = $50" —
+# is explaining a rule, not stating one.
+_ARITHMETIC = re.compile(r"\d[\d.,%$\u20ac\u00a3\s]*=\s*\S*\d")
+
+
+def explains_arithmetic(sentence: str) -> bool:
+    """Is this sentence showing the working, rather than stating a rule?"""
+    said = str(sentence or "")
+    return bool(OWN_CAP_EXPLANATION.search(said) or _ARITHMETIC.search(said))
+
+
 def cap_boundary(criteria: list[Criterion]) -> Boundary | None:
     """Where a "percentage off, up to $30" rule stops being a percentage.
 

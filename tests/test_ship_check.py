@@ -689,3 +689,34 @@ def test_the_two_desks_count_untested_high_risks_the_same_way():
     assert radar.counts["untested_high"] == len(loose_risks(radar.risks, "high")) == 2
     assert item.summary.startswith("2 high risks untested or weak")
     assert item.status == "fail"
+
+
+# ── the code-only clarity read, and the website that does not use it ─────────
+
+
+def test_the_website_clarity_row_stays_not_checked_without_the_ai_read():
+    """The website has an AI key, so its clarity row waits for the real score."""
+    report = compute_ship_report(
+        ShipInputs(
+            story="As a shopper I want the discount code to apply quickly.",
+            criteria=CRITERIA,
+        )
+    )
+    clarity = next(item for item in report.items if item.id == "clarity")
+    assert clarity.status == "not_checked"
+    assert "Story check" in clarity.summary
+
+
+def test_the_code_read_fills_the_clarity_row_when_asked_for():
+    report = compute_ship_report(
+        ShipInputs(
+            story="As a shopper I want the discount code to apply quickly.",
+            criteria=CRITERIA,
+            clarity_from_code=True,
+        )
+    )
+    clarity = next(item for item in report.items if item.id == "clarity")
+    assert clarity.status == "warn"
+    assert clarity.summary.startswith("Code read: 1 unclear word (quickly)")
+    assert "the criteria pin it down" in clarity.summary
+    assert clarity.details[0].startswith("quickly — say ")

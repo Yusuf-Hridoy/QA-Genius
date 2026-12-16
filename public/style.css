@@ -1927,6 +1927,7 @@ svg.next-mark{color:var(--ok-line)}
   letter-spacing:.02em;margin-right:8px}
 .ship-banner-actions{margin-top:16px}
 .grade-points{margin:0;font-size:13px;font-weight:500}
+.grade-missed{margin:0;font-size:13px;color:var(--muted);text-align:center}
 
 /* While the verdict is being worked out: the shape of it, not a blank. */
 .ship-banner.ship-working{background:var(--card-2)}

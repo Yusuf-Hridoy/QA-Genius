@@ -94,26 +94,8 @@
   "output": {
     "schema_version": "1.0",
     "tool": "review_tests",
-    "summary": "13 to fix (2 high) · 5 criteria · 5 tests",
+    "summary": "11 to fix · 5 criteria · 5 tests",
     "problems": [
-      {
-        "id": "L-b225",
-        "kind": "limit",
-        "level": "high",
-        "says": "AC-1 covers \"more than $50\" and AC-2 covers \"less than $50\". Nobody says what happens at exactly $50. Decide, then add it to a criterion.",
-        "fix": "Settle the number in the criterion, then make the test agree with it.",
-        "criteria": [],
-        "tests": []
-      },
-      {
-        "id": "L-b66f",
-        "kind": "limit",
-        "level": "high",
-        "says": "The context says \"at least $50\" (so exactly $50 works) but AC-1 says \"more than $50\" (so exactly $50 doesn't). Decide which is right.",
-        "fix": "Settle the number in the criterion, then make the test agree with it.",
-        "criteria": [],
-        "tests": []
-      },
       {
         "id": "G-92db",
         "kind": "gap",

@@ -1,5 +1,29 @@
 {
   "$defs": {
+    "CodeFileIn": {
+      "additionalProperties": false,
+      "description": "One file of automation code.",
+      "properties": {
+        "content": {
+          "description": "The whole file, exactly as it is written.",
+          "maxLength": 204800,
+          "title": "Content",
+          "type": "string"
+        },
+        "path": {
+          "description": "Where the file lives, such as \"tests/checkout.spec.ts\".",
+          "maxLength": 400,
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ],
+      "title": "CodeFileIn",
+      "type": "object"
+    },
     "CriterionIn": {
       "additionalProperties": false,
       "description": "One acceptance criterion: one rule the feature has to obey.",
@@ -246,6 +270,15 @@
       "title": "Accepted",
       "type": "array"
     },
+    "code_files": {
+      "description": "The automation files for these tests. Send them and the automation check runs. Leave them out and it says not done yet, never fine.",
+      "items": {
+        "$ref": "#/$defs/CodeFileIn"
+      },
+      "maxItems": 30,
+      "title": "Code Files",
+      "type": "array"
+    },
     "context": {
       "default": "",
       "description": "Anything else that decides the answer: limits, rules.",
@@ -261,6 +294,21 @@
       "maxItems": 60,
       "title": "Criteria",
       "type": "array"
+    },
+    "framework": {
+      "default": "",
+      "description": "What the automation is written with. Needed only when you send code_files.",
+      "enum": [
+        "",
+        "playwright-ts",
+        "playwright-js",
+        "playwright-py",
+        "cypress",
+        "selenium-py",
+        "selenium-java"
+      ],
+      "title": "Framework",
+      "type": "string"
     },
     "matrix_summary": {
       "anyOf": [

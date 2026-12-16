@@ -70,7 +70,9 @@ every high risk with no test.
 5. Use plan_matrix to work out which browsers and devices to run on.
 6. If you write automation, call check_code.
 7. Finish with ship_check. Show the user its report link and the \
-ask_the_po questions.
+ask_the_po questions. For a full ship_check, also send risks (score them \
+with score_risks first), matrix_summary (from plan_matrix) and your \
+automation code_files. Every check you leave out counts as 0 in the grade.
 
 Four rules:
 

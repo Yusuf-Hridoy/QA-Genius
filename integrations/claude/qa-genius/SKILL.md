@@ -25,7 +25,10 @@ a suite is finished — it tells you what is missing and what is wrong.
 5. **`plan_matrix`** — when it matters which browsers, devices or roles
    the suite runs on.
 6. **`check_code`** — if you wrote or changed automation.
-7. **`ship_check`** — last. Give the user its `report_link`.
+7. **`ship_check`** — last. Send everything you have: `risks` from step 4,
+   `matrix_summary` from step 5, and your automation in `code_files` with
+   `framework`. Every check you leave out counts as 0 in the grade. Give
+   the user its `report_link`.
 
 Steps 5 and 6 are skippable when the story does not call for them. Steps
 1, 3 and 7 are not.
@@ -82,10 +85,11 @@ know.
 - **Never say a check passed, or a problem was fixed, unless you ran the
   check that would find it.** In `ship_check`, a check with
   `status: "not_checked"` has *not* passed —
-  it means you sent nothing for it. Three of the seven checks (story
-  clarity, the two-reader comparison, automation) can only be run on the
-  QA-Genius website and will always come back not checked from here. Say
-  so rather than implying they are fine.
+  it means you sent nothing for it, and it scores 0 of 2 in the grade. Six
+  of the seven checks can run from here: send the risks, the matrix and
+  your `code_files` and they do. Only the two-reader check needs the
+  QA-Genius website, because it needs an AI key, and that one is left out
+  of the grade rather than counted against you.
 - **Use plain words with the user.** Say "no test covers AC-2", not "AC-2
   exhibits zero coverage".
 

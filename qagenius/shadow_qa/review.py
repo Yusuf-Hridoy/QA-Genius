@@ -24,6 +24,7 @@ from qagenius.shadow_qa.boundaries import (
     Boundary,
     case_text,
     case_values,
+    explains_arithmetic,
     find_boundaries,
     missing_values,
     over_in,
@@ -95,6 +96,9 @@ class CaseReview:
     # Cases that expect the opposite of the limit their criterion states.
     # The most valuable thing on the card, so it is shown first.
     conflicts: list[str] = field(default_factory=list)
+    # The same notes, each one saying whether it is a mistake in a test or
+    # a decision somebody has to make.
+    findings: list["LimitNote"] = field(default_factory=list)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -1088,6 +1092,10 @@ class LimitRule:
     side: str
     # What the criterion says happens on its own side: accepted | refused | ""
     outcome: str
+    # True when the limit sets an amount -- "never more than $50" -- rather
+    # than saying who qualifies. A cap says what the result comes to, so no
+    # test's own data can fall short of it.
+    amount: bool = False
 
     @property
     def plain(self) -> str:
@@ -1143,6 +1151,23 @@ class LimitRule:
         return self.verdict == "accepted"
 
 
+@dataclass(frozen=True)
+class LimitNote:
+    """One thing the limit reader found, and whose job it is.
+
+    A test whose own data breaks the rule it claims to test is a mistake in
+    the test: somebody fixes it. Two criteria that disagree about a number
+    is a decision: somebody has to make it. Sending both to the same place
+    buried the decisions under the chores, and sent the chores to the
+    product owner as questions.
+    """
+
+    kind: str  # "test_mistake" | "decision"
+    text: str
+    tests: tuple[str, ...] = ()
+    criteria: tuple[str, ...] = ()
+
+
 def _limit_side(text: str) -> str:
     """Does the wording take the limit value in, or stop short of it?"""
     if any(mentions(text, word) for word in _LIMIT_INCLUDES):
@@ -1171,12 +1196,43 @@ _ALL_LIMIT_WORDS = tuple(
 _LOOK_BACK_FOR_A_LIMIT = 30
 
 
+# The limit words that come after the number instead of before it. Looking
+# only backwards quoted "$500.00 or more" as "$500.00", and a conflict that
+# quotes the same four characters on both sides reads as nonsense.
+_LIMIT_WORDS_AFTER = (
+    "or more", "or above", "and above", "and up",
+    "or less", "or under", "or below", "and below", "or fewer",
+)
+_LOOK_FORWARD_FOR_A_LIMIT = 20
+# Where a clause starts and ends, when no limit word is near the number.
+_CLAUSE_EDGE = re.compile(r"[,.;]")
+MAX_CLAUSE = 60
+
+
+def _clause_around(text: str, start: int, end: int) -> str:
+    """The clause the number sits in, trimmed to whole words.
+
+    When the words around a number carry no limit at all, the number on its
+    own says nothing. Its own clause does, and it is still the team's text
+    rather than anything rebuilt.
+    """
+    before = text[:start]
+    cut = max((found.end() for found in _CLAUSE_EDGE.finditer(before)), default=0)
+    after = _CLAUSE_EDGE.search(text, end)
+    said = text[cut: after.start() if after else len(text)].strip()
+    if len(said) <= MAX_CLAUSE:
+        return said
+    trimmed = said[:MAX_CLAUSE]
+    return trimmed[: trimmed.rfind(" ")].strip() if " " in trimmed else trimmed
+
+
 def _limit_phrase(text: str, boundary: Boundary) -> str:
     """The criterion's own words for the limit: "more than $50".
 
-    The word that counts is the one in front of the number, not any limit
-    word in the sentence: AC-2 says "less than $50" and then quotes a
-    message that says "at least $50", and only the first one is its rule.
+    The word that counts is the one next to the number, not any limit word
+    in the sentence: AC-2 says "less than $50" and then quotes a message
+    that says "at least $50", and only the first one is its rule. The word
+    can come after the number as easily as before it.
     """
     for found in re.finditer(re.escape(boundary.phrase), text, re.IGNORECASE):
         before = text[max(0, found.start() - _LOOK_BACK_FOR_A_LIMIT): found.start()]
@@ -1186,6 +1242,17 @@ def _limit_phrase(text: str, boundary: Boundary) -> str:
             )
             if lead:
                 return (before[lead.start():] + found.group(0)).strip()
+        after = text[found.end(): found.end() + _LOOK_FORWARD_FOR_A_LIMIT]
+        for word in _LIMIT_WORDS_AFTER:
+            trail = re.match(r"\s*" + re.escape(word) + r"\b", after, re.IGNORECASE)
+            if trail:
+                return (found.group(0) + after[: trail.end()]).strip()
+    # No limit word either side of it, so quote the clause it sits in.
+    found = re.search(re.escape(boundary.phrase), text, re.IGNORECASE)
+    if found is not None:
+        said = _clause_around(text, found.start(), found.end())
+        if said:
+            return said
     return boundary.phrase
 
 
@@ -1202,17 +1269,64 @@ def with_context(criteria: list[Criterion], context: str) -> list[Criterion]:
     return [*(criteria or []), Criterion(id=CONTEXT_ID, text=said)]
 
 
+# What makes a limit a cap on an amount rather than a rule about who
+# qualifies. "Never more than $50" says what the discount comes to; it says
+# nothing about which orders get one, so no test can fail it on its data.
+_SETS_AN_AMOUNT = (
+    "never",
+    "no more than",
+    "capped",
+    "cap of",
+    "maximum of",
+    "at most",
+    "is exactly",
+    "up to a maximum",
+)
+_LOOK_BACK_FOR_A_CAP = 24
+
+
+def _sets_an_amount(text: str, phrase: str) -> bool:
+    """Do the words just before this limit make it a cap on an amount?"""
+    found = re.search(re.escape(phrase), text, re.IGNORECASE)
+    if found is None:
+        return False
+    before = text[max(0, found.start() - _LOOK_BACK_FOR_A_CAP): found.start()]
+    return any(word in before.lower() for word in _SETS_AN_AMOUNT)
+
+
+def rule_text(text: str) -> str:
+    """The part of a criterion a limit can be read out of.
+
+    A sentence that works a sum out is an explanation, not a rule — and one
+    of those explanations is QA-Genius's own, handed back to it inside the
+    context by an agent that copied the whole answer across.
+    """
+    kept = [
+        one for one in _sentences([str(text or "")]) if not explains_arithmetic(one)
+    ]
+    return " ".join(kept)
+
+
 def limit_rules(criteria: list[Criterion]) -> list[LimitRule]:
     """Every limit the criteria state, with what each means at the value."""
     rules: list[LimitRule] = []
     for criterion in criteria or []:
-        side = _limit_side(criterion.text)
+        said = rule_text(criterion.text)
+        if not said:
+            continue
+        side = _limit_side(said)
         if not side:
             continue
-        outcome = _limit_outcome(criterion)
-        thing = _object_of(_action_phrase(criterion.text))
-        for boundary in find_boundaries([criterion]):
-            phrase = _limit_phrase(criterion.text, boundary)
+        readable = Criterion(id=criterion.id, text=said)
+        outcome = _limit_outcome(readable)
+        thing = _object_of(_action_phrase(said))
+        for boundary in find_boundaries([readable]):
+            phrase = _limit_phrase(said, boundary)
+            # A quote is always a slice of what the team wrote. A phrase
+            # this criterion does not contain was built, not read, and a
+            # built phrase once carried a number nobody had ever sent.
+            if phrase.lower() not in said.lower():
+                continue
             rules.append(
                 LimitRule(
                     source=criterion.id,
@@ -1223,6 +1337,7 @@ def limit_rules(criteria: list[Criterion]) -> list[LimitRule]:
                     # front of some other number in the same sentence.
                     side=_limit_side(phrase) or side,
                     outcome=outcome,
+                    amount=_sets_an_amount(said, phrase),
                 )
             )
     return rules
@@ -1342,10 +1457,23 @@ def _gap_notes(rules: list[LimitRule]) -> list[str]:
     return notes
 
 
+def _same_quote(one: str, two: str) -> bool:
+    """Would these two quotes read as the same words?"""
+    return one.strip().lower() == two.strip().lower()
+
+
 def _criteria_conflicts(rules: list[LimitRule]) -> list[str]:
-    """What each of those disagreements reads as on the page."""
+    """What each of those disagreements reads as on the page.
+
+    A conflict whose two quotes are the same text says nothing: *the
+    context says "$500.00" but AC-2 says "$500.00"* is not a disagreement a
+    reader can act on. When the quotes come out the same, the two texts
+    agree as far as this tool can read them, and nothing is reported.
+    """
     notes: list[str] = []
     for refused, accepted in disputed_pairs(rules):
+        if _same_quote(refused.phrase, accepted.phrase):
+            continue
         # The context is quoted as the context, and it leads: it is the rule
         # everything else was supposed to be written from.
         if accepted.source == CONTEXT_ID or refused.source == CONTEXT_ID:
@@ -1494,12 +1622,42 @@ def _rate_in(text: str) -> Decimal | None:
     return Decimal(found.group(1)) if found else None
 
 
-def rounding_notes(cases: list[TestCase]) -> list[str]:
+# An amount a sentence says the answer is NOT. "a discount line of -$50.00
+# (10% would be $50.01)" names one expected amount and one that was ruled
+# out, and reading both of them turned one test into two that disagreed.
+_NOT_THE_ANSWER = re.compile(
+    r"\b(?:not|instead of|rather than|would (?:be|have been))\b",
+    re.IGNORECASE,
+)
+
+
+def _expected_amounts(expected: str) -> list[Decimal]:
+    """The amounts a test really expects, with the ruled-out ones dropped."""
+    said = str(expected or "")
+    found: list[Decimal] = []
+    for one in _sentences([said]):
+        for piece in re.split(r"[(),]", one):
+            if _NOT_THE_ANSWER.search(piece):
+                continue
+            found.extend(_money_in(piece))
+    return found
+
+
+def _under_a_cap(raw: Decimal, expected: Decimal, caps: list[Decimal]) -> bool:
+    """Is this the cap doing its job rather than an answer about rounding?"""
+    return any(raw > cap and expected == cap for cap in caps or [])
+
+
+def rounding_notes(cases: list[TestCase], caps: list[Decimal] | None = None) -> list[str]:
     """Two cases that take the same percentage of the same amount and differ.
 
     A run had one case expect $8.99 off a $59.99 cart and another expect
     $9.00 off the same cart from the same 15% coupon. Both read fine on
     their own; together they say nobody has decided how the shop rounds.
+
+    `caps` are the amounts the rules cap the answer at. A test whose raw sum
+    is over a cap and which expects the cap is the cap working, not a second
+    opinion about the cent.
     """
     # (rate, the amount it is taken from) -> the cases and what each expects
     seen: dict[tuple[str, str], list[tuple[str, Decimal]]] = {}
@@ -1515,20 +1673,39 @@ def rounding_notes(cases: list[TestCase]) -> list[str]:
             continue
         base = max(totals)
         raw = (rate / 100) * base
-        for expected in _money_in(case.expected_result):
-            # Only an amount this sum could really have produced counts: the
-            # cart total itself is in the sentence too.
-            if abs(expected - raw) > CENT:
-                continue
-            key = (f"{rate:f}", f"{base:f}")
-            seen.setdefault(key, []).append((case.id, expected))
+        if any(raw > cap for cap in caps or []):
+            # The cap decides this one, not the rounding rule.
+            continue
+        # Only an amount this sum could really have produced counts: the
+        # cart total itself is in the sentence too.
+        could = [
+            one
+            for one in _expected_amounts(case.expected_result)
+            if abs(one - raw) <= CENT
+        ]
+        if not could:
+            continue
+        # One expected amount per test, the nearest to the sum. Reading two
+        # of them was the same test disagreeing with itself.
+        expected = min(could, key=lambda one: abs(one - raw))
+        if _under_a_cap(raw, expected, caps or []):
+            continue
+        seen.setdefault((f"{rate:f}", f"{base:f}"), []).append((case.id, expected))
 
     notes: list[str] = []
     for (rate, base), found in seen.items():
         amounts = {amount for _, amount in found}
         if len(amounts) < 2:
             continue
-        first, second = found[0], next(one for one in found if one[1] != found[0][1])
+        first = found[0]
+        # Never a test against itself: that read as "TC-06 expects 50.00 off
+        # and TC-06 expects 50.01 off", which is nobody's disagreement.
+        second = next(
+            (one for one in found if one[1] != first[1] and one[0] != first[0]),
+            None,
+        )
+        if second is None:
+            continue
         notes.append(
             f"{first[0]} expects {first[1]:.2f} off and {second[0]} expects "
             f"{second[1]:.2f} off the same {_plain(float(Decimal(rate)))}% of "
@@ -1551,27 +1728,34 @@ def precondition_notes(
     TC-001 is a valid-upload test for AC-1; it was reported as unable to
     pass AC-3, a criterion it never claimed and never touched.
     """
-    rules = [one for one in limit_rules(criteria) if one.outcome == "accepted"]
+    # A cap is not a qualifying limit. "The discount is never more than $50"
+    # says what the answer comes to, not who gets one, so a $100 order is
+    # not short of anything. Reading a cap as a precondition is how every
+    # $100 test was told it "can't pass as written".
+    rules = [
+        one
+        for one in limit_rules(criteria)
+        if one.outcome == "accepted" and not one.amount
+    ]
     if not rules:
         return []
     notes: list[str] = []
     for case in cases or []:
         if _expects_in(str(case.expected_result or "")) != "accepted":
             continue
-        covers = _covered_ids(case) & {
-            rule.source.strip().upper() for rule in rules
-        }
-        said = scan(
-            " ".join([str(case.test_data or ""), str(case.pre_conditions or "")])
-        )
-        for rule in rules:
-            # Only the criteria this case is linked to. Without this, every
-            # limit anywhere in the story is held against every test.
-            if covers and rule.source.strip().upper() not in covers:
-                continue
+        # A test that names criteria is weighed against those criteria and
+        # nothing else. When none of them states a limit the answer is no
+        # limits, never every limit in the story: TC-11 names AC-5, which
+        # has no limit, and was told it needed the context's $500.
+        for rule in _rules_for(case, rules):
             wanted = value_quantity(rule.value)
             if wanted is None:
                 continue
+            said = scan(
+                " ".join(
+                    [str(case.test_data or ""), str(case.pre_conditions or "")]
+                )
+            )
             unit, limit = wanted
             used = [number for other, number in said if other in _matching_units(unit)]
             if not used:
@@ -1591,6 +1775,20 @@ def precondition_notes(
 
 # "AC-1", "AC-1, AC-3", "Covers AC-2" -- however the line was written.
 _AC_ID = re.compile(r"\b([A-Za-z]{1,6}[-_]\d+)\b")
+
+
+def _rules_for(case: TestCase, rules: list[LimitRule]) -> list[LimitRule]:
+    """The limits this case is really weighed against.
+
+    A case that names criteria is weighed against those, and against those
+    alone — even when none of them states a limit, which means none, not
+    all. A case that names nothing is weighed against everything, including
+    the context, because there is nothing narrower to go on.
+    """
+    named = _covered_ids(case)
+    if not named:
+        return list(rules)
+    return [one for one in rules if one.source.strip().upper() in named]
 
 
 def _covered_ids(case: TestCase) -> set[str]:
@@ -1662,7 +1860,43 @@ def _expected_for(case: TestCase, value: str) -> str:
     return _expects_in(said)
 
 
-def limit_conflicts(criteria: list[Criterion], cases: list[TestCase]) -> list[str]:
+def _as_decimal(written: str) -> Decimal | None:
+    """"$50.00" as a number, or None when it is not an amount of money."""
+    found = re.search(r"\d+(?:\.\d+)?", str(written or ""))
+    return Decimal(found.group(0)) if found else None
+
+
+def _caps_in(criteria: list[Criterion], rules: list[LimitRule]) -> list[Decimal]:
+    """Every amount the rules cap the answer at.
+
+    Both halves of it: a rule that sets an amount ("never more than $50"),
+    and the cap the boundary reader works out for a percentage with a
+    ceiling on it.
+    """
+    caps = [
+        value
+        for rule in rules
+        if rule.amount and (value := _as_decimal(rule.value)) is not None
+    ]
+    for boundary in find_boundaries(criteria or []):
+        if boundary.cap:
+            caps.append(Decimal(str(boundary.cap)))
+    return caps
+
+
+def _ids_named(text: str, known: set[str]) -> tuple[str, ...]:
+    """The ids of this set that a note names, in the order it names them."""
+    found: list[str] = []
+    for one in _AC_ID.findall(str(text or "")):
+        name = one.upper().replace("_", "-")
+        if name in known and name not in found:
+            found.append(name)
+    return tuple(found)
+
+
+def limit_findings(
+    criteria: list[Criterion], cases: list[TestCase]
+) -> list[LimitNote]:
     """Where the limit value itself is argued about: by a test, or by the criteria.
 
     The run this came from: AC-1 said "under 2 megabytes", so exactly 2 MB is
@@ -1675,26 +1909,43 @@ def limit_conflicts(criteria: list[Criterion], cases: list[TestCase]) -> list[st
     the limit itself answers the question.
     """
     rules = limit_rules(criteria)
+    known_tests = {str(one.id or "").upper() for one in cases or []}
+    known_criteria = {str(one.id or "").upper() for one in criteria or []}
+
+    def note(kind: str, text: str) -> LimitNote:
+        return LimitNote(
+            kind=kind,
+            text=text,
+            tests=_ids_named(text, known_tests),
+            criteria=_ids_named(text, known_criteria),
+        )
+
     # Two cases that fire one rule at two counts is a disagreement the
     # criteria cannot settle, so it is reported whether or not they state
     # a limit the code could read.
     disagreements = (
-        trigger_disagreements(cases)
-        + precondition_notes(criteria, cases)
-        + rounding_notes(cases)
+        [note("test_mistake", one) for one in trigger_disagreements(cases)]
+        + [note("test_mistake", one) for one in precondition_notes(criteria, cases)]
+        + [
+            note("decision", one)
+            for one in rounding_notes(cases, _caps_in(criteria, rules))
+        ]
     )
     if not rules:
         return disagreements[:MAX_QUALITY_NOTES]
     # A gap first: nobody deciding is worse than two people disagreeing.
-    notes = _gap_notes(rules) + _criteria_conflicts(rules) + disagreements
+    notes = (
+        [note("decision", one) for one in _gap_notes(rules)]
+        + [note("decision", one) for one in _criteria_conflicts(rules)]
+        + disagreements
+    )
     # The values nobody has decided yet. A test that answers one of these is
     # not wrong; it is quietly making the decision, which is worth saying.
     open_values = {over.value for over, _ in gap_pairs(rules)}
-    known = {rule.source.strip().upper() for rule in rules}
     for case in cases or []:
         if len(notes) >= MAX_QUALITY_NOTES:
             break
-        covers = _covered_ids(case) & known
+        mine = _rules_for(case, rules)
         # Where this test's own value is written, best source first: the
         # data a tester types, then the steps, then the title. The expected
         # result is read for the verdict below and never for the value --
@@ -1706,13 +1957,7 @@ def limit_conflicts(criteria: list[Criterion], cases: list[TestCase]) -> list[st
         scanned = [(one, scan(one)) for one in said if _A_NUMBER_IN.search(one)]
         if not scanned:
             continue
-        for rule in rules:
-            # A test is weighed only against the criteria it says it covers.
-            # TC-001 is a valid-upload test for AC-1; holding AC-3's limit
-            # against it produced "this test can't pass" about a rule it
-            # never claimed.
-            if covers and rule.source.strip().upper() not in covers:
-                continue
+        for rule in mine:
             about = [
                 one
                 for one, numbers in scanned
@@ -1738,22 +1983,33 @@ def limit_conflicts(criteria: list[Criterion], cases: list[TestCase]) -> list[st
                 # Nobody wrote down what happens here, and this test has
                 # just settled it on its own.
                 notes.append(
-                    f"{case.id} decides {rule.plain} is {verdict} while that "
-                    f"question is still open."
+                    note(
+                        "decision",
+                        f"{case.id} decides {rule.plain} is {verdict} while "
+                        f"that question is still open.",
+                    )
                 )
                 break
             wanted = "accepted" if rule.allowed else "refused"
             if verdict != wanted:
                 thing = f"a {rule.thing}" if rule.thing else "a value"
                 notes.append(
-                    f"{case.id} expects {thing} of exactly {rule.value} to be "
-                    f'{verdict}, but {rule.source} says "{rule.phrase}", so '
-                    f"exactly {rule.value} should be {wanted}. One of them is "
-                    f"wrong — ask which is meant, then fix the test or the "
-                    f"criterion."
+                    note(
+                        "decision",
+                        f"{case.id} expects {thing} of exactly {rule.value} to "
+                        f'be {verdict}, but {rule.source} says '
+                        f'"{rule.phrase}", so exactly {rule.value} should be '
+                        f"{wanted}. One of them is wrong — ask which is "
+                        f"meant, then fix the test or the criterion.",
+                    )
                 )
             break
     return notes[:MAX_QUALITY_NOTES]
+
+
+def limit_conflicts(criteria: list[Criterion], cases: list[TestCase]) -> list[str]:
+    """The same findings as sentences, for every caller that wants the words."""
+    return [one.text for one in limit_findings(criteria, cases)]
 
 
 def _has_checkable_outcome(expected: str) -> bool:
@@ -1920,12 +2176,14 @@ def review_test_cases(
         taken.append(case_id)
         added.append(_case_from_boundary(boundary, case_id, missing, setting))
 
+    findings = limit_findings(ruled, cases)
     return CaseReview(
         added=added,
         more=more,
         quality=_quality_notes(cases),
         covered=covered,
-        conflicts=limit_conflicts(ruled, cases),
+        conflicts=[one.text for one in findings],
+        findings=findings,
     )
 
 

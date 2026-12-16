@@ -1344,7 +1344,9 @@ def test_the_test_data_is_read_for_the_limit_value():
         case(
             case_id="TC-008",
             title="Coupon on a small cart",
-            traceability="AC-2",
+            # The one criterion here is AC-1, and a test is now weighed only
+            # against the criteria it really names.
+            traceability="AC-1",
             steps=["Enter the coupon code"],
             test_data="cart_total=50.00",
             expected_result="The coupon is refused",

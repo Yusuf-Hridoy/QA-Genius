@@ -270,15 +270,25 @@ def review_tests(payload: TestsIn, host: str = "") -> ToolOut:
 
     problems: list[Problem] = []
 
-    # A test that expects the opposite of the limit its criterion states is
-    # the most valuable thing on this card, so it is said first.
-    for line in reviewed.review.conflicts:
+    # A test whose own data breaks the rule it claims to test is a mistake
+    # in the test, and it belongs in problems with the rest of the work. A
+    # disagreement between two criteria is a decision, and it belongs in
+    # ask_the_po. The same sentence never appears in both.
+    for found in reviewed.review.findings:
+        if found.kind != "test_mistake":
+            continue
         problems.append(
             _problem(
-                "limit",
-                "high",
-                line,
-                "Settle the number in the criterion, then make the test agree with it.",
+                "wrong" if found.tests else "limit",
+                "high" if found.tests and found.criteria else "medium",
+                found.text,
+                "Change the test data to fit the criterion it names, or point "
+                "the test at the criterion it really checks."
+                if found.criteria
+                else "Decide which count is right, then fix the test that has "
+                "the other one.",
+                criteria=list(found.criteria),
+                tests=list(found.tests),
             )
         )
 
@@ -337,7 +347,11 @@ def review_tests(payload: TestsIn, host: str = "") -> ToolOut:
             summary=summary,
             problems=problems,
             add_tests=[adapters.test_out(case) for case in reviewed.added],
-            ask_the_po=list(reviewed.review.conflicts),
+            ask_the_po=[
+            found.text
+            for found in reviewed.review.findings
+            if found.kind == "decision"
+        ],
             notes=_test_notes(reviewed, naming),
         ),
         payload,
@@ -425,6 +439,17 @@ def ship_check(payload: ShipIn, host: str = "") -> ShipOut:
         for one in payload.accepted
         if str(one).strip()
     }
+    # The automation files, read by code alone, when the caller sent any.
+    code = None
+    if payload.code_files:
+        code = review_code(
+            payload.framework,
+            [
+                ProjectFile(name=one.path, code=one.content)
+                for one in payload.code_files
+            ],
+            [case.id for case in suite.test_cases],
+        )
     report = decide_release(
         ShipInputs(
             story=payload.story,
@@ -434,9 +459,13 @@ def ship_check(payload: ShipIn, host: str = "") -> ShipOut:
             risk_analysis=adapters.risks_from(payload.risks),
             matrix=adapters.matrix_from(payload.matrix_summary),
             risk_acceptances=accepted,
+            # No AI key reaches this door, so clarity is the code-only read
+            # rather than a row that can never be filled in.
+            clarity_from_code=True,
+            code_review=code,
         )
     )
-    grade = release_grade(report)
+    grade = release_grade(report, left_out=LEFT_OUT_OF_GRADE)
 
     problems: list[Problem] = []
     for item in report.items:
@@ -460,7 +489,7 @@ def ship_check(payload: ShipIn, host: str = "") -> ShipOut:
             [
                 DECISION_WORDS[report.verdict],
                 f"grade {grade.letter}" if grade else "no grade yet",
-                f"{report.checked} of {len(report.items)} checks run",
+                _checks_run(report),
             ]
         ),
         problems=problems,
@@ -478,6 +507,7 @@ def ship_check(payload: ShipIn, host: str = "") -> ShipOut:
                 points=grade.points,
                 max=grade.max_points,
                 lines=list(grade.lines),
+                not_done=grade.not_done,
             )
             if grade
             else None
@@ -534,16 +564,31 @@ SEND_INSTEAD = {
         "Plan the test matrix and send it in `matrix_summary` so this check "
         "can run."
     ),
+    "automation": (
+        "Send your automation files in code_files (and framework) so this "
+        "check can run."
+    ),
 }
+# The one check nobody can run from here. It needs an AI key and the
+# website, so it is left out of the grade rather than scored as 0: a caller
+# is only marked down for work they could have done.
 NOT_FROM_HERE = {
-    "clarity": "the story clarity score",
     "duel": "the two-reader comparison",
-    "automation": "a generated automation project",
 }
-NOT_FROM_HERE_LINE = (
-    "{title}: needs {thing}, which comes from the QA-Genius website and "
-    "cannot be sent to this tool. It is counted as not done, never as fine."
-)
+LEFT_OUT_OF_GRADE = frozenset(NOT_FROM_HERE)
+NOT_FROM_HERE_LINES = {
+    "duel": (
+        "Two-reader check: only on the QA-Genius website, because it needs "
+        "an AI key. It is not part of this grade."
+    ),
+}
+
+
+def _checks_run(report) -> str:
+    """How many of the checks this grade counts actually ran."""
+    counted = [item for item in report.items if item.id not in LEFT_OUT_OF_GRADE]
+    run = sum(1 for item in counted if item.status != "not_checked")
+    return f"{run} of {len(counted)} checks run"
 
 
 def _ship_questions(report) -> list[str]:
@@ -571,12 +616,8 @@ def _ship_notes(report) -> list[str]:
         "A check with nothing sent for it reads “not done yet”, never “fine”.",
     ]
     for item in report.items:
-        if item.status == "not_checked" and item.id in NOT_FROM_HERE:
-            notes.append(
-                NOT_FROM_HERE_LINE.format(
-                    title=item.title, thing=NOT_FROM_HERE[item.id]
-                )
-            )
+        if item.status == "not_checked" and item.id in NOT_FROM_HERE_LINES:
+            notes.append(NOT_FROM_HERE_LINES[item.id])
     return notes
 
 

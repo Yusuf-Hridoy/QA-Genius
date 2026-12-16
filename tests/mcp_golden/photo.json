@@ -83,26 +83,8 @@
   "output": {
     "schema_version": "1.0",
     "tool": "review_tests",
-    "summary": "6 to fix (2 high) · 4 criteria · 4 tests",
+    "summary": "4 to fix · 4 criteria · 4 tests",
     "problems": [
-      {
-        "id": "L-00d1",
-        "kind": "limit",
-        "level": "high",
-        "says": "AC-1 says \"under 2 megabytes\" (so exactly 2 MB is refused) but AC-3 only refuses photos \"larger than 2 megabytes\" (so exactly 2 MB is accepted). Decide which is right.",
-        "fix": "Settle the number in the criterion, then make the test agree with it.",
-        "criteria": [],
-        "tests": []
-      },
-      {
-        "id": "L-8750",
-        "kind": "limit",
-        "level": "high",
-        "says": "The context says \"2 MB\" (so exactly 2 MB works) but AC-2 says \"under 2 megabytes\" (so exactly 2 MB doesn't). Decide which is right.",
-        "fix": "Settle the number in the criterion, then make the test agree with it.",
-        "criteria": [],
-        "tests": []
-      },
       {
         "id": "D-7e79",
         "kind": "depth",
@@ -252,7 +234,7 @@
     ],
     "ask_the_po": [
       "AC-1 says \"under 2 megabytes\" (so exactly 2 MB is refused) but AC-3 only refuses photos \"larger than 2 megabytes\" (so exactly 2 MB is accepted). Decide which is right.",
-      "The context says \"2 MB\" (so exactly 2 MB works) but AC-2 says \"under 2 megabytes\" (so exactly 2 MB doesn't). Decide which is right."
+      "The context says \"Maximum size 2 MB\" (so exactly 2 MB works) but AC-2 says \"under 2 megabytes\" (so exactly 2 MB doesn't). Decide which is right."
     ],
     "notes": [
       "4 of 4 criteria need more tests — 4 have only one test, 3 have no test for wrong input.",

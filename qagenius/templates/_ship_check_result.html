@@ -58,6 +58,12 @@
         <span class="grade-letter">{{ grade.letter }}</span>
       </button>
       <p class="grade-points">{{ grade.points }} of {{ grade.max_points }} points</p>
+      {% if grade.not_done %}
+      {# A check nobody ran scored 0. Saying so under the letter is the
+         difference between a grade and a flattering one. #}
+      <p class="grade-missed">{{ grade.not_done }} check{{ "" if grade.not_done == 1 else "s" }}
+        not done yet count{{ "s" if grade.not_done == 1 else "" }} as 0</p>
+      {% endif %}
       <button type="button" class="btn btn-small grade-open" id="grade-open"
               aria-expanded="false" aria-controls="grade-why">How it's worked out</button>
       <div class="grade-why card" id="grade-why" hidden>

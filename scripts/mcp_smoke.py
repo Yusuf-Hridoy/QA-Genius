@@ -466,6 +466,25 @@ def walk(url: str, results: Results) -> None:
         f"{len(not_checked)} checks say not done yet, none say fine",
     )
 
+    grade = ship.get("grade") or {}
+    counted = [
+        one for one in ship.get("checks", []) if one.get("id") != "duel"
+    ]
+    results.check(
+        int(grade.get("max") or 0) >= 2 * len(counted),
+        "ship_check · honest grade",
+        f"{grade.get('points')} of {grade.get('max')} points over "
+        f"{len(counted)} checks, {grade.get('not_done')} of them not done",
+    )
+    clarity = next(
+        (one for one in ship.get("checks", []) if one.get("id") == "clarity"), {}
+    )
+    results.check(
+        clarity.get("status") not in (None, "not_checked"),
+        "ship_check · clarity over MCP",
+        f"clarity reads \"{clarity.get('summary')}\"",
+    )
+
     results.check(
         str(ship.get("decision", "")[:1]).isupper(),
         "ship_check · wording",

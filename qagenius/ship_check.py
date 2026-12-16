@@ -20,6 +20,12 @@ from qagenius.models import (
     TestCaseList,
 )
 from qagenius.risk_radar import loose_risks, score_risks
+from qagenius.services.code_review import CodeReview, syntax_words
+from qagenius.services.story_review import (
+    NO_FAILURE_TITLE,
+    StoryReview,
+    review_story_text,
+)
 from qagenius.shadow_qa.story_rules import epic_note, review_story
 from qagenius.story_text import without_criteria_lines
 from qagenius.shadow_qa.review import limit_conflicts, with_context
@@ -170,6 +176,12 @@ class ShipInputs:
     risk_cases: list[TestCase] = field(default_factory=list)
     automation_script: AutomationScript | None = None
     automation_selected_ids: list[str] = field(default_factory=list)
+    # Over MCP there is no AI, so there is no story analysis. The code-only
+    # story read is the same one check_story already gives, and a check that
+    # can run is better than a row that says "not done yet" forever.
+    clarity_from_code: bool = False
+    # Automation files read by code alone, for the same reason.
+    code_review: CodeReview | None = None
     insights: Insights | None = None
     matrix: "MatrixRun | None" = None
     # A written reason, in any of the shapes a browser may have saved.
@@ -274,6 +286,8 @@ DEFAULT_INSTRUCTIONS = {
 def _clarity(inputs: ShipInputs, criteria: list[Criterion]) -> ShipCheckItem:
     analysis = inputs.story_analysis
     if analysis is None:
+        if inputs.clarity_from_code and str(inputs.story or "").strip():
+            return _clarity_from_code(inputs, criteria)
         return _not_checked("clarity")
     # The Story page shows clarity, not ambiguity; the two must agree.
     clarity = 100 - analysis.ambiguity_score
@@ -320,6 +334,60 @@ def _clarity(inputs: ShipInputs, criteria: list[Criterion]) -> ShipCheckItem:
         details.insert(0, f"Senior tester: {epic.title} — {epic.detail}")
         if status == "pass":
             status = "warn"
+    return _item("clarity", status, summary, details)
+
+
+def _clarity_from_code(
+    inputs: ShipInputs, criteria: list[Criterion]
+) -> ShipCheckItem:
+    """Clarity read by code alone, for a caller with no AI key.
+
+    This is the same read check_story gives: the words nobody can test, the
+    story that is really several stories, and whether anything says what
+    happens when it goes wrong. It is less than the AI score, and it says so
+    in its own first two words, but it is a real check instead of a blank.
+    """
+    review: StoryReview = review_story_text(
+        inputs.story, inputs.context, criteria=[one.text for one in criteria]
+    )
+    unclear = review.unclear
+    no_failure = any(note.title == NO_FAILURE_TITLE for note in review.notes)
+
+    if unclear and not criteria:
+        status = "fail"
+    elif unclear:
+        status = "warn"
+    else:
+        status = "pass"
+
+    if unclear:
+        words = ", ".join(one.word for one in unclear)
+        summary = f"Code read: {_plural(len(unclear), 'unclear word')} ({words})"
+        if criteria:
+            summary += " — the criteria pin it down"
+    else:
+        summary = "Code read: no unclear words"
+
+    if review.epic is not None:
+        summary += " · reads as several stories"
+        if status != "fail":
+            status = "warn"
+    elif not unclear:
+        summary += " · one story"
+
+    if no_failure:
+        summary += " · nothing says what happens when it fails"
+        if status != "fail":
+            status = "warn"
+    elif not unclear and review.epic is None:
+        summary += " · says what happens when it fails"
+
+    details = [f"{one.word} — say {one.say_instead}" for one in unclear]
+    if review.epic is not None:
+        details.append(f"{review.epic.title} — {review.epic.detail}")
+    for note in review.notes:
+        if note.title == NO_FAILURE_TITLE:
+            details.append(f"{note.title} — {note.detail}")
     return _item("clarity", status, summary, details)
 
 
@@ -590,9 +658,79 @@ def _accepted_risk_note(
     return " · ".join(lines)
 
 
+# A finding the project check files as a warning, but which no release
+# should carry: a password or a token written into the test source.
+SECRET_MARK = "hard-coded secret"
+
+
+def _automation_from_code(review: CodeReview) -> ShipCheckItem:
+    """Automation read from the files themselves, with no project generated.
+
+    check_code already reads these files with no AI. Ship check reads the
+    same answer, so a caller who sends code gets a real automation row
+    instead of a blank one.
+    """
+    high = [
+        finding
+        for finding in review.findings
+        if finding.level == "error" or SECRET_MARK in finding.message
+    ]
+    medium = [finding for finding in review.findings if finding not in high]
+    traced = len(review.traced)
+    total = traced + len(review.missing)
+
+    if high:
+        status = "fail"
+        summary = f"{_plural(len(high), 'serious finding')} in the test code"
+        instruction = f"Fix {_plural(len(high), 'serious finding')} in the test code"
+    elif review.missing or medium:
+        status = "warn"
+        parts = []
+        if review.missing:
+            parts.append(
+                f"{len(review.missing)} of {total} test cases not named in the "
+                f"code ({_listed(review.missing)})"
+            )
+        if medium:
+            parts.append(_plural(len(medium), "thing to look at"))
+        summary = ", ".join(parts)
+        instruction = (
+            f"Write the code for {_listed(review.missing)}"
+            if review.missing
+            else "Fix what the code review lists"
+        )
+    else:
+        status = "pass"
+        summary = f"All {_plural(traced, 'test case')} traced, {_syntax_said(review)}"
+        instruction = ""
+
+    details = [
+        f"{finding.file}:{finding.line} — {finding.message}" if finding.line
+        else f"{finding.file} — {finding.message}"
+        for finding in high + medium
+    ]
+    details += [f"{case_id} — not found in the test code" for case_id in review.missing]
+    return _item("automation", status, summary, details, instruction)
+
+
+def _syntax_said(review: CodeReview) -> str:
+    """What the syntax check really proved, in its own honest words.
+
+    Never "no syntax errors" for TypeScript or JavaScript: nothing here
+    compiles a line, and the answer says only what it did.
+    """
+    statuses = list(review.syntax.values())
+    if not statuses:
+        return syntax_words("not checked")
+    worst = max(statuses, key=statuses.count)
+    return syntax_words(worst)
+
+
 def _automation(inputs: ShipInputs) -> ShipCheckItem:
     script = inputs.automation_script
     if script is None:
+        if inputs.code_review is not None:
+            return _automation_from_code(inputs.code_review)
         return _not_checked("automation")
     report = check_project(script, list(inputs.automation_selected_ids))
     errors = [finding for finding in report.findings if finding.level == "error"]

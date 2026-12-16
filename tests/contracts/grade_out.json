@@ -20,6 +20,12 @@
       "title": "Max",
       "type": "integer"
     },
+    "not_done": {
+      "default": 0,
+      "description": "How many checks in this grade did not run. Each one scored 0.",
+      "title": "Not Done",
+      "type": "integer"
+    },
     "points": {
       "description": "Points scored by the checks that ran.",
       "title": "Points",

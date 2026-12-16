@@ -2995,6 +2995,7 @@ def _ship_data(report: ShipReport, story: str, is_example: bool) -> dict:
                 "points": grade.points,
                 "max_points": grade.max_points,
                 "capped": grade.capped,
+                "not_done": grade.not_done,
                 "lines": list(grade.lines),
             }
             if grade

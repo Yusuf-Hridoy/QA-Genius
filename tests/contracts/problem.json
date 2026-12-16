@@ -21,9 +21,10 @@
       "type": "string"
     },
     "kind": {
-      "description": "limit: a number two places disagree about, or nobody decided. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all.",
+      "description": "limit: a number two places disagree about, or nobody decided. wrong: a test whose own data breaks the rule it says it checks, so it cannot pass however the code behaves. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all.",
       "enum": [
         "limit",
+        "wrong",
         "gap",
         "copy",
         "weak",

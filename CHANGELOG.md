@@ -2,6 +2,27 @@
 
 What changed, and why it mattered. Newest first.
 
+## Unreleased
+
+**An honest Ship check, and no false alarms.** The MCP server went live on
+2026-12-16 and a real run showed up two things.
+
+- **The grade counts every check.** Two checks fine out of seven used to
+  read A+, because the five nobody ran were left out of the sum. They score
+  0 of 2 now, and the letter says how many did not run. Clarity and
+  automation can be run over MCP too — clarity from the code-only story
+  read, automation from the files you send in `code_files` — so an agent
+  can reach Ready. The two-reader check needs the website and an AI key, so
+  it is left out of the grade rather than held against you. The website
+  grades the same way.
+- **The senior tester stopped arguing with itself.** It used to read its
+  own cap explanation, copied back into the context, as a new rule, and
+  then told every test it could not pass. It now skips sentences that
+  explain a sum, quotes only words the team really wrote, weighs a test
+  against the criteria that test names, never compares a test with itself
+  about rounding, takes caps into account first, and sends mistakes in
+  tests to `problems` while decisions go to `ask_the_po`.
+
 ## 2.1.0
 
 **QA-Genius for AI agents.** A second door: an MCP server at `/mcp`, so

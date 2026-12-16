@@ -1,0 +1,392 @@
+{
+  "note": "The story, context, criteria and tests from the live Claude Code run of 2026-12-16, as they stood at the end of the run. Used by the tests that keep ship_check honest and the false-alarm tests of the senior tester.",
+  "story": "As a shopper, I want to enter a discount code at checkout so that I pay less for my order.",
+  "context": "Aurora Storefront checkout. Discount = 10% of the goods subtotal, never more than $50.00. Eligibility: the goods subtotal must be more than $20.00. One code per order. A code expires at the end of its last day. Amounts are rounded to the nearest cent, half up. An unknown code leaves the order total unchanged and shows an error.",
+  "criteria": [
+    {
+      "text": "Given the goods subtotal is $100.00 When the shopper enters the code SAVE10 Then the page shows a discount line of -$10.00 and an order total of $90.00"
+    },
+    {
+      "text": "Given the goods subtotal is $64.00 When the shopper enters a valid code Then the discount is 10% of the goods subtotal and the order total drops by that much"
+    },
+    {
+      "text": "Given the goods subtotal is $18.00 When the shopper enters a valid code Then the code is refused with the message \"Your order is too small for this code.\" and the order total does not change"
+    },
+    {
+      "text": "Given 10% of the goods subtotal comes to $62.00 When the shopper enters a valid code Then the discount shown is $50.00"
+    },
+    {
+      "text": "Given one code is already applied to the order When the shopper enters a second code Then the second code is refused with the message \"Only one code per order.\""
+    },
+    {
+      "text": "Given the code expired at the end of yesterday When the shopper enters it Then it is refused with the message \"This code has expired.\""
+    },
+    {
+      "text": "Given the code is not a code this shop issued When the shopper enters it Then it is refused with the message \"We do not know that code.\" and the order total does not change"
+    },
+    {
+      "text": "Given a code is applied to the order When the shopper removes it Then the discount line disappears and the order total returns to the goods subtotal"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-01",
+      "title": "SAVE10 on a $100.00 subtotal",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$10.00 and an order total of $90.00.",
+      "test_data": "subtotal $100.00, code SAVE10",
+      "covers": [
+        "AC-1"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-02",
+      "title": "SAVE10 on a $100.00 subtotal survives a page reload",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply",
+        "Reload the checkout page"
+      ],
+      "expected": "The page still shows a discount line of -$10.00 and an order total of $90.00.",
+      "test_data": "subtotal $100.00, code SAVE10",
+      "covers": [
+        "AC-1"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-03",
+      "title": "Ten per cent off a $64.00 subtotal",
+      "steps": [
+        "Put $64.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$6.40 and an order total of $57.60.",
+      "test_data": "subtotal $64.00, code SAVE10",
+      "covers": [
+        "AC-2"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-04",
+      "title": "A subtotal of $20.01 is one cent over the limit",
+      "steps": [
+        "Put $20.01 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$2.00 and an order total of $18.01.",
+      "test_data": "subtotal $20.01, code SAVE10",
+      "covers": [
+        "AC-2"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-05",
+      "title": "An empty code field is refused on a $100.00 subtotal",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Leave the code field empty",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"Enter a code.\", no discount line and an order total of $100.00.",
+      "test_data": "subtotal $100.00, code \"\"",
+      "covers": [
+        "AC-1",
+        "AC-2"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-06",
+      "title": "Ten per cent of $500.10 is rounded half up",
+      "steps": [
+        "Put $500.10 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$50.00 and an order total of $450.10.",
+      "test_data": "subtotal $500.10, code SAVE10",
+      "covers": [
+        "AC-4"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-07",
+      "title": "A subtotal of exactly $20.00 is refused",
+      "steps": [
+        "Put $20.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"Your order is too small for this code.\" and the order total stays $20.00.",
+      "test_data": "subtotal $20.00, code SAVE10",
+      "covers": [
+        "AC-3"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-08",
+      "title": "A subtotal of $5.00 is refused",
+      "steps": [
+        "Put $5.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"Your order is too small for this code.\" and the order total stays $5.00.",
+      "test_data": "subtotal $5.00, code SAVE10",
+      "covers": [
+        "AC-3"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-09",
+      "title": "A subtotal of $19.99 is refused",
+      "steps": [
+        "Put $19.99 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"Your order is too small for this code.\" and the order total stays $19.99.",
+      "test_data": "subtotal $19.99, code SAVE10",
+      "covers": [
+        "AC-3"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-10",
+      "title": "The discount on a $900.00 subtotal is held at $50.00",
+      "steps": [
+        "Put $900.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$50.00 and an order total of $850.00.",
+      "test_data": "subtotal $900.00, code SAVE10",
+      "covers": [
+        "AC-4"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-11",
+      "title": "A second code is refused",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply",
+        "Enter the code SPRING",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"Only one code per order.\" and the discount line still reads -$10.00.",
+      "test_data": "subtotal $100.00, codes SAVE10 then SPRING",
+      "covers": [
+        "AC-5"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-12",
+      "title": "The same code entered twice is refused",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply",
+        "Enter the code SAVE10 again",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"Only one code per order.\" and the discount line still reads -$10.00.",
+      "test_data": "subtotal $100.00, code SAVE10 twice",
+      "covers": [
+        "AC-5"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-13",
+      "title": "A code that expired at the end of yesterday is refused",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code LASTWEEK",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"This code has expired.\" and the order total stays $100.00.",
+      "test_data": "subtotal $100.00, code LASTWEEK expired 2026-12-15",
+      "covers": [
+        "AC-6"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-14",
+      "title": "A code on the last minute of its last day still works",
+      "steps": [
+        "Set the clock to 23:59 on the last day of the code",
+        "Put $100.00 of goods in the cart",
+        "Enter the code ENDSTODAY",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$10.00 and an order total of $90.00.",
+      "test_data": "subtotal $100.00, code ENDSTODAY, clock 2026-12-16 23:59",
+      "covers": [
+        "AC-6"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-15",
+      "title": "A code one minute after its last day is refused",
+      "steps": [
+        "Set the clock to 00:01 on the day after the code ends",
+        "Put $100.00 of goods in the cart",
+        "Enter the code ENDSTODAY",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"This code has expired.\" and the order total stays $100.00.",
+      "test_data": "subtotal $100.00, code ENDSTODAY, clock 2026-12-17 00:01",
+      "covers": [
+        "AC-6"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-16",
+      "title": "A code the shop never issued is refused on a $900.00 subtotal",
+      "steps": [
+        "Put $900.00 of goods in the cart",
+        "Enter the code ZZZZZZ",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"We do not know that code.\", no discount line and an order total of $900.00.",
+      "test_data": "subtotal $900.00, code ZZZZZZ",
+      "covers": [
+        "AC-7",
+        "AC-4"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-17",
+      "title": "A code of 64 characters is refused",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter a code of 64 characters",
+        "Press Apply"
+      ],
+      "expected": "The page shows the message \"We do not know that code.\" and the order total stays $100.00.",
+      "test_data": "subtotal $100.00, code of 64 characters",
+      "covers": [
+        "AC-7"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-18",
+      "title": "A code typed in lower case with spaces around it still works",
+      "steps": [
+        "Put $250.00 of goods in the cart",
+        "Enter the code \" save10 \"",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$25.00 and an order total of $225.00.",
+      "test_data": "subtotal $250.00, code \" save10 \"",
+      "covers": [
+        "AC-7"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-19",
+      "title": "Removing the code puts the order total back",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply",
+        "Press Remove on the discount line"
+      ],
+      "expected": "The discount line disappears and the order total reads $100.00.",
+      "test_data": "subtotal $100.00, code SAVE10",
+      "covers": [
+        "AC-8"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-20",
+      "title": "A code can be applied again after it is removed",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply",
+        "Press Remove on the discount line",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$10.00 and an order total of $90.00.",
+      "test_data": "subtotal $100.00, code SAVE10",
+      "covers": [
+        "AC-8"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-21",
+      "title": "Removing the code on a refused order changes nothing",
+      "steps": [
+        "Put $20.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply",
+        "Press Remove"
+      ],
+      "expected": "The page shows no discount line and the order total reads $20.00.",
+      "test_data": "subtotal $20.00, code SAVE10",
+      "covers": [
+        "AC-8"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-22",
+      "title": "The discount on a $500.00 subtotal is $50.00",
+      "steps": [
+        "Put $500.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$50.00 and an order total of $450.00.",
+      "test_data": "subtotal $500.00, code SAVE10",
+      "covers": [
+        "AC-4"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-23",
+      "title": "The discount on a $499.90 subtotal is $49.99",
+      "steps": [
+        "Put $499.90 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$49.99 and an order total of $449.91.",
+      "test_data": "subtotal $499.90, code SAVE10",
+      "covers": [
+        "AC-4"
+      ],
+      "kind": "normal"
+    }
+  ]
+}

@@ -268,7 +268,7 @@ Read a user story before anyone writes a test, and say what is wrong with it. Fi
 | field | type | required | what it is |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | A stable id for this problem. The same problem keeps the same id between calls, so you can say which one you fixed. |
-| `kind` | `limit` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
+| `kind` | `limit` \| `wrong` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. wrong: a test whose own data breaks the rule it says it checks, so it cannot pass however the code behaves. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
 | `level` | `high` \| `medium` \| `low` | yes | high: fix this before writing more. medium: fix it before release. low: worth a look. |
 | `says` | `string` | yes | What is wrong, in one sentence. |
 | `fix` | `string` | yes | What to do about it, as an instruction. |
@@ -343,7 +343,7 @@ Review acceptance criteria and the test cases written for them, the way a senior
 | field | type | required | what it is |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | A stable id for this problem. The same problem keeps the same id between calls, so you can say which one you fixed. |
-| `kind` | `limit` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
+| `kind` | `limit` \| `wrong` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. wrong: a test whose own data breaks the rule it says it checks, so it cannot pass however the code behaves. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
 | `level` | `high` \| `medium` \| `low` | yes | high: fix this before writing more. medium: fix it before release. low: worth a look. |
 | `says` | `string` | yes | What is wrong, in one sentence. |
 | `fix` | `string` | yes | What to do about it, as an instruction. |
@@ -437,7 +437,7 @@ Score a set of risks and say which ones no test reaches. You write the risks and
 | field | type | required | what it is |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | A stable id for this problem. The same problem keeps the same id between calls, so you can say which one you fixed. |
-| `kind` | `limit` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
+| `kind` | `limit` \| `wrong` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. wrong: a test whose own data breaks the rule it says it checks, so it cannot pass however the code behaves. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
 | `level` | `high` \| `medium` \| `low` | yes | high: fix this before writing more. medium: fix it before release. low: worth a look. |
 | `says` | `string` | yes | What is wrong, in one sentence. |
 | `fix` | `string` | yes | What to do about it, as an instruction. |
@@ -526,7 +526,7 @@ Work out the fewest test runs that still put every allowed pair of values togeth
 | field | type | required | what it is |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | A stable id for this problem. The same problem keeps the same id between calls, so you can say which one you fixed. |
-| `kind` | `limit` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
+| `kind` | `limit` \| `wrong` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. wrong: a test whose own data breaks the rule it says it checks, so it cannot pass however the code behaves. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
 | `level` | `high` \| `medium` \| `low` | yes | high: fix this before writing more. medium: fix it before release. low: worth a look. |
 | `says` | `string` | yes | What is wrong, in one sentence. |
 | `fix` | `string` | yes | What to do about it, as an instruction. |
@@ -623,7 +623,7 @@ Read automation code and say what a senior tester would send back. Finds tests l
 | field | type | required | what it is |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | A stable id for this problem. The same problem keeps the same id between calls, so you can say which one you fixed. |
-| `kind` | `limit` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
+| `kind` | `limit` \| `wrong` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. wrong: a test whose own data breaks the rule it says it checks, so it cannot pass however the code behaves. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
 | `level` | `high` \| `medium` \| `low` | yes | high: fix this before writing more. medium: fix it before release. low: worth a look. |
 | `says` | `string` | yes | What is wrong, in one sentence. |
 | `fix` | `string` | yes | What to do about it, as an instruction. |
@@ -659,6 +659,15 @@ Decide whether this work is ready to release, and say why. Runs every check at o
 | `risks` | list of `RiskIn` | no | The risks, if you scored any. Leave it out and the risk check comes back "not done yet" — never "fine". (at most 200) |
 | `matrix_summary` | `MatrixIn` (optional) | no | The test matrix, if you planned one. Leave it out and the matrix check comes back "not done yet". |
 | `accepted` | list of `string` | no | Risk ids the team has accepted in writing. An accepted risk is still shown, with its id, but it no longer counts as untested. (at most 200) |
+| `framework` | `` \| `playwright-ts` \| `playwright-js` \| `playwright-py` \| `cypress` \| `selenium-py` \| `selenium-java` | no | What the automation is written with. Needed only when you send code_files. |
+| `code_files` | list of `CodeFileIn` | no | The automation files for these tests. Send them and the automation check runs. Leave them out and it says not done yet, never fine. (at most 30) |
+
+**`CodeFileIn`**
+
+| field | type | required | what it is |
+| --- | --- | --- | --- |
+| `path` | `string` | yes | Where the file lives, such as "tests/checkout.spec.ts". (at most 400 characters) |
+| `content` | `string` | yes | The whole file, exactly as it is written. (at most 204800 characters) |
 
 **`CriterionIn`**
 
@@ -744,13 +753,14 @@ Decide whether this work is ready to release, and say why. Runs every check at o
 | `points` | `integer` | yes | Points scored by the checks that ran. |
 | `max` | `integer` | yes | Points those checks were worth. |
 | `lines` | list of `string` | no | One line per check, saying what it scored and why. |
+| `not_done` | `integer` | no | How many checks in this grade did not run. Each one scored 0. |
 
 **`Problem`**
 
 | field | type | required | what it is |
 | --- | --- | --- | --- |
 | `id` | `string` | yes | A stable id for this problem. The same problem keeps the same id between calls, so you can say which one you fixed. |
-| `kind` | `limit` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
+| `kind` | `limit` \| `wrong` \| `gap` \| `copy` \| `weak` \| `depth` \| `clarity` \| `epic` \| `missing` | yes | limit: a number two places disagree about, or nobody decided. wrong: a test whose own data breaks the rule it says it checks, so it cannot pass however the code behaves. gap: something a senior tester always checks that no test does. copy: two tests that are the same test. weak: a test whose expected result cannot be judged true or false. depth: a criterion without enough tests, or without the kinds it needs. clarity: a word nobody can test. epic: the story is really several stories. missing: a criterion with no test at all. |
 | `level` | `high` \| `medium` \| `low` | yes | high: fix this before writing more. medium: fix it before release. low: worth a look. |
 | `says` | `string` | yes | What is wrong, in one sentence. |
 | `fix` | `string` | yes | What to do about it, as an instruction. |

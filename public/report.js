@@ -151,8 +151,23 @@
         holder,
         "p",
         "grade-points",
-        (Number(grade.points) || 0) + " of " + (Number(grade.max) || 0) + " points"
+        (Number(grade.points) || 0) +
+          " of " +
+          (Number(grade.max) || Number(grade.max_points) || 0) +
+          " points"
       );
+      /* A check nobody ran scored 0, and the letter has to say so. */
+      var missed = Number(grade.not_done) || 0;
+      if (missed) {
+        add(
+          holder,
+          "p",
+          "grade-missed",
+          missed === 1
+            ? "1 check not done yet counts as 0"
+            : missed + " checks not done yet count as 0"
+        );
+      }
     }
   }
 

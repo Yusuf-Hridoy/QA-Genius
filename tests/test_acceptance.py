@@ -235,5 +235,7 @@ def test_the_grade_counts_an_accepted_risk_as_half_a_check() -> None:
     scored = [one for one in data["items"] if one["status"] != "not_checked"]
     risks = next(one for one in scored if one["id"] == "risks")
     assert risks["status"] == "accepted"
-    # Every other check that ran came back fine, so the only point lost is this one.
-    assert data["grade"]["points"] == data["grade"]["max_points"] - 1
+    # Every check that ran came back fine, so the only point lost on a check
+    # that ran is this one. The checks nobody ran score 0 of 2 each.
+    missed = len(data["items"]) - len(scored)
+    assert data["grade"]["points"] == data["grade"]["max_points"] - 1 - 2 * missed

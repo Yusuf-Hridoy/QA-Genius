@@ -4,6 +4,9 @@ The goldens freeze five whole answers. These are the rules behind them: the
 things that have to stay true for a story nobody has written yet.
 """
 
+import json
+from pathlib import Path
+
 import pytest
 
 from qagenius.mcp_server import adapters, tools
@@ -424,3 +427,126 @@ def test_a_risk_without_an_id_is_given_one():
 
     analysis = adapters.risks_from([RiskIn(title="A risk")])
     assert analysis.failure_modes[0].id == "R1"
+
+
+# ── the real run of 2026-12-16 ───────────────────────────────────────────────
+#
+# The owner ran the MCP server from Claude Code on a coupon story. The
+# plumbing worked; the grade did not. These keep the honest answer frozen.
+
+RUN_FILE = (
+    Path(__file__).resolve().parent / "mcp_golden" / "coupon_run_2026_12_16.json"
+)
+
+
+def _run() -> dict:
+    return json.loads(RUN_FILE.read_text(encoding="utf-8"))
+
+
+def _run_ship(**over) -> ShipIn:
+    saved = _run()
+    body = {key: saved[key] for key in ("story", "context", "criteria", "test_cases")}
+    body.update(over)
+    return ShipIn.model_validate(body)
+
+
+def _by_id(answer) -> dict:
+    return {check.id: check for check in answer.checks}
+
+
+SPEC_HEAD = "import { test, expect } from '@playwright/test';\n\n"
+
+
+def _spec(case_ids: list[str], extra: str = "") -> str:
+    bodies = "\n".join(
+        f"test('{case_id} discount code', async ({{ page }}) => {{\n"
+        f"  await page.goto('/checkout');\n"
+        f"  await expect(page.getByTestId('order-total')).toBeVisible();\n"
+        f"}});\n"
+        for case_id in case_ids
+    )
+    return SPEC_HEAD + extra + bodies
+
+
+def _all_case_ids() -> list[str]:
+    return [case["id"] for case in _run()["test_cases"]]
+
+
+def test_the_real_run_is_graded_on_every_check_it_could_have_run():
+    answer = tools.ship_check(_run_ship())
+    checks = _by_id(answer)
+    assert checks["clarity"].status == "pass"
+    assert checks["clarity"].summary.startswith("Code read:")
+    assert checks["coverage"].status == "pass"
+    assert checks["depth"].status == "pass"
+    assert checks["risks"].status == "not_checked"
+    assert checks["automation"].status == "not_checked"
+    assert checks["matrix"].status == "not_checked"
+    assert checks["duel"].status == "not_checked"
+    assert any("only on the QA-Genius website" in note for note in answer.notes)
+    assert answer.summary == (
+        "Release with known risks · grade F · 3 of 6 checks run"
+    )
+    assert (answer.grade.points, answer.grade.max, answer.grade.not_done) == (6, 12, 3)
+    assert len(answer.path_to_ready) == 3
+    assert "risks" in answer.path_to_ready[0]
+    assert "code_files" in answer.path_to_ready[1]
+    assert "matrix_summary" in answer.path_to_ready[2]
+
+
+def test_automation_runs_over_mcp_when_the_code_comes_with_it():
+    answer = tools.ship_check(
+        _run_ship(
+            framework="playwright-ts",
+            code_files=[{"path": "tests/coupon.spec.ts", "content": _spec(_all_case_ids())}],
+        )
+    )
+    checks = _by_id(answer)
+    assert checks["automation"].status == "pass"
+    assert answer.grade.not_done == 2
+
+
+def test_a_test_only_in_the_code_fails_the_automation_check():
+    answer = tools.ship_check(
+        _run_ship(
+            framework="playwright-ts",
+            code_files=[
+                {
+                    "path": "tests/coupon.spec.ts",
+                    "content": _spec(
+                        _all_case_ids(),
+                        "test.only('a focused test', async ({ page }) => {\n"
+                        "  await expect(page).toHaveURL('/checkout');\n"
+                        "});\n\n",
+                    ),
+                }
+            ],
+        )
+    )
+    checks = _by_id(answer)
+    assert checks["automation"].status == "fail"
+    assert answer.decision == "Not ready"
+    assert answer.grade.letter in ("D", "D-", "F")
+
+
+def test_code_files_without_a_framework_say_what_is_missing():
+    with pytest.raises(ValueError) as raised:
+        _run_ship(
+            code_files=[{"path": "tests/coupon.spec.ts", "content": "// nothing"}]
+        )
+    assert "Say which framework the code_files are written with." in str(raised.value)
+
+
+def test_clarity_over_mcp_fails_on_an_untestable_word_with_no_criteria():
+    answer = tools.ship_check(
+        ShipIn.model_validate(
+            {
+                "story": "As a shopper I want the discount code to apply quickly.",
+                "criteria": [],
+                "test_cases": [],
+            }
+        )
+    )
+    clarity = _by_id(answer)["clarity"]
+    assert clarity.status == "fail"
+    assert clarity.summary.startswith("Code read: 1 unclear word (quickly)")
