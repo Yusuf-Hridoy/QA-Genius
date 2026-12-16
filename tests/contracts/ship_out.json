@@ -168,7 +168,7 @@
       "description": "One test case.",
       "properties": {
         "covers": {
-          "description": "The criterion ids this test proves, such as [\"AC-1\", \"AC-3\"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests.",
+          "description": "The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 \u2014 then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests.",
           "items": {
             "type": "string"
           },

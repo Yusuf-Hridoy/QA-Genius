@@ -36,6 +36,7 @@ from qagenius.shadow_qa.boundaries import (
 )
 from qagenius.say_numbers import family_of, say_amount
 from qagenius.shadow_qa.detect import PackHit, detect_hits, mentions, story_text
+from qagenius.shadow_qa.outcome import _CLAUSE_BREAK, _REFUSES, expects_in
 from qagenius.shadow_qa.packs import SEVERITY_RANK, Check, PackRisk
 from qagenius.test_case_diff import STOPWORDS, normalised_words, title_score
 from qagenius.test_case_refine import next_case_id
@@ -315,13 +316,6 @@ _NOT_A_PAGE = frozenset(
     every any some no new old whole entire second third single""".split()
 )
 # A criterion that says what happens when the limit is passed.
-_REFUSES = (
-    "reject", "rejects", "rejected", "refuse", "refuses", "refused",
-    "declined", "denied", "blocked", "not allowed", "not accepted",
-    "too large", "too big", "too long", "too many", "error",
-)
-
-
 @dataclass(frozen=True)
 class Setting:
     """What the whole run knows that one criterion does not: where this is."""
@@ -1062,14 +1056,6 @@ _LIMIT_OVER = (
     "more than", "over", "above", "larger than", "bigger than",
     "greater than", "longer than", "exceeds", "exceed", ">",
 )
-# What a case, or a criterion, says it expects to happen.
-_EXPECTS_YES = (
-    "accepted", "accept", "accepts", "saved", "saves", "succeeds", "succeed",
-    "successful", "success", "uploaded", "uploads", "allowed", "shown",
-    "created", "goes through", "applied", "applies", "works", "work",
-)
-_EXPECTS_NO = _REFUSES + ("fails", "failure", "message about", "not saved")
-
 # The context is a rule-maker too, and it is quoted by its own name.
 CONTEXT_ID = "Context"
 
@@ -1283,15 +1269,82 @@ _SETS_AN_AMOUNT = (
     "up to a maximum",
 )
 _LOOK_BACK_FOR_A_CAP = 24
+# A clause that is about a worked-out amount is about the answer, not about
+# who qualifies for one. "When 10% of the subtotal works out at more than
+# $50.00" is the cap being stated from the other end.
+_WORKED_OUT = (
+    "works out at", "works out to", "comes to", "adds up to",
+    "% of", "percent of",
+)
+# ... and so is a criterion that goes on to set the result to the same value.
+_CAPS_THE_RESULT = (
+    "is exactly", "is capped at", "capped at", "at most",
+    "never more than", "no more than", "up to a maximum of",
+)
+_LOOK_FORWARD_FOR_A_VALUE = 40
 
 
-def _sets_an_amount(text: str, phrase: str) -> bool:
-    """Do the words just before this limit make it a cap on an amount?"""
+def _clause_holding(text: str, phrase: str) -> str:
+    """The clause this limit sits in, Gherkin keywords counted as breaks."""
+    said = str(text or "")
+    found = re.search(re.escape(phrase), said, re.IGNORECASE)
+    if found is None:
+        return said
+    start = 0
+    for one in _CLAUSE_BREAK.finditer(said[: found.start()]):
+        start = one.end()
+    end = len(said)
+    for one in _CLAUSE_BREAK.finditer(said[found.end():]):
+        end = found.end() + one.start()
+        break
+    return said[start:end]
+
+
+def _result_is_the_value(text: str, value: str) -> bool:
+    """Does the criterion go on to say the answer is this very amount?"""
+    said = str(text or "")
+    wanted = value_quantity(value)
+    if wanted is None:
+        return False
+    for word in _CAPS_THE_RESULT:
+        for found in re.finditer(re.escape(word), said, re.IGNORECASE):
+            after = said[found.end(): found.end() + _LOOK_FORWARD_FOR_A_VALUE]
+            if states(value, scan(after)):
+                return True
+    return False
+
+
+def _sets_an_amount(text: str, phrase: str, value: str = "") -> bool:
+    """Is this limit a cap on an amount rather than a rule about who qualifies?
+
+    Three ways of writing the same cap. "Never more than $50" puts the words
+    in front of the number; "when 10% of the subtotal works out at more than
+    $50.00" puts the limit inside a clause about an amount already worked
+    out; and "..., the discount applied is exactly $50.00" settles the answer
+    at the very value the limit names. All three say what the discount comes
+    to, and none of them says which orders get one.
+    """
     found = re.search(re.escape(phrase), text, re.IGNORECASE)
     if found is None:
         return False
     before = text[max(0, found.start() - _LOOK_BACK_FOR_A_CAP): found.start()]
-    return any(word in before.lower() for word in _SETS_AN_AMOUNT)
+    if any(word in before.lower() for word in _SETS_AN_AMOUNT):
+        return True
+    clause = _clause_holding(text, phrase).lower()
+    if any(word in clause for word in _WORKED_OUT):
+        return True
+    return bool(value) and _result_is_the_value(text, value)
+
+
+def qualifying_rules(rules: list[LimitRule]) -> list[LimitRule]:
+    """The rules that say who qualifies. A cap on an amount is not one of them.
+
+    A cap says what the answer comes to, so no test's own data can fall short
+    of it and no test can contradict it by using a bigger number. Every
+    question of the form "does this test's value meet the rule?" reads this
+    list, never the whole one.
+    """
+    return [one for one in rules if not one.amount]
 
 
 def rule_text(text: str) -> str:
@@ -1320,8 +1373,25 @@ def limit_rules(criteria: list[Criterion]) -> list[LimitRule]:
         readable = Criterion(id=criterion.id, text=said)
         outcome = _limit_outcome(readable)
         thing = _object_of(_action_phrase(said))
+        sentences = _sentences([said])
         for boundary in find_boundaries([readable]):
             phrase = _limit_phrase(said, boundary)
+            # A paragraph states more than one rule, and only the sentence
+            # holding this limit says what happens at it. The context ends
+            # "an unknown code ... shows an error", and reading that as the
+            # verdict on every limit in it turned the eligibility rule into
+            # a refusal that argued with the criterion saying the same thing.
+            mine = outcome
+            if len(sentences) > 1:
+                holding = next(
+                    (
+                        one
+                        for one in sentences
+                        if phrase.lower() in one.lower()
+                    ),
+                    "",
+                )
+                mine = _expects_in(holding) or "accepted" if holding else outcome
             # A quote is always a slice of what the team wrote. A phrase
             # this criterion does not contain was built, not read, and a
             # built phrase once carried a number nobody had ever sent.
@@ -1336,8 +1406,8 @@ def limit_rules(criteria: list[Criterion]) -> list[LimitRule]:
                     # The words in front of this number, not the ones in
                     # front of some other number in the same sentence.
                     side=_limit_side(phrase) or side,
-                    outcome=outcome,
-                    amount=_sets_an_amount(said, phrase),
+                    outcome=mine,
+                    amount=_sets_an_amount(said, phrase, boundary.values[1]),
                 )
             )
     return rules
@@ -1358,15 +1428,8 @@ def _sentences(parts: list[str]) -> list[str]:
     return said
 
 
-def _expects_in(sentence: str) -> str:
-    """Does this sentence expect the thing to go through, or be turned away?"""
-    yes = any(mentions(sentence, word) for word in _EXPECTS_YES)
-    no = any(mentions(sentence, word) for word in _EXPECTS_NO)
-    if yes and not no:
-        return "accepted"
-    if no and not yes:
-        return "refused"
-    return ""
+# The name the rest of this module has always used.
+_expects_in = expects_in
 
 
 def _plural(thing: str) -> str:
@@ -1734,8 +1797,8 @@ def precondition_notes(
     # $100 test was told it "can't pass as written".
     rules = [
         one
-        for one in limit_rules(criteria)
-        if one.outcome == "accepted" and not one.amount
+        for one in qualifying_rules(limit_rules(criteria))
+        if one.outcome == "accepted"
     ]
     if not rules:
         return []
@@ -1908,7 +1971,10 @@ def limit_findings(
     2 MB one is saved" says two different things, and only the sentence about
     the limit itself answers the question.
     """
-    rules = limit_rules(criteria)
+    # Every "who qualifies" question below reads the qualifying rules. The
+    # caps are kept for rounding, which is the one place they belong.
+    stated = limit_rules(criteria)
+    rules = qualifying_rules(stated)
     known_tests = {str(one.id or "").upper() for one in cases or []}
     known_criteria = {str(one.id or "").upper() for one in criteria or []}
 
@@ -1928,7 +1994,7 @@ def limit_findings(
         + [note("test_mistake", one) for one in precondition_notes(criteria, cases)]
         + [
             note("decision", one)
-            for one in rounding_notes(cases, _caps_in(criteria, rules))
+            for one in rounding_notes(cases, _caps_in(criteria, stated))
         ]
     )
     if not rules:
@@ -2123,7 +2189,7 @@ def review_test_cases(
         page=page_in([text, *texts]),
         criteria=ruled,
         rules=tuple(rules),
-        disputed=frozenset(undecided_values(rules)),
+        disputed=frozenset(undecided_values(qualifying_rules(rules))),
     )
 
     covered: list[str] = []

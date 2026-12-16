@@ -23,6 +23,7 @@ from qagenius.models import (
     TestCaseList,
     TestSuiteSummary,
 )
+from qagenius.risk_radar import RISK_TAG
 from qagenius.ship_check import MatrixRun
 from qagenius.test_cases import Criterion
 
@@ -103,6 +104,47 @@ def criteria_from(items: list[CriterionIn]) -> list[Criterion]:
     return naming_from(items).criteria
 
 
+# A risk id as a team writes it: R4, R12.
+RISK_SHAPE = re.compile(r"^R-?\d+$", re.IGNORECASE)
+
+
+def _split_covers(
+    covers: list[str],
+    risk_ids: frozenset[str] = frozenset(),
+    criterion_ids: frozenset[str] = frozenset(),
+) -> tuple[list[str], list[str]]:
+    """What a test covers, split into criterion ids and risk tags.
+
+    A test written for a risk says so, and then the risk counts as tested
+    rather than argued about. MCP tests have no tags field, so the agent
+    writes "risk:R4" among the criteria it covers and it is read out here.
+    """
+    criteria: list[str] = []
+    tags: list[str] = []
+    for one in covers or []:
+        name = str(one or "").strip()
+        if not name:
+            continue
+        if name.lower().startswith(RISK_TAG):
+            found = name[len(RISK_TAG):].strip()
+            if found:
+                tags.append(RISK_TAG + found.upper())
+            continue
+        # A bare "R4" is a risk only when a risk of that id came in the same
+        # call and no criterion answers to it. Anything else is left alone,
+        # because a team is free to number its criteria R1, R2, R3.
+        upper = name.upper()
+        if (
+            RISK_SHAPE.match(name)
+            and upper in risk_ids
+            and upper not in criterion_ids
+        ):
+            tags.append(RISK_TAG + upper)
+            continue
+        criteria.append(name)
+    return criteria, tags
+
+
 def _traceability(covers: list[str], naming: Naming | None = None) -> str:
     """The ids a case covers, as the engine reads them: "AC-1, AC-3".
 
@@ -119,13 +161,19 @@ def _traceability(covers: list[str], naming: Naming | None = None) -> str:
     return ", ".join(names)
 
 
-def case_from(test: TestIn, naming: Naming | None = None) -> TestCase:
+def case_from(
+    test: TestIn,
+    naming: Naming | None = None,
+    risk_ids: frozenset[str] = frozenset(),
+    criterion_ids: frozenset[str] = frozenset(),
+) -> TestCase:
     """One agent test as the engine's TestCase.
 
     Everything the agent did not send is filled with a value that changes no
     check: a priority, an automation guess, no tags. Nothing is invented
     about the test itself.
     """
+    covers, tags = _split_covers(test.covers, risk_ids, criterion_ids)
     return TestCase(
         id=str(test.id or "").strip(),
         title=str(test.title or "").strip(),
@@ -138,8 +186,8 @@ def case_from(test: TestIn, naming: Naming | None = None) -> TestCase:
         bdd_scenario=None,
         automation_feasibility=DEFAULT_FEASIBILITY,
         automation_effort=DEFAULT_EFFORT,
-        tags=[],
-        traceability=_traceability(test.covers, naming),
+        tags=tags,
+        traceability=_traceability(covers, naming),
     )
 
 
@@ -155,9 +203,22 @@ def _summary(count: int) -> TestSuiteSummary:
     )
 
 
-def suite_from(tests: list[TestIn], naming: Naming | None = None) -> TestCaseList:
+def suite_from(
+    tests: list[TestIn],
+    naming: Naming | None = None,
+    risks: list[RiskIn] | None = None,
+) -> TestCaseList:
     """An agent's tests as the engine's suite."""
-    cases = [case_from(test, naming) for test in tests]
+    risk_ids = frozenset(
+        str(one.id or "").strip().upper() for one in (risks or []) if one.id
+    )
+    criterion_ids = frozenset(
+        [str(one).strip().upper() for one in (naming.to_engine if naming else {})]
+        + [str(one.id or "").strip().upper() for one in (naming.criteria if naming else [])]
+    )
+    cases = [
+        case_from(test, naming, risk_ids, criterion_ids) for test in tests
+    ]
     return TestCaseList(test_cases=cases, summary=_summary(len(cases)))
 
 

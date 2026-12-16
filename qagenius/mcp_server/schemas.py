@@ -182,9 +182,10 @@ class TestIn(Strict):
     covers: list[str] = Field(
         default_factory=list,
         description=(
-            'The criterion ids this test proves, such as ["AC-1", "AC-3"]. '
-            "Use the same ids you sent in criteria. A criterion no test "
-            "names is reported as having no tests."
+            "The criteria this test checks, by id (AC-1). To say a test was "
+            "written for a risk, add risk:R4 — then the risk counts as "
+            "tested. Use the same ids you sent in criteria. A criterion no "
+            "test names is reported as having no tests."
         ),
         max_length=MAX_CRITERIA,
     )
@@ -298,7 +299,9 @@ class RiskIn(Strict):
         description=(
             "The test ids you believe already reach this risk. The check "
             "reads those tests and will disagree if their words do not match "
-            "what the risk says goes wrong."
+            "what the risk says goes wrong. A test that names the same limit "
+            "value and the same message counts. To settle it outright, put "
+            "risk:<id> in that test's covers."
         ),
         max_length=MAX_TESTS,
     )

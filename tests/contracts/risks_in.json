@@ -97,7 +97,7 @@
           "type": "string"
         },
         "tested_by": {
-          "description": "The test ids you believe already reach this risk. The check reads those tests and will disagree if their words do not match what the risk says goes wrong.",
+          "description": "The test ids you believe already reach this risk. The check reads those tests and will disagree if their words do not match what the risk says goes wrong. A test that names the same limit value and the same message counts. To settle it outright, put risk:<id> in that test's covers.",
           "items": {
             "type": "string"
           },
@@ -123,7 +123,7 @@
       "description": "One test case.",
       "properties": {
         "covers": {
-          "description": "The criterion ids this test proves, such as [\"AC-1\", \"AC-3\"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests.",
+          "description": "The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 \u2014 then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests.",
           "items": {
             "type": "string"
           },

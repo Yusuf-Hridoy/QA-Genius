@@ -66,7 +66,8 @@ it says nobody can test.
 3. Call review_tests and fix every problem with level "high". Call it \
 again until no high problems come back.
 4. Write the risks and score them, then call score_risks. Add tests for \
-every high risk with no test.
+every high risk with no test. When a test is written for a risk, put \
+risk:<id> in its covers.
 5. Use plan_matrix to work out which browsers and devices to run on.
 6. If you write automation, call check_code.
 7. Finish with ship_check. Show the user its report link and the \

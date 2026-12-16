@@ -1,0 +1,710 @@
+{
+  "note": "The story, context, criteria, tests, risks and matrix from the second live Claude Code run of 2026-12-16. Used by the tests that keep ship_check honest and the false-alarm tests of the senior tester.",
+  "story": "As a shopper, I want to enter a discount code at checkout so that I pay less for my order.",
+  "context": "Aurora Storefront checkout. Discount = 10% of the goods subtotal, never more than $50.00. Eligibility: the goods subtotal must be more than $20.00. One code per order. A code expires at the end of its last day. Amounts are rounded to the nearest cent, half up. An unknown code leaves the order total unchanged and shows an error.",
+  "criteria": [
+    {
+      "text": "Given a goods subtotal over $20.00 When the shopper enters a valid code Then a discount of 10% of the goods subtotal is deducted and the order total drops by that much"
+    },
+    {
+      "text": "When 10% of the goods subtotal works out at more than $50.00, the discount applied is exactly $50.00."
+    },
+    {
+      "text": "When the goods subtotal is $20.00 or less, no discount is applied and the page shows: This coupon requires an order over $20.00."
+    },
+    {
+      "text": "Given a code whose last day has passed When the shopper enters it Then no discount is applied and the page shows: This coupon code has expired."
+    },
+    {
+      "text": "Given a code the shop has never issued When the shopper enters it Then the order total is unchanged and the page shows: We do not recognise that code."
+    },
+    {
+      "text": "Given a code is already applied When the shopper enters a second code Then the first code stays and the page shows: Only one code can be used per order."
+    },
+    {
+      "text": "Amounts are rounded to the nearest cent, half up. A discount of $5.675 is shown as $5.68."
+    },
+    {
+      "text": "Given a valid code typed in lower case with spaces around it When the shopper presses Apply Then the code is accepted and the discount is applied."
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-01",
+      "title": "SAVE10 on a $100.00 subtotal",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$10.00 and an order total of $90.00.",
+      "test_data": "subtotal $100.00, code SAVE10",
+      "covers": [
+        "AC-1"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-02",
+      "title": "The discount survives a page reload",
+      "steps": [
+        "Put $64.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply",
+        "Reload the checkout page"
+      ],
+      "expected": "The page still shows a discount line of -$6.40 and an order total of $57.60.",
+      "test_data": "subtotal $64.00, code SAVE10",
+      "covers": [
+        "AC-1"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-03",
+      "title": "A subtotal of exactly $20.00 is turned away",
+      "steps": [
+        "Put $20.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "No discount is applied and the page shows: This coupon requires an order over $20.00.",
+      "test_data": "subtotal $20.00, code SAVE10",
+      "covers": [
+        "AC-3"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-04",
+      "title": "A subtotal of $20.01 qualifies",
+      "steps": [
+        "Put $20.01 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$2.00 and an order total of $18.01.",
+      "test_data": "subtotal $20.01, code SAVE10",
+      "covers": [
+        "AC-1"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-05",
+      "title": "Apply pressed with the code box empty",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Leave the code box empty",
+        "Press Apply"
+      ],
+      "expected": "The order total is unchanged and the page shows: Enter a code to continue.",
+      "test_data": "subtotal $100.00, code (none)",
+      "covers": [
+        "AC-1"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-06",
+      "title": "A subtotal of $500.01 is capped",
+      "steps": [
+        "Put $500.01 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$50.00 and an order total of $450.01.",
+      "test_data": "subtotal $500.01, code SAVE10",
+      "covers": [
+        "AC-2"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-07",
+      "title": "A subtotal of $900.00 is capped at the same amount",
+      "steps": [
+        "Put $900.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$50.00 and an order total of $850.00.",
+      "test_data": "subtotal $900.00, code SAVE10",
+      "covers": [
+        "AC-2"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-08",
+      "title": "A very large cart is still capped",
+      "steps": [
+        "Put $5000.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$50.00 and an order total of $4950.00.",
+      "test_data": "subtotal $5000.00, code SAVE10",
+      "covers": [
+        "AC-2"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-09",
+      "title": "A small cart is turned away",
+      "steps": [
+        "Put $5.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "No discount is applied and the page shows: This coupon requires an order over $20.00.",
+      "test_data": "subtotal $5.00, code SAVE10",
+      "covers": [
+        "AC-3"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-10",
+      "title": "An expired code is refused",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SPRING24",
+        "Press Apply"
+      ],
+      "expected": "No discount is applied and the page shows: This coupon code has expired.",
+      "test_data": "subtotal $100.00, code SPRING24 (last day 2026-03-31)",
+      "covers": [
+        "AC-4"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-11",
+      "title": "A code used on its last day still works",
+      "steps": [
+        "Set the clock to 23:59 on the code's last day",
+        "Put $100.00 of goods in the cart",
+        "Enter the code SPRING24",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$10.00 and an order total of $90.00.",
+      "test_data": "subtotal $100.00, code SPRING24 at 23:59 on its last day",
+      "covers": [
+        "AC-4"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-12",
+      "title": "A code the shop never issued",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code NOTACODE",
+        "Press Apply"
+      ],
+      "expected": "The order total is unchanged and the page shows: We do not recognise that code.",
+      "test_data": "subtotal $100.00, code NOTACODE",
+      "covers": [
+        "AC-5"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-13",
+      "title": "A code with one letter wrong",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE1O",
+        "Press Apply"
+      ],
+      "expected": "The order total is unchanged and the page shows: We do not recognise that code.",
+      "test_data": "subtotal $100.00, code SAVE1O",
+      "covers": [
+        "AC-5"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-14",
+      "title": "A second code is refused",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10 and press Apply",
+        "Enter the code WELCOME and press Apply"
+      ],
+      "expected": "The first code stays and the page shows: Only one code can be used per order.",
+      "test_data": "subtotal $100.00, codes SAVE10 then WELCOME",
+      "covers": [
+        "AC-6"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-15",
+      "title": "Removing the first code lets the second one in",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10 and press Apply",
+        "Remove the code",
+        "Enter the code WELCOME and press Apply"
+      ],
+      "expected": "The page shows a discount line for WELCOME and no error.",
+      "test_data": "subtotal $100.00, codes SAVE10 removed then WELCOME",
+      "covers": [
+        "AC-6"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-16",
+      "title": "A discount with a third decimal is rounded up",
+      "steps": [
+        "Put $56.75 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$5.68 and an order total of $51.07.",
+      "test_data": "subtotal $56.75, code SAVE10",
+      "covers": [
+        "AC-7"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-17",
+      "title": "A discount with a trailing five is rounded half up",
+      "steps": [
+        "Put $56.65 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$5.67 and an order total of $50.98.",
+      "test_data": "subtotal $56.65, code SAVE10",
+      "covers": [
+        "AC-7"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-18",
+      "title": "A discount that needs no rounding is left alone",
+      "steps": [
+        "Put $123.40 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$12.34 and an order total of $111.06.",
+      "test_data": "subtotal $123.40, code SAVE10",
+      "covers": [
+        "AC-7"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-19",
+      "title": "A code typed in lower case with spaces",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Type ' save10 ' into the code box",
+        "Press Apply"
+      ],
+      "expected": "The code is accepted and the page shows a discount line of -$10.00.",
+      "test_data": "subtotal $100.00, code ' save10 '",
+      "covers": [
+        "AC-8"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-20",
+      "title": "A code with a space in the middle",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Type 'SAVE 10' into the code box",
+        "Press Apply"
+      ],
+      "expected": "The order total is unchanged and the page shows: We do not recognise that code.",
+      "test_data": "subtotal $100.00, code 'SAVE 10'",
+      "covers": [
+        "AC-8"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-21",
+      "title": "The discount is worked out again when an item is removed",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10 and press Apply",
+        "Remove a $40.00 item"
+      ],
+      "expected": "The page shows a discount line of -$6.00 and an order total of $54.00.",
+      "test_data": "subtotal $100.00 then $60.00, code SAVE10",
+      "covers": [
+        "AC-1"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-22",
+      "title": "The code survives signing in",
+      "steps": [
+        "Put $100.00 of goods in the cart as a guest",
+        "Enter the code SAVE10 and press Apply",
+        "Sign in"
+      ],
+      "expected": "The page still shows a discount line of -$10.00.",
+      "test_data": "subtotal $100.00, code SAVE10",
+      "covers": [
+        "AC-6"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-23",
+      "title": "A code one day past its last day",
+      "steps": [
+        "Set the clock to the day after the code's last day",
+        "Put $100.00 of goods in the cart",
+        "Enter the code SPRING24",
+        "Press Apply"
+      ],
+      "expected": "No discount is applied and the page shows: This coupon code has expired.",
+      "test_data": "subtotal $100.00, code SPRING24 one day late",
+      "covers": [
+        "AC-4"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-24",
+      "title": "The order total is untouched after an unknown code",
+      "steps": [
+        "Note the order total",
+        "Enter the code NOTACODE",
+        "Press Apply",
+        "Read the order total again"
+      ],
+      "expected": "The order total is the same as it was before, and the page shows: We do not recognise that code.",
+      "test_data": "subtotal $75.00, code NOTACODE",
+      "covers": [
+        "AC-5"
+      ],
+      "kind": "normal"
+    },
+    {
+      "id": "TC-25",
+      "title": "The capped discount is shown as a cap, not as 10%",
+      "steps": [
+        "Put $900.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply",
+        "Read the discount line"
+      ],
+      "expected": "The discount line reads -$50.00.",
+      "test_data": "subtotal $900.00, code SAVE10",
+      "covers": [
+        "AC-2"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-26",
+      "title": "A discount of less than a cent",
+      "steps": [
+        "Put $0.04 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "No discount is applied and the page shows: This coupon requires an order over $20.00.",
+      "test_data": "subtotal $0.04, code SAVE10",
+      "covers": [
+        "AC-7"
+      ],
+      "kind": "wrong input"
+    },
+    {
+      "id": "TC-27",
+      "title": "A gift card does not lift a small cart over the line",
+      "steps": [
+        "Put $18.00 of goods in the cart",
+        "Add a $10.00 gift card",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "No discount is applied and the page shows: This coupon requires an order over $20.00.",
+      "test_data": "goods subtotal $18.00, gift card $10.00, code SAVE10",
+      "covers": [
+        "AC-3"
+      ],
+      "kind": "unusual"
+    },
+    {
+      "id": "TC-28",
+      "title": "A subtotal of exactly $20.00 on a phone",
+      "steps": [
+        "Open the checkout on a phone",
+        "Put $20.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "No discount is applied and the page shows: This coupon requires an order over $20.00.",
+      "test_data": "subtotal $20.00 on a phone, code SAVE10",
+      "covers": [
+        "AC-3"
+      ],
+      "kind": "at the limit"
+    },
+    {
+      "id": "TC-29",
+      "title": "A discount that works out at exactly $50.00",
+      "steps": [
+        "Put $500.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected": "The page shows a discount line of -$50.00 and an order total of $450.00.",
+      "test_data": "subtotal $500.00, code SAVE10",
+      "covers": [
+        "AC-2"
+      ],
+      "kind": "at the limit"
+    }
+  ],
+  "risks_in": [
+    {
+      "id": "R1",
+      "title": "The discount is taken from the total including delivery",
+      "category": "functional",
+      "effect": "The shopper is given more money off than the rule allows.",
+      "cause": "The code reads the order total rather than the goods subtotal.",
+      "how_bad": 3,
+      "how_likely": 3,
+      "how_hard_to_notice": 3,
+      "linked_criteria": [
+        "AC-1"
+      ],
+      "tested_by": [
+        "TC-01"
+      ],
+      "test_idea": "Check a cart with delivery on top of the goods."
+    },
+    {
+      "id": "R2",
+      "title": "The cap is applied before the percentage",
+      "category": "functional",
+      "effect": "A large cart gets far less off than it should.",
+      "cause": "The cap and the percentage are worked out in the wrong order.",
+      "how_bad": 3,
+      "how_likely": 2,
+      "how_hard_to_notice": 3,
+      "linked_criteria": [
+        "AC-2"
+      ],
+      "tested_by": [
+        "TC-07"
+      ],
+      "test_idea": "Check a $900.00 cart gets exactly $50.00 off."
+    },
+    {
+      "id": "R3",
+      "title": "The discount is rounded down instead of half up",
+      "category": "data",
+      "effect": "Every shopper loses a cent and nobody notices for months.",
+      "cause": "The rounding mode is left at the language default.",
+      "how_bad": 2,
+      "how_likely": 3,
+      "how_hard_to_notice": 4,
+      "linked_criteria": [
+        "AC-7"
+      ],
+      "tested_by": [
+        "TC-16"
+      ],
+      "test_idea": "Check a discount that ends in a half cent."
+    },
+    {
+      "id": "R4",
+      "title": "A subtotal of exactly $20.00 gets a discount line instead of: This coupon requires an order over $20.00",
+      "category": "functional",
+      "effect": "A shopper below the line is given money off, and the rule stops meaning anything.",
+      "cause": "The eligibility check uses greater than or equal to rather than greater than.",
+      "how_bad": 4,
+      "how_likely": 4,
+      "how_hard_to_notice": 3,
+      "linked_criteria": [
+        "AC-3"
+      ],
+      "tested_by": [
+        "TC-03",
+        "TC-28"
+      ],
+      "test_idea": "Check a cart of exactly $20.00 is turned away."
+    },
+    {
+      "id": "R5",
+      "title": "An expired code still works for a shopper who had it in the cart",
+      "category": "reliability",
+      "effect": "A shopper pays less than the shop meant to charge.",
+      "cause": "The expiry is read when the code goes in, never again.",
+      "how_bad": 3,
+      "how_likely": 2,
+      "how_hard_to_notice": 4,
+      "linked_criteria": [
+        "AC-4"
+      ],
+      "tested_by": [
+        "TC-23"
+      ],
+      "test_idea": "Leave a code in the cart overnight past its last day."
+    },
+    {
+      "id": "R6",
+      "title": "Two codes are both applied when Apply is pressed twice quickly",
+      "category": "reliability",
+      "effect": "The shop gives away two discounts on one order.",
+      "cause": "Nothing stops a second request while the first is still running.",
+      "how_bad": 3,
+      "how_likely": 2,
+      "how_hard_to_notice": 4,
+      "linked_criteria": [
+        "AC-6"
+      ],
+      "tested_by": [
+        "TC-14"
+      ],
+      "test_idea": "Press Apply twice in the same second."
+    },
+    {
+      "id": "R7",
+      "title": "An unknown code clears the cart",
+      "category": "data",
+      "effect": "The shopper loses everything they picked.",
+      "cause": "The error path rebuilds the cart from an empty response.",
+      "how_bad": 4,
+      "how_likely": 1,
+      "how_hard_to_notice": 2,
+      "linked_criteria": [
+        "AC-5"
+      ],
+      "tested_by": [
+        "TC-12"
+      ],
+      "test_idea": "Enter an unknown code and read the cart back."
+    },
+    {
+      "id": "R8",
+      "title": "The code box accepts a code that was never meant to be public",
+      "category": "security",
+      "effect": "A staff code spreads and the shop cannot stop it.",
+      "cause": "Staff codes sit in the same table as public ones.",
+      "how_bad": 3,
+      "how_likely": 2,
+      "how_hard_to_notice": 4,
+      "linked_criteria": [
+        "AC-5"
+      ],
+      "tested_by": [
+        "TC-12"
+      ],
+      "test_idea": "Try a staff code as a shopper."
+    },
+    {
+      "id": "R9",
+      "title": "The discount line is read by a screen reader as a plain number",
+      "category": "accessibility",
+      "effect": "A shopper using a screen reader cannot tell what the number is.",
+      "cause": "The discount line carries no label.",
+      "how_bad": 2,
+      "how_likely": 3,
+      "how_hard_to_notice": 3,
+      "linked_criteria": [
+        "AC-1"
+      ],
+      "tested_by": [
+        "TC-01"
+      ],
+      "test_idea": "Read the checkout with a screen reader."
+    },
+    {
+      "id": "R10",
+      "title": "The cap is shown as 10% in the order confirmation email",
+      "category": "usability",
+      "effect": "The email and the page disagree and the shopper calls support.",
+      "cause": "The email works the discount out again instead of reading it.",
+      "how_bad": 2,
+      "how_likely": 2,
+      "how_hard_to_notice": 4,
+      "linked_criteria": [
+        "AC-2"
+      ],
+      "tested_by": [
+        "TC-25"
+      ],
+      "test_idea": "Compare the email with the page for a capped order."
+    },
+    {
+      "id": "R11",
+      "title": "Applying a code takes longer than the page waits",
+      "category": "performance",
+      "effect": "The shopper sees nothing happen and presses Apply again.",
+      "cause": "The code lookup is not indexed.",
+      "how_bad": 2,
+      "how_likely": 2,
+      "how_hard_to_notice": 2,
+      "linked_criteria": [
+        "AC-1"
+      ],
+      "tested_by": [
+        "TC-19"
+      ],
+      "test_idea": "Time Apply on a shop with many codes."
+    },
+    {
+      "id": "R12",
+      "title": "A code typed in lower case is refused on one browser only",
+      "category": "functional",
+      "effect": "Some shoppers cannot use a code that works for everybody else.",
+      "cause": "The code is upper-cased by the browser, not by the server.",
+      "how_bad": 2,
+      "how_likely": 3,
+      "how_hard_to_notice": 3,
+      "linked_criteria": [
+        "AC-8"
+      ],
+      "tested_by": [
+        "TC-19"
+      ],
+      "test_idea": "Try a lower-case code on each browser."
+    },
+    {
+      "id": "R13",
+      "title": "The gift card is counted as part of the goods subtotal",
+      "category": "functional",
+      "effect": "A cart below the line qualifies because of a gift card.",
+      "cause": "The subtotal is read after payment methods are added.",
+      "how_bad": 3,
+      "how_likely": 2,
+      "how_hard_to_notice": 3,
+      "linked_criteria": [
+        "AC-3"
+      ],
+      "tested_by": [
+        "TC-27"
+      ],
+      "test_idea": "Add a gift card to an $18.00 cart."
+    }
+  ],
+  "matrix_summary": {
+    "runs": 8,
+    "valid_pairs": 12,
+    "covered_pairs": 12,
+    "manual_only": 1,
+    "factors": [
+      "browser",
+      "device"
+    ]
+  }
+}

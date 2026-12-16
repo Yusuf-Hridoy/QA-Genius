@@ -21,7 +21,8 @@ a suite is finished — it tells you what is missing and what is wrong.
 3. **`review_tests`** — fix every problem with `level: "high"`, then call
    it again. Repeat until no high problems come back.
 4. Write the risks and score them, then **`score_risks`**. Add tests for
-   every high risk with no test.
+   every high risk with no test. When a test is written for a risk, put
+   `risk:<id>` in its `covers` — then the risk counts as tested.
 5. **`plan_matrix`** — when it matters which browsers, devices or roles
    the suite runs on.
 6. **`check_code`** — if you wrote or changed automation.

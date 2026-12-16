@@ -550,3 +550,88 @@ def test_clarity_over_mcp_fails_on_an_untestable_word_with_no_criteria():
     clarity = _by_id(answer)["clarity"]
     assert clarity.status == "fail"
     assert clarity.summary.startswith("Code read: 1 unclear word (quickly)")
+
+
+# ── the second live run, 2026-12-16 ──────────────────────────────────────
+
+RUN2_FILE = (
+    Path(__file__).resolve().parent / "mcp_golden" / "coupon_run2_2026_12_16.json"
+)
+
+
+def _run2() -> dict:
+    return json.loads(RUN2_FILE.read_text(encoding="utf-8"))
+
+
+def _run2_criteria(saved: dict) -> list[dict]:
+    return [
+        {"id": f"AC-{number}", "text": one["text"]}
+        for number, one in enumerate(saved["criteria"], start=1)
+    ]
+
+
+def _run2_ship(**over) -> ShipIn:
+    saved = _run2()
+    body = {
+        "story": saved["story"],
+        "context": saved["context"],
+        "criteria": _run2_criteria(saved),
+        "test_cases": saved["test_cases"],
+        "risks": saved["risks_in"],
+        "matrix_summary": saved["matrix_summary"],
+    }
+    body.update(over)
+    return ShipIn.model_validate(body)
+
+
+def test_the_second_run_ships_with_known_risks():
+    answer = tools.ship_check(_run2_ship())
+    rows = _by_id(answer)
+    assert answer.decision == "Release with known risks"
+    assert rows["depth"].status == "pass"
+    assert rows["risks"].status != "fail"
+    assert rows["matrix"].status == "warn"
+    assert rows["automation"].status == "not_checked"
+    assert rows["automation"].summary == tools.SEND_INSTEAD["automation"]
+    assert answer.grade is not None
+    assert answer.grade.letter[0] in "ABC"
+    assert answer.grade.not_done == 1
+
+
+def test_the_second_run_asks_nothing_about_ac_3_or_tc_29():
+    answer = tools.ship_check(_run2_ship())
+    said = " ".join(answer.ask_the_po)
+    assert "AC-3" not in said
+    assert "TC-29" not in said
+
+
+def test_a_check_nobody_sent_anything_for_says_what_to_send():
+    answer = tools.ship_check(_run2_ship(risks=[]))
+    row = _by_id(answer)["risks"]
+    assert row.status == "not_checked"
+    assert row.summary.startswith("Score the risks and send them in `risks`")
+    assert "Risk radar" not in row.summary
+
+
+def test_the_website_still_tells_a_person_which_page_to_open():
+    from qagenius.services.release_decision import decide_release
+    from qagenius.ship_check import ShipInputs
+
+    report = decide_release(ShipInputs(story=STORY, criteria=["A saved card pays"]))
+    row = {item.id: item for item in report.items}["risks"]
+    assert row.summary == "Not run yet — open Risk radar to include it."
+
+
+def test_the_limits_to_settle_reach_the_questions_the_agent_reads_out():
+    # A hand-made disagreement, so this stays true after the false alarms go.
+    answer = tools.ship_check(
+        _ship_in(
+            context="",
+            criteria=[
+                {"id": "AC-1", "text": "A cart over $50.00 gets free delivery"},
+                {"id": "AC-2", "text": "A cart of $50.00 or more gets free delivery"},
+            ],
+        )
+    )
+    asked = " ".join(answer.ask_the_po)
+    assert "Decide which is right" in asked

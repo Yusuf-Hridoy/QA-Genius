@@ -284,7 +284,7 @@ Read a user story before anyone writes a test, and say what is wrong with it. Fi
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 ### `review_tests`
@@ -318,7 +318,7 @@ Review acceptance criteria and the test cases written for them, the way a senior
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 **Answers**
@@ -359,7 +359,7 @@ Review acceptance criteria and the test cases written for them, the way a senior
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 ### `score_risks`
@@ -398,7 +398,7 @@ Score a set of risks and say which ones no test reaches. You write the risks and
 | `how_likely` | `integer` | no | How likely it is to happen, 1 to 5. 5 is near certain. (1 or more; 5 or less) |
 | `how_hard_to_notice` | `integer` | no | How hard it would be to notice, 1 to 5. 5 means it could happen and nobody would find out. (1 or more; 5 or less) |
 | `linked_criteria` | list of `string` | no | The criterion ids this risk belongs to, such as ["AC-2"]. (at most 60) |
-| `tested_by` | list of `string` | no | The test ids you believe already reach this risk. The check reads those tests and will disagree if their words do not match what the risk says goes wrong. (at most 300) |
+| `tested_by` | list of `string` | no | The test ids you believe already reach this risk. The check reads those tests and will disagree if their words do not match what the risk says goes wrong. A test that names the same limit value and the same message counts. To settle it outright, put risk:<id> in that test's covers. (at most 300) |
 | `test_idea` | `string` | no | One line saying what a test for this would do. (at most 600 characters) |
 
 **`TestIn`**
@@ -410,7 +410,7 @@ Score a set of risks and say which ones no test reaches. You write the risks and
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 **Answers**
@@ -466,7 +466,7 @@ Score a set of risks and say which ones no test reaches. You write the risks and
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 ### `plan_matrix`
@@ -551,7 +551,7 @@ Work out the fewest test runs that still put every allowed pair of values togeth
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 ### `check_code`
@@ -584,7 +584,7 @@ Read automation code and say what a senior tester would send back. Finds tests l
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 **Answers**
@@ -639,7 +639,7 @@ Read automation code and say what a senior tester would send back. Finds tests l
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 ### `ship_check`
@@ -699,7 +699,7 @@ Decide whether this work is ready to release, and say why. Runs every check at o
 | `how_likely` | `integer` | no | How likely it is to happen, 1 to 5. 5 is near certain. (1 or more; 5 or less) |
 | `how_hard_to_notice` | `integer` | no | How hard it would be to notice, 1 to 5. 5 means it could happen and nobody would find out. (1 or more; 5 or less) |
 | `linked_criteria` | list of `string` | no | The criterion ids this risk belongs to, such as ["AC-2"]. (at most 60) |
-| `tested_by` | list of `string` | no | The test ids you believe already reach this risk. The check reads those tests and will disagree if their words do not match what the risk says goes wrong. (at most 300) |
+| `tested_by` | list of `string` | no | The test ids you believe already reach this risk. The check reads those tests and will disagree if their words do not match what the risk says goes wrong. A test that names the same limit value and the same message counts. To settle it outright, put risk:<id> in that test's covers. (at most 300) |
 | `test_idea` | `string` | no | One line saying what a test for this would do. (at most 600 characters) |
 
 **`TestIn`**
@@ -711,7 +711,7 @@ Decide whether this work is ready to release, and say why. Runs every check at o
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 **Answers**
@@ -776,7 +776,7 @@ Decide whether this work is ready to release, and say why. Runs every check at o
 | `steps` | list of `string` | yes | What the tester does, one action per step. At least one. (at most 50; at least 1) |
 | `expected` | `string` | yes | What must be true afterwards, worded so it can only be true or false. "The page shows: Locked for 30 minutes" — not "it works". (at most 1000 characters) |
 | `test_data` | `string` | no | The exact values this test uses: the amount, the file size, the number of tries. Say "$50.00", not "an order over the limit". (at most 1000 characters) |
-| `covers` | list of `string` | no | The criterion ids this test proves, such as ["AC-1", "AC-3"]. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
+| `covers` | list of `string` | no | The criteria this test checks, by id (AC-1). To say a test was written for a risk, add risk:R4 — then the risk counts as tested. Use the same ids you sent in criteria. A criterion no test names is reported as having no tests. (at most 60) |
 | `kind` | `normal` \| `wrong input` \| `at the limit` \| `unusual` | no | What kind of test this is. "normal" is the path that works; "wrong input" is bad data or no permission; "at the limit" uses the exact boundary value; "unusual" is everything rarer. |
 
 <!-- tools:end -->

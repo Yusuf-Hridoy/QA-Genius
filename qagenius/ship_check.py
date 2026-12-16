@@ -200,7 +200,9 @@ class ShipInputs:
 
 LEVEL_WORDS = {"high": "High", "medium": "Medium", "low": "Low"}
 # Why a claimed test does not count: the AI named it, the words do not match.
-RISK_WEAK_NOTE = "AI claim doesn't match its test"
+# The claim can come from the AI, from an agent or from a person, so the note
+# says what is wrong with it rather than who made it.
+RISK_WEAK_NOTE = "the test named for it does something else"
 
 
 def _plural(count: int, word: str) -> str:
@@ -468,10 +470,17 @@ def _depth(inputs: ShipInputs, criteria: list[Criterion]) -> ShipCheckItem:
         with_context(criteria, inputs.context), list(inputs.test_cases.test_cases)
     )
     if not thin:
+        # A summary has to agree with its own status. "All 8 criteria have the
+        # tests they need" beside a warn told a reader the row was fine and
+        # left them hunting for what the warning was about.
+        enough = f"All {_criteria_count(total)} have enough tests"
+        settle = "limit" if len(conflicts) == 1 else "limits"
         return _item(
             "depth",
             "warn" if conflicts else "pass",
-            f"All {_criteria_count(total)} have the tests they need",
+            f"{enough} · {len(conflicts)} {settle} to settle"
+            if conflicts
+            else f"All {_criteria_count(total)} have the tests they need",
             conflicts,
             "Settle the limits the tests and the criteria disagree about",
         )

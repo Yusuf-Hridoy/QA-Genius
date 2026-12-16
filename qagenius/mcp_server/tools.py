@@ -41,6 +41,7 @@ from qagenius.services.release_decision import decide_release, release_grade
 from qagenius.services.risk_review import coverage_word, review_risk_list
 from qagenius.services.story_review import review_story_text
 from qagenius.services.test_review import review_tests as review_tests_service
+from qagenius.shadow_qa.review import limit_findings, with_context
 from qagenius.ship_check import ShipInputs
 from qagenius.test_case_depth import NO_KIND, NOT_COVERED, ONLY_ONE
 
@@ -433,7 +434,7 @@ def ship_check(payload: ShipIn, host: str = "") -> ShipOut:
     """The release decision. Code only, no AI."""
     naming = adapters.naming_from(payload.criteria)
     criteria = naming.criteria
-    suite = adapters.suite_from(payload.test_cases, naming)
+    suite = adapters.suite_from(payload.test_cases, naming, payload.risks)
     accepted = {
         str(one).strip(): Acceptance(reason=ACCEPTED_REASON)
         for one in payload.accepted
@@ -466,6 +467,16 @@ def ship_check(payload: ShipIn, host: str = "") -> ShipOut:
         )
     )
     grade = release_grade(report, left_out=LEFT_OUT_OF_GRADE)
+    # The limits somebody has to settle. The depth check lists them in its
+    # own details, where an agent reading the answer out never saw them.
+    decisions = [
+        found.text
+        for found in limit_findings(
+            with_context(criteria, payload.context),
+            list(suite.test_cases),
+        )
+        if found.kind == "decision"
+    ]
 
     problems: list[Problem] = []
     for item in report.items:
@@ -494,7 +505,7 @@ def ship_check(payload: ShipIn, host: str = "") -> ShipOut:
         ),
         problems=problems,
         add_tests=[],
-        ask_the_po=_ship_questions(report),
+        ask_the_po=_ship_questions(report, decisions),
         notes=(
             ([naming.note()] if naming.note() else [])
             + [report.verdict_reason]
@@ -517,7 +528,7 @@ def ship_check(payload: ShipIn, host: str = "") -> ShipOut:
                 id=item.id,
                 title=item.title,
                 status=item.status,
-                summary=item.summary,
+                summary=_mcp_summary(item),
                 details=list(item.details),
             )
             for item in report.items
@@ -584,6 +595,17 @@ NOT_FROM_HERE_LINES = {
 }
 
 
+def _mcp_summary(item) -> str:
+    """What a row says here. "Open Risk radar" is a website instruction.
+
+    An agent cannot open a page, so a row it never sent anything for says
+    the one thing it can do about it -- the same words as in path_to_ready.
+    """
+    if item.status == "not_checked" and item.id in SEND_INSTEAD:
+        return SEND_INSTEAD[item.id]
+    return item.summary
+
+
 def _checks_run(report) -> str:
     """How many of the checks this grade counts actually ran."""
     counted = [item for item in report.items if item.id not in LEFT_OUT_OF_GRADE]
@@ -591,18 +613,24 @@ def _checks_run(report) -> str:
     return f"{run} of {len(counted)} checks run"
 
 
-def _ship_questions(report) -> list[str]:
+def _ship_questions(report, decisions: list[str] | None = None) -> list[str]:
     """Real decisions only: things a person has to settle, not chores.
 
     "This check was not done" is work to do, and it is already in
     path_to_ready. Putting it here as a question made the list the agent
     reads out to the user mostly admin, and buried the one line that was
     actually somebody's call to make.
+
+    The limits the tests and the criteria disagree about are decisions too,
+    and they used to reach nothing but the depth check's details.
     """
     asked: list[str] = []
     for item in report.items:
         if item.status == "accepted" and item.accepted_note:
             asked.append(f"{item.title}: still accepted? {item.accepted_note}")
+    for one in decisions or []:
+        if one not in asked:
+            asked.append(one)
     return asked
 
 
@@ -654,7 +682,7 @@ MISSING_RISK_FIX = (
 def score_risks(payload: RisksIn, host: str = "") -> RisksOut:
     """Score a set of risks and say which ones no test reaches. No AI."""
     naming = adapters.naming_from(payload.criteria)
-    suite = adapters.suite_from(payload.test_cases, naming)
+    suite = adapters.suite_from(payload.test_cases, naming, payload.risks)
     reviewed = review_risk_list(
         payload.story,
         payload.context,
@@ -747,7 +775,7 @@ def _tests_for_risks(payload: RisksIn, naming, reviewed) -> list:
         payload.story,
         payload.context,
         naming.criteria,
-        adapters.suite_from(payload.test_cases, naming),
+        adapters.suite_from(payload.test_cases, naming, payload.risks),
     )
     return list(asked.added)
 

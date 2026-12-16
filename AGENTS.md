@@ -27,6 +27,30 @@
 - A test that names criteria is weighed against those criteria and nothing
   else. Naming criteria that state no limit means no limits, never all of
   them.
+- A yes-word with a negative in front of it is a no. "No discount is
+  applied", "the coupon is not applied" and "nothing is saved" are
+  refusals, and so is a sentence that shows the shopper a message naming
+  what they did not meet.
+- The outcome of a limit is read from the sentence that states it, not from
+  the whole paragraph. A context that ends "an unknown code shows an error"
+  does not make every rule in it a refusal.
+- A cap on an amount is never a rule about who qualifies. A limit is a cap
+  when the words in front of it set an amount, when its clause is about an
+  amount already worked out ("10% of the subtotal works out at more than
+  $50.00"), or when the criterion settles the answer at the same value.
+  Every "who qualifies" question reads `qualifying_rules(...)`; caps are
+  kept for rounding and for the cap boundary values.
 - Limit notes are typed (`LimitNote`). A mistake in a test goes to
   `problems`; a decision somebody has to make goes to `ask_the_po`. Never
   both.
+
+## MCP
+- A test written for a risk says so: `risk:R4` among its `covers`. The risk
+  then counts as tested. A bare `R4` becomes that tag only when a risk with
+  that id came in the same call and no criterion answers to it.
+- A claimed test counts as covering a risk when it names the same limit
+  value and the same expected message, whatever words the two use.
+- A row nobody sent anything for says what to send, not which page to open.
+  "Open Risk radar" is a website instruction and no agent can follow it.
+- The limits somebody has to settle reach `ask_the_po`. Mistakes in a test
+  stay in `problems`.

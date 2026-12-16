@@ -71,7 +71,7 @@
       "type": "string"
     },
     "tested_by": {
-      "description": "The test ids you believe already reach this risk. The check reads those tests and will disagree if their words do not match what the risk says goes wrong.",
+      "description": "The test ids you believe already reach this risk. The check reads those tests and will disagree if their words do not match what the risk says goes wrong. A test that names the same limit value and the same message counts. To settle it outright, put risk:<id> in that test's covers.",
       "items": {
         "type": "string"
       },

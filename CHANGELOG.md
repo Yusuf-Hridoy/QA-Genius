@@ -4,6 +4,34 @@ What changed, and why it mattered. Newest first.
 
 ## Unreleased
 
+**Refusals, caps and risk tags.** A second live run on 2026-12-16 was much
+better, and what was left was QA-Genius arguing with itself.
+
+- **"No discount is applied" is a refusal.** A criterion written from the
+  side where the shopper is turned away ended in a word that means yes, so
+  it was read as the rule for the shoppers who are served, and it then
+  argued with the criterion that says the same thing. A yes-word with a
+  negative in front of it now counts as a no, and so does a message naming
+  what the shopper did not meet. The outcome of a limit is read from the
+  sentence that states it, so a context paragraph ending in an error
+  message no longer turns every rule in it into a refusal.
+- **A cap is never a rule about who qualifies.** "When 10% of the subtotal
+  works out at more than $50.00, the discount is exactly $50.00" says what
+  the discount comes to. It was read as a limit a test's own data could
+  fall short of, and a test using exactly $50.00 was called wrong. Caps are
+  found three ways now, and every question of the form "does this test's
+  value meet the rule?" reads the qualifying rules alone.
+- **A test can say which risk it is for.** Put `risk:R4` in a test's
+  `covers` and the risk counts as tested. A claimed test also counts when
+  it names the same limit value and the same expected message as the risk,
+  so a risk about exactly $20.00 is no longer called a guess by the test
+  written for it. The note on a claim that does not match says what is
+  wrong with it rather than who made it.
+- **Ship check says the same thing everywhere.** The limits somebody has to
+  settle reach `ask_the_po` instead of hiding in the depth check's details,
+  the depth summary agrees with its own status, and a row nobody sent
+  anything for says what to send rather than which page to open.
+
 **An honest Ship check, and no false alarms.** The MCP server went live on
 2026-12-16 and a real run showed up two things.
 

@@ -9,7 +9,9 @@ import re
 from dataclasses import dataclass
 
 from qagenius.models import RISK_CATEGORIES, FailureMode, RiskAnalysis, TestCase
+from qagenius.shadow_qa.boundaries import scan
 from qagenius.shadow_qa.detect import mentions
+from qagenius.shadow_qa.outcome import expects_in
 from qagenius.test_case_diff import STOPWORDS
 from qagenius.test_cases import Criterion
 
@@ -213,6 +215,71 @@ def action_overlap(risk: FailureMode, case: TestCase) -> list[str]:
     return sorted(wanted & {_stem(word) for word in _tokens(_case_words(case))})
 
 
+# A message a risk quotes, either in quotes or introduced with a colon.
+_RISK_MESSAGE = re.compile(
+    r'[:\u201c"]\s*(?P<said>[^."\u201d]{8,})',
+)
+# Two amounts are the same amount when they are the same number in the same
+# kind of unit. "$20" and "$20.00" are one value; "$20" and "20 MB" are not.
+_SAME_AMOUNT = 1e-9
+
+
+def _risk_words(risk: FailureMode) -> str:
+    return " ".join([risk.title, risk.cause, risk.effect])
+
+
+def _case_result(case: TestCase) -> str:
+    return " ".join([str(case.expected_result or ""), str(case.title or "")])
+
+
+def _shares_a_limit(risk: FailureMode, case: TestCase) -> bool:
+    """Do the risk and the test name the same amount, however it is written?"""
+    mine = scan(_risk_words(risk))
+    theirs = scan(
+        " ".join(
+            [
+                str(case.test_data or ""),
+                " ".join(case.steps or []),
+                str(case.title or ""),
+            ]
+        )
+    )
+    return any(
+        unit == other and abs(number - amount) <= _SAME_AMOUNT
+        for unit, amount in mine
+        for other, number in theirs
+    )
+
+
+def _quoted_message(text: str) -> str:
+    """The message a risk says the page shows, if it quotes one."""
+    found = _RISK_MESSAGE.search(str(text or ""))
+    return found.group("said").strip().rstrip(".").strip() if found else ""
+
+
+def _shares_the_message(risk: FailureMode, case: TestCase) -> bool:
+    """Does the test expect the very thing the risk says should have happened?"""
+    wanted = _quoted_message(_risk_words(risk))
+    said = _case_result(case)
+    if wanted:
+        return wanted.lower() in said.lower().replace("\u201d", "").replace('"', "")
+    # No message to match on: the test has to end the same way the risk says
+    # it should -- turned away, or let through.
+    theirs = expects_in(said)
+    return bool(theirs) and theirs == expects_in(_risk_words(risk))
+
+
+def exactly_matches(risk: FailureMode, case: TestCase) -> bool:
+    """Is this claimed test the very test the risk asks for?
+
+    A claim is normally judged on shared words, and a risk about exactly
+    $20.00 was called a guess four times running while the test named for it
+    used exactly $20.00 and expected exactly the message the risk quotes.
+    Same limit value and same expected message is not a guess.
+    """
+    return _shares_a_limit(risk, case) and _shares_the_message(risk, case)
+
+
 def _coverage(
     risk: FailureMode, cases: list[TestCase]
 ) -> tuple[str, list[tuple[str, str, float, list[str]]]]:
@@ -249,6 +316,10 @@ def _coverage(
     if not judged:
         return "none", rows
     if any(score >= MATCH_FLOOR and actions for _, score, _, actions in judged):
+        return "covered", rows
+    # The words can be different and the test still be the right one: the
+    # same limit value, and the same message the risk says should appear.
+    if any(exactly_matches(risk, case) for case, _, _, _ in judged):
         return "covered", rows
     # The AI claimed a test that talks about something else -- or about the
     # same furniture, without ever doing the thing that goes wrong.
