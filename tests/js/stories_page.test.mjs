@@ -109,19 +109,13 @@ test("search, filter and sort work together", () => {
 
 /* ── what a saved story holds ───────────────────────────────────────────── */
 
-test("the facts are counted from the saved run", () => {
+/* The counts come with the run from the server. This page used to count
+   the lists itself and disagreed with the desk the story came from. */
+test("the facts are read from the counts the run carries", () => {
   const run = {
+    counts: { criteria: 2, test_cases: 2, high_untested: 1 },
     criteria: [{ text: "AC-1" }, { text: "" }, { text: "AC-2" }],
-    test_cases: { result: { test_cases: [{ id: "TC-1" }, { id: "TC-2" }] } },
-    risk_analysis: {
-      analysis: {
-        failure_modes: [
-          { severity: 5, likelihood: 4, detectability: 4, covered_by: [] },
-          { severity: 5, likelihood: 4, detectability: 4, covered_by: ["TC-1"] },
-          { severity: 1, likelihood: 1, detectability: 1, covered_by: [] }
-        ]
-      }
-    }
+    test_cases: { result: { test_cases: [{ id: "TC-1" }, { id: "TC-2" }] } }
   };
   assert.deepEqual(plain(page.facts(run)), { criteria: 2, cases: 2, risks: 1 });
   assert.equal(page.factsLine(run), "2 criteria · 2 tests · 1 high risk with no test");
@@ -134,6 +128,7 @@ test("an empty run reads as nothing yet", () => {
 
 test("one of a thing is said in the singular", () => {
   const run = {
+    counts: { criteria: 1, test_cases: 1 },
     criteria: [{ text: "AC-1" }],
     test_cases: { result: { test_cases: [{ id: "TC-1" }] } }
   };

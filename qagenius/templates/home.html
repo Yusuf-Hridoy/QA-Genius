@@ -9,22 +9,25 @@
   <h1 class="page-title page-title-hero">Make the next release easier to trust</h1>
   <p class="lede">One clear path from story to release. See what's tested, what's
     missing, and why.</p>
+  {# The demo is the yellow one. A reader with no key and no story could
+     press "Start with a story" and land on an empty form with nothing to
+     do; the demo shows the whole path in one click and saves nothing. #}
   <div class="row">
-    <a href="/requirements/story" class="btn btn-primary" id="hero-go">
-      <span class="btn-label">Start with a story</span> {{ icons.icon("arrow-right", 16) }}</a>
-    <a href="/ship" class="btn">See release decision</a>
+    <button type="button" class="btn btn-primary" id="hero-demo" data-try-demo>
+      <span class="btn-label">Try the demo</span> {{ icons.icon("arrow-right", 16) }}</button>
+    <a href="/requirements/story" class="btn" id="hero-go">Start a new story</a>
   </div>
+  {# Said once, where it matters, rather than only at the foot of the page. #}
+  <p class="muted small key-line" id="home-key-line">AI checks need your own API key.
+    It stays in this browser. <button type="button" class="btn-ghost link-button"
+      id="home-key-link">Add a key</button></p>
 </div>
 
 <ol class="steps" id="overview-steps">
-  <li data-desk="story"><a href="/requirements/story"><span class="step-n">01</span>
-    <span class="step-text">Story</span><span class="step-state"></span></a></li>
-  <li data-desk="risks"><a href="/risks"><span class="step-n">02</span>
-    <span class="step-text">Risks</span><span class="step-state"></span></a></li>
-  <li data-desk="matrix"><a href="/requirements/matrix"><span class="step-n">03</span>
-    <span class="step-text">Matrix</span><span class="step-state"></span></a></li>
-  <li data-desk="ship"><a href="/ship"><span class="step-n">04</span>
-    <span class="step-text">Ship</span><span class="step-state"></span></a></li>
+  {% for one in steps %}
+  <li data-step-id="{{ one.id }}"><a href="{{ one.path }}"><span class="step-n">{{ one.number }}</span>
+    <span class="step-text">{{ one.name }}</span><span class="step-state">Not started</span></a></li>
+  {% endfor %}
 </ol>
 
 <div class="overview-grid">
@@ -41,7 +44,7 @@
       <p class="bench-sub">Check a story and this is where it lives, with its
         score and the one question still open.</p>
       <div class="row bench-actions">
-        <a class="btn" href="/requirements/story?example=1" id="bench-example">Load an example</a>
+        <button type="button" class="btn" id="bench-example" data-try-demo>Try the demo</button>
       </div>
     </div>
   </section>
@@ -61,25 +64,25 @@
 
 <div class="action-cards">
   <a class="action-card" href="/requirements/story">
-    <span class="desk-id">01</span>
-    <h3 class="card-title">Clarify a story</h3>
+    <span class="desk-id">1</span>
+    <h3 class="card-title">Make the story testable</h3>
     <p>Turn a vague request into criteria your team can agree on.</p>
     <span class="go">Story</span>
   </a>
   <a class="action-card" href="/risks">
-    <span class="desk-id">02</span>
+    <span class="desk-id">4</span>
     <h3 class="card-title">Find blind spots</h3>
     <p>See which risks have no test yet.</p>
-    <span class="go">Risk radar</span>
+    <span class="go">Risks</span>
   </a>
   <a class="action-card" href="/requirements/matrix">
-    <span class="desk-id">03</span>
-    <h3 class="card-title">Trim the test matrix</h3>
+    <span class="desk-id">5</span>
+    <h3 class="card-title">Trim the matrix</h3>
     <p>Test the combinations that matter, not every one.</p>
-    <span class="go">Test matrix</span>
+    <span class="go">Matrix</span>
   </a>
   <a class="action-card" href="/ship">
-    <span class="desk-id">04</span>
+    <span class="desk-id">6</span>
     <h3 class="card-title">Explain the release decision</h3>
     <p>Get a decision with the reasons attached.</p>
     <span class="go">Ship check</span>

@@ -107,22 +107,24 @@ def test_the_three_states_never_rest_on_colour_alone() -> None:
 # ---------- the sidebar says the state before you click ----------
 
 
-@pytest.mark.parametrize("desk", ["test_cases", "risks", "matrix", "ship"])
-def test_every_desk_link_has_a_status_slot(desk) -> None:
+@pytest.mark.parametrize(
+    "step", ["story", "criteria", "test_cases", "risks", "matrix", "ship"]
+)
+def test_every_step_link_has_a_status_slot(step) -> None:
     body = client.get("/risks").text
-    assert f'<span class="nav-status" data-desk="{desk}"></span>' in body
+    assert f'<span class="nav-status" data-step-id="{step}"></span>' in body
 
 
-def test_the_slots_sit_inside_the_desk_links() -> None:
+def test_the_slots_sit_inside_the_step_links() -> None:
     body = client.get("/").text
     nav = body[body.index('<nav class="nav"') : body.index("</nav>")]
-    assert nav.count("nav-status") == 4
+    assert nav.count("nav-status") == 6
 
 
 def test_the_phone_nav_is_the_same_markup() -> None:
     """The rail becomes a scrolling strip on a phone; nothing is duplicated."""
     body = client.get("/ship").text
-    assert body.count('class="nav-status"') == 4
+    assert body.count('class="nav-status"') == 6
 
 
 # ---------- the next-steps strip ----------
@@ -192,8 +194,8 @@ def test_an_out_of_date_answer_stays_on_screen_and_still_readable() -> None:
     assert ".stale-result{opacity" not in css
     assert ".stale-result button" in css  # read-only while it is out of date
     card = (ROOT / "public" / "source_card.js").read_text(encoding="utf-8")
-    assert "Built from older criteria — press update" in card
-    assert "Built from an older story — press update" in card
+    assert "Needs update — your criteria changed since this was built" in card
+    assert "Needs update — your story changed since this was built" in card
 
 
 def test_a_loaded_sample_is_marked_in_the_html() -> None:
@@ -204,7 +206,7 @@ def test_a_loaded_sample_is_marked_in_the_html() -> None:
 
 def test_the_matrix_page_is_its_own_desk_in_the_breadcrumb() -> None:
     body = client.get("/requirements/matrix").text
-    assert "— TEST MATRIX" in body or ">Test matrix<" in body
+    assert ">Matrix<" in body or "<b>Matrix</b>" in body
     assert "Requirements · Test matrix" not in body
 
 

@@ -294,7 +294,7 @@ def test_the_example_needs_no_key_and_no_network(monkeypatch) -> None:
     response = client.post("/requirements/matrix/example")
     assert response.status_code == 200
     text = response.text
-    assert "<s>216</s>" in text
+    assert "<s>6</s>" in text
     assert "Runs you need" in text
     assert "This is a saved example" in text
 
@@ -302,7 +302,7 @@ def test_the_example_needs_no_key_and_no_network(monkeypatch) -> None:
 def test_the_example_covers_every_valid_pair(monkeypatch) -> None:
     monkeypatch.setattr(llm, "generate_json", _never)
     text = client.post("/requirements/matrix/example").text
-    assert "85<span class=\"unit\"> / 85</span> ✓" in text
+    assert "6<span class=\"unit\"> / 6</span> ✓" in text
 
 
 def test_the_example_names_no_real_company(monkeypatch) -> None:

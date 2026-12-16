@@ -619,7 +619,7 @@ def test_the_website_still_tells_a_person_which_page_to_open():
 
     report = decide_release(ShipInputs(story=STORY, criteria=["A saved card pays"]))
     row = {item.id: item for item in report.items}["risks"]
-    assert row.summary == "Not run yet — open Risk radar to include it."
+    assert row.summary == "Not run yet — open Risks to include it."
 
 
 def test_the_limits_to_settle_reach_the_questions_the_agent_reads_out():

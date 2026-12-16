@@ -97,11 +97,11 @@ def test_run_works_with_a_story_alone(monkeypatch) -> None:
     assert "error-card" not in response.text
 
 
-def test_run_without_a_story_points_back_to_requirements(monkeypatch) -> None:
+def test_run_without_a_story_points_back_to_step_one(monkeypatch) -> None:
     monkeypatch.setattr(llm, "generate_json", _never)
     data = dict(FORM, user_story="  ")
     body = client.post("/risks/run", data=data, headers=KEYS_HEADER).text
-    assert "Start from a story in Requirements first." in body
+    assert "Start from a story at step 1 first." in body
 
 
 def test_run_rejects_broken_criteria(monkeypatch) -> None:
@@ -228,12 +228,16 @@ def test_the_page_data_round_trips_through_rescore(monkeypatch) -> None:
 
 def test_the_example_shows_every_coverage_state() -> None:
     body = client.post("/risks/example").text
+    # A risk a test was written for, a risk whose only test is about
+    # something else, and a risk nothing reaches at all.
     assert "Tested by TC-010 (tagged risk:R1)" in body
-    assert "Has a test (not confirmed) — TC-005" in body
-    assert "both say:" in body
-    assert "and it counts for sure" in body
-    assert "but it doesn't look like it" in body
+    assert "its words do not say what goes wrong here" in body
     assert "No test yet" in body
+    # Three words on the chips, and nothing softer in between.
+    assert ">Check the test</span>" in body
+    assert ">No test</span>" in body
+    assert "Has a test (not confirmed)" not in body
+    assert "Test may not match" not in body
 
 
 def test_the_example_counts_its_untested_high_risks() -> None:
@@ -262,10 +266,10 @@ def test_the_example_needs_no_key_and_says_so() -> None:
 def test_the_heat_map_has_every_cell_and_the_ids_in_the_right_one() -> None:
     body = client.post("/risks/example").text
     assert body.count('class="heat-cell') == 25
-    # R1 is severity 5, likelihood 4 in the saved example.
-    marker = 'data-cell="5-4"'
+    # R4 is severity 4, likelihood 4 in the demo.
+    marker = 'data-cell="4-4"'
     cell = body[body.index(marker) : body.index("</td>", body.index(marker))]
-    assert ">R1<" in cell
+    assert ">R4<" in cell
     empty = 'data-cell="1-1"'
     cell = body[body.index(empty) : body.index("</td>", body.index(empty))]
     assert "pill" not in cell

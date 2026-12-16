@@ -705,10 +705,10 @@ class RiskOut(Strict):
             "worth a test. low: note it and move on."
         )
     )
-    coverage: Literal["tested", "probably tested", "no test"] = Field(
+    coverage: Literal["tested", "check the test", "no test"] = Field(
         description=(
-            'tested: a test names this risk or does what it describes. '
-            '"probably tested": a test was claimed but its words do not '
+            "tested: a test names this risk or does what it describes. "
+            '"check the test": a test was claimed but its words do not '
             "match what goes wrong. no test: nothing reaches it."
         )
     )

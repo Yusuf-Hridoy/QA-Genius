@@ -130,7 +130,7 @@
   }
 
   /* Risk radar used to dead-end here with two links off the page. It is a
-   * desk of its own now: paste a story and run, no Requirements visit. */
+   * desk of its own now: paste a story and run, no trip back to step 1. */
   function emptyState(root) {
     var card = el("div", "card card-form");
     card.setAttribute("data-input-card", "Your story");
@@ -139,13 +139,15 @@
       el(
         "p",
         "muted",
-        "Paste a story and its acceptance criteria, or start in Requirements."
+        "Paste a story and its acceptance criteria, or start at step 1."
       )
     );
 
     var form = el("form");
     form.id = "risk-paste-form";
     form.setAttribute("hx-post", "/risks/run");
+    /* An AI call: app.js stops it before it leaves if there is no key. */
+    form.setAttribute("data-needs-key", "");
     form.setAttribute("data-error-title", "Could not find risks");
     form.setAttribute("hx-target", "#risk-output");
     form.setAttribute("hx-swap", "innerHTML");
@@ -191,7 +193,7 @@
     find.appendChild(el("span", "btn-label", "Find risks"));
     actions.appendChild(find);
     actions.appendChild(exampleButton());
-    var link = el("a", "btn btn-ghost", "Start in Requirements");
+    var link = el("a", "btn btn-ghost", "Start at step 1");
     link.setAttribute("href", "/requirements/story");
     actions.appendChild(link);
     body.appendChild(actions);
@@ -271,7 +273,7 @@
           " test cases · "
       )
     );
-    var edit = el("a", null, "Edit in Requirements");
+    var edit = el("a", null, "Edit the story");
     edit.setAttribute("href", "/requirements/story");
     line.appendChild(edit);
     card.appendChild(line);
@@ -279,6 +281,8 @@
     var form = el("form", "risk-form");
     form.id = "risk-form";
     form.setAttribute("hx-post", "/risks/run");
+    /* An AI call: app.js stops it before it leaves if there is no key. */
+    form.setAttribute("data-needs-key", "");
     form.setAttribute("data-error-title", "Could not find risks");
     form.setAttribute("hx-target", "#risk-output");
     form.setAttribute("hx-swap", "innerHTML");
@@ -1109,14 +1113,15 @@
     keepOneMainButton();
   });
 
-  /* "02 · RISK RADAR · CART-204". Which story these risks belong to, at
-   * the top of the page rather than nowhere. */
+  /* "Step 4 of 6 · Risks · CART-204". Which story these risks belong to,
+   * at the top of the page rather than nowhere. */
   function paintEyebrow() {
     var mark = document.getElementById("page-eyebrow");
     if (!mark) return;
     var run = readRun() || {};
     var label = run.story_label ? String(run.story_label).trim() : "";
-    mark.textContent = label ? "02 · Risk radar · " + label : "02 · Risk radar";
+    var where = "Step 4 of 6 · Risks";
+    mark.textContent = label ? where + " · " + label : where;
   }
 
   document.addEventListener("DOMContentLoaded", function () {

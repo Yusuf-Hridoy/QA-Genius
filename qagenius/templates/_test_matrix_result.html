@@ -67,9 +67,8 @@
 <script type="application/json" id="matrix-data">{{ matrix_data | tojson }}</script>
 <div class="card">
   <div class="row">
-    <a class="btn btn-primary ship-link" href="/ship">Use in Ship check
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    <span class="spacer"></span>
+    {# The way on is the bottom bar's "Next: Ship check", the same button in
+       the same place on all six steps. This one was halfway down a result. #}
     <button type="button" class="btn" id="download-matrix-config">Download Playwright config</button>
     <button type="button" class="btn" id="download-matrix-csv">Download CSV</button>
   </div>

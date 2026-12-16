@@ -1,13 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Acceptance criteria — QA-Genius{% endblock %}
-{% block top_title %}Requirements · Acceptance criteria{% endblock %}
+{% block top_title %}Criteria{% endblock %}
 {% block content %}
+{% include "_step_head.html" %}
+{% include "_steps.html" %}
 <div class="page-head">
-  <span class="eyebrow">01 &middot; Requirements</span>
+  <span class="eyebrow">Step 2 of 6 · Criteria</span>
   <h1 class="page-title">Agree on what should happen<span data-explain="acceptance-criteria"></span></h1>
   <p class="lede">Edit what the story check wrote. Step 3 writes test cases from these, so every word here turns into a test.</p>
 </div>
-{% with step = 2 %}{% include "_steps.html" %}{% endwith %}
+
 <div id="criteria-root"></div>
+{% include "_step_bar.html" %}
 {% endblock %}
 {% block scripts %}<script src="/requirements_flow.js" defer></script>{% endblock %}

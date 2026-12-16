@@ -88,6 +88,9 @@
       return;
     }
     updateChip();
+    /* Every AI button watches this: the hint comes off, and whatever was
+     * pressed before the drawer opened is pressed again. */
+    window.dispatchEvent(new CustomEvent("qag:keys-changed"));
   }
 
   function headerKeys() {
@@ -1341,6 +1344,48 @@
     });
   }
 
+  /* Every answer carries the counts the desk worked out. They are merged
+   * into the run here, once, so no page has to count a list for itself. */
+  function takeCounts(event) {
+    if (!window.QAGRun) return;
+    var where = (event && event.target) || document;
+    window.QAGRun.absorbCounts(where);
+    /* Every "Load example" loads the one demo set, so an answer that says
+     * it is an example makes the whole run the demo: the banner goes up and
+     * the store stops saving it. */
+    if (where.querySelector && where.querySelector("[data-is-example]")) {
+      var run = window.QAGRun.read();
+      if (!run._is_example) {
+        run._is_example = true;
+        window.QAGRun.write(run);
+      }
+    }
+  }
+
+  /* One yellow button per screen. The bar's Next is it when the step has
+   * nothing of its own on screen; once the desk draws its own main action
+   * ("Find risks", "Write test cases"), that is the thing to press and the
+   * bar steps back to a plain button. */
+  function oneYellow() {
+    var next =
+      document.getElementById("step-bar-next") ||
+      document.getElementById("step-bar-fix");
+    if (!next) return;
+    var others = document.querySelectorAll(
+      ".content .btn-primary:not(.step-bar-ai)"
+    );
+    next.classList.toggle("btn-primary", others.length === 0);
+  }
+
+  document.body.addEventListener("htmx:afterSwap", oneYellow);
+  window.addEventListener("load", oneYellow);
+  /* Ship check and the risk desk draw their answer from the run, long after
+   * the page loaded and without an htmx swap. */
+  if (window.QAGRun) {
+    window.addEventListener(window.QAGRun.RESULT_EVENT, oneYellow);
+    window.addEventListener(window.QAGRun.CHANGED_EVENT, oneYellow);
+  }
+  document.body.addEventListener("htmx:afterSwap", takeCounts);
   document.body.addEventListener("htmx:afterSwap", freshenExampleCaptions);
   document.body.addEventListener("htmx:afterSwap", function (event) {
     initDisclosures(event.target);
@@ -1509,6 +1554,97 @@
     }
     detail.headers["X-QAG-Keys"] = JSON.stringify(headerKeys());
   });
+
+  /* ---------- the key is checked before the call, not after ---------- */
+
+  /* Pressing an AI button with no key used to send the request, wait, get
+   * "no keys" back from the server and only then open the drawer. Worse, a
+   * desk could save a story whose check never ran, so the story looked
+   * checked and was not.
+   *
+   * Every AI button carries data-needs-key. The request is cancelled here
+   * before it leaves, the drawer opens, and once a key is saved the button
+   * that was pressed is pressed again. */
+  var waitingForKey = null;
+
+  function needsKey(el) {
+    if (!el || !el.closest) return false;
+    return Boolean(el.closest("[data-needs-key]"));
+  }
+
+  function hasKey() {
+    return loadKeys().length > 0;
+  }
+
+  /* The key icon and the hint beside every AI button, so the state is on
+   * screen before anything is pressed. */
+  function markKeyButtons() {
+    var missing = !hasKey();
+    /* Buttons only. A form carries the flag too, so that its submit is
+       stopped, but a sentence hanging off the end of a form says nothing
+       about which button it is about. */
+    var buttons = document.querySelectorAll("button[data-needs-key]");
+    Array.prototype.forEach.call(buttons, function (button) {
+      button.classList.toggle("needs-key", missing);
+      var hint = button.querySelector(".needs-key-hint");
+      if (missing && !hint) {
+        hint = document.createElement("span");
+        hint.className = "needs-key-hint";
+        hint.textContent = "Needs an AI key";
+        button.appendChild(hint);
+      } else if (!missing && hint) {
+        hint.parentNode.removeChild(hint);
+      }
+    });
+  }
+
+  function stopForKey(event) {
+    var source = event.detail && event.detail.elt;
+    if (!needsKey(source)) return;
+    if (hasKey()) return;
+    event.preventDefault();
+    if (event.detail && typeof event.detail.issueRequest === "function") {
+      // htmx:confirm hands us the request to run later; we never run it.
+      event.detail.issueRequest = function () {};
+    }
+    waitingForKey = source;
+    if (window.QAGBusy) window.QAGBusy.stopAll();
+    openDrawer(true);
+  }
+
+  /* For the one AI call that does not go through htmx: the matrix asks
+   * with fetch, so it asks here first. */
+  window.QAGKeys = {
+    has: hasKey,
+    needsKey: needsKey,
+    ask: function (again) {
+      if (hasKey()) return true;
+      waitingForKey = again || null;
+      openDrawer(true);
+      return false;
+    },
+    mark: markKeyButtons
+  };
+
+  document.body.addEventListener("htmx:confirm", stopForKey);
+  document.body.addEventListener("htmx:beforeRequest", stopForKey);
+
+  /* A key was saved: press again whatever was pressed before. */
+  function keySaved() {
+    markKeyButtons();
+    if (!waitingForKey || !hasKey()) return;
+    var again = waitingForKey;
+    waitingForKey = null;
+    if (window.htmx && again.isConnected) window.htmx.trigger(again, "click");
+  }
+
+  window.addEventListener("qag:keys-changed", keySaved);
+  document.body.addEventListener("htmx:afterSwap", markKeyButtons);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", markKeyButtons);
+  } else {
+    markKeyButtons();
+  }
 
   // The server answers "no keys" with an HX-Trigger: open-keys header.
   document.body.addEventListener("open-keys", function () {

@@ -454,7 +454,7 @@ Score a set of risks and say which ones no test reaches. You write the risks and
 | `score` | `integer` | yes | How bad × how likely × how hard to notice. Out of 125. |
 | `max_score` | `integer` | no | What the score is out of. |
 | `level` | `high` \| `medium` \| `low` | yes | high: write a test for it or accept it in writing. medium: worth a test. low: note it and move on. |
-| `coverage` | `tested` \| `probably tested` \| `no test` | yes | tested: a test names this risk or does what it describes. "probably tested": a test was claimed but its words do not match what goes wrong. no test: nothing reaches it. |
+| `coverage` | `tested` \| `check the test` \| `no test` | yes | tested: a test names this risk or does what it describes. "check the test": a test was claimed but its words do not match what goes wrong. no test: nothing reaches it. |
 | `tested_by` | list of `string` | no | The test ids that reach it. |
 
 **`TestIn`**

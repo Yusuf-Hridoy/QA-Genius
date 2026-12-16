@@ -1,0 +1,36 @@
+{
+  "criteria": [
+    {
+      "id": "AC-1",
+      "text": "Given a goods subtotal over $20.00 When the shopper enters a valid code Then a discount of 10% of the goods subtotal is deducted and the order total drops by that much"
+    },
+    {
+      "id": "AC-2",
+      "text": "When 10% of the goods subtotal works out at more than $50.00, the discount applied is exactly $50.00."
+    },
+    {
+      "id": "AC-3",
+      "text": "When the goods subtotal is $20.00 or less, no discount is applied and the page shows: This coupon requires an order over $20.00."
+    },
+    {
+      "id": "AC-4",
+      "text": "Given a code whose last day has passed When the shopper enters it Then no discount is applied and the page shows: This coupon code has expired."
+    },
+    {
+      "id": "AC-5",
+      "text": "Given a code the shop has never issued When the shopper enters it Then the order total is unchanged and the page shows: We do not recognise that code."
+    },
+    {
+      "id": "AC-6",
+      "text": "Given a code is already applied When the shopper enters a second code Then the first code stays and the page shows: Only one code can be used per order."
+    },
+    {
+      "id": "AC-7",
+      "text": "Amounts are rounded to the nearest cent, half up. A discount of $5.675 is shown as $5.68."
+    },
+    {
+      "id": "AC-8",
+      "text": "Given a valid code typed in lower case with spaces around it When the shopper presses Apply Then the code is accepted and the discount is applied."
+    }
+  ]
+}

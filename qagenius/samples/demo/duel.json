@@ -1,0 +1,166 @@
+{
+  "reading_a": {
+    "actors": [
+      "A shopper at checkout"
+    ],
+    "rules": [
+      {
+        "topic": "Discount size",
+        "reading": "A valid code takes 10% off the goods subtotal.",
+        "source_phrase": "a discount code"
+      },
+      {
+        "topic": "Cap",
+        "reading": "The discount never goes above $50.00.",
+        "source_phrase": "pay less for my order"
+      },
+      {
+        "topic": "Who qualifies",
+        "reading": "The goods subtotal has to be over $20.00.",
+        "source_phrase": "at checkout"
+      },
+      {
+        "topic": "How many codes",
+        "reading": "One code per order.",
+        "source_phrase": "a discount code"
+      }
+    ],
+    "numbers": [
+      {
+        "name": "Discount",
+        "value": "10% of the goods subtotal",
+        "source_phrase": "pay less for my order"
+      },
+      {
+        "name": "Most off any one order",
+        "value": "$50.00",
+        "source_phrase": "pay less for my order"
+      },
+      {
+        "name": "Smallest order that qualifies",
+        "value": "over $20.00",
+        "source_phrase": "at checkout"
+      },
+      {
+        "name": "Codes per order",
+        "value": "1 code",
+        "source_phrase": "a discount code"
+      }
+    ],
+    "outcomes": [
+      "The discount line and the order total both change",
+      "A cart of $20.00 or less is told the order has to be over $20.00"
+    ],
+    "assumptions": [
+      "The goods subtotal is the cart before delivery and before gift cards"
+    ]
+  },
+  "reading_b": {
+    "actors": [
+      "A shopper at checkout",
+      "The shop running the campaign"
+    ],
+    "rules": [
+      {
+        "topic": "Discount size",
+        "reading": "A valid code takes 10% off.",
+        "source_phrase": "a discount code"
+      },
+      {
+        "topic": "Cap",
+        "reading": "$50.00 is the most any one order can get off.",
+        "source_phrase": "pay less for my order"
+      },
+      {
+        "topic": "Who qualifies",
+        "reading": "An order of $20.00 or more qualifies.",
+        "source_phrase": "at checkout"
+      },
+      {
+        "topic": "Expiry",
+        "reading": "A code stops working at the end of its last day.",
+        "source_phrase": "a discount code"
+      },
+      {
+        "topic": "Unknown code",
+        "reading": "An unknown code leaves the order total alone.",
+        "source_phrase": "enter a discount code"
+      },
+      {
+        "topic": "How many codes",
+        "reading": "The story says 'a discount code', not 'one code', so a second one could be allowed.",
+        "source_phrase": "a discount code"
+      }
+    ],
+    "numbers": [
+      {
+        "name": "Discount",
+        "value": "10% of the goods subtotal",
+        "source_phrase": "pay less for my order"
+      },
+      {
+        "name": "Most off any one order",
+        "value": "$50.00",
+        "source_phrase": "pay less for my order"
+      },
+      {
+        "name": "Smallest order that qualifies",
+        "value": "$20.00 or more",
+        "source_phrase": "at checkout"
+      },
+      {
+        "name": "Codes per order",
+        "value": "2 codes or more",
+        "source_phrase": "a discount code"
+      }
+    ],
+    "outcomes": [
+      "The shopper pays less, or is told why they cannot",
+      "An unknown code shows an error and changes nothing"
+    ],
+    "assumptions": [
+      "'The end of its last day' is the shop's own time zone"
+    ]
+  },
+  "comparison": {
+    "agreements": [
+      "10% off the goods subtotal",
+      "$50.00 is the cap on the discount",
+      "An unknown code changes nothing"
+    ],
+    "forks": [
+      {
+        "topic": "Whether exactly $20.00 qualifies",
+        "reading_a": "An order has to be over $20.00, so exactly $20.00 is turned away.",
+        "reading_b": "An order of $20.00 or more qualifies, so exactly $20.00 gets the discount.",
+        "severity": "high",
+        "source_phrase": "at checkout",
+        "suggested_rewrite": "when the goods subtotal is over $20.00"
+      },
+      {
+        "topic": "What counts towards the goods subtotal",
+        "reading_a": "The cart before delivery and before gift cards.",
+        "reading_b": "The story does not say, so a gift card could count too.",
+        "severity": "high",
+        "source_phrase": "the goods subtotal",
+        "suggested_rewrite": "the goods subtotal, before delivery and before any gift card"
+      },
+      {
+        "topic": "When a code stops working",
+        "reading_a": "The story does not say which clock decides.",
+        "reading_b": "At the end of its last day, in the shop's own time zone.",
+        "severity": "medium",
+        "source_phrase": "a discount code",
+        "suggested_rewrite": "a discount code, which expires at the end of its last day in the shop's time zone"
+      },
+      {
+        "topic": "How many codes one order can take",
+        "reading_a": "One code per order.",
+        "reading_b": "The story names no limit, so a second code could be allowed.",
+        "severity": "high",
+        "source_phrase": "a discount code",
+        "suggested_rewrite": "one discount code per order"
+      }
+    ]
+  }
+}

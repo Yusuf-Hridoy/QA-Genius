@@ -233,7 +233,7 @@ def test_example_strengthen_only_adds_cases() -> None:
     response = client.post("/requirements/test-cases/example-strengthen")
     assert response.status_code == 200
     body = response.text
-    assert "+5 added" in body
+    assert "+6 added" in body
     assert "~0 changed" in body
     assert "−0 removed" in body
     assert "Criteria needing more tests" in body

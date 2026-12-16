@@ -110,7 +110,7 @@ def test_a_warn_row_carries_no_accept_button():
 
 
 def test_a_fail_row_carries_the_accept_form():
-    rows = blocks(client.post("/ship/example").text)
+    rows = blocks(post(sample()))
     failing = [row for row in rows if 'class="ship-accept-form"' in row][0]
     assert "Accept this risk and say why" in failing
     assert "Accept this risk and say why" in failing

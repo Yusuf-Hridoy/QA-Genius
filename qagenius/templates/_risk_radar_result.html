@@ -64,16 +64,16 @@
             <div class="risk-chips">
               <span class="chip chip-{{ 'bad' if item.level == 'high' else ('warn' if item.level == 'medium' else 'info') }}">{{ item.level }}</span>
               {% if item.risk.source == principal_source %}{{ pq.label() }}{% endif %}
-              {# Coverage in the words a reader uses, not in the word code
-                 files it under. #}
-              {% if item.coverage == "verified" %}
-              <span class="chip chip-ok">Tested by {{ item.covered_tests[0][0] }}</span>
-              {% elif item.coverage == "covered" %}
-              <span class="chip chip-ok">Has a test (not confirmed) — {{ item.covered_tests[0][0] }}</span>
+              {# Three words, and each one says what to do: nothing, read the
+                 test, or write one. There used to be five, and two of them
+                 ("Has a test (not confirmed)", "Test may not match") said
+                 the same thing in different tones. #}
+              {% if item.coverage in ("verified", "covered") %}
+              <span class="chip chip-ok">Tested · {{ item.covered_tests[0][0] }}</span>
               {% elif item.coverage == "weak" %}
-              <span class="chip chip-warn" title="The AI thinks {{ item.covered_tests[0][0] }} tests this, but it doesn't look like it.">Test may not match — check it</span>
+              <span class="chip chip-warn" title="{{ item.covered_tests[0][0] }} is named for this risk, but its words do not say what goes wrong here.">Check the test</span>
               {% else %}
-              <span class="chip chip-bad">No test yet</span>
+              <span class="chip chip-bad">No test</span>
               {% endif %}
               {% for ac_id in item.risk.related_criteria %}
               <span class="chip chip-id" title="{{ ac_text.get(ac_id, '') }}">{{ ac_id }}</span>
@@ -141,6 +141,12 @@
           </div>
         </div>
 
+        {# Where the number on the badge came from, in the same words as the
+           three scores under it. A reader saw "80" and had no way to tell
+           whether 80 was good or bad, or what it was made of. #}
+        <p class="risk-score-sum muted small">{{ item.rpn }} = how bad {{ item.risk.severity }}
+          × how likely {{ item.risk.likelihood }} × hard to notice {{ item.risk.detectability }}.
+          Higher is worse.</p>
         {# The three scores on one line, with the editors behind Change. #}
         <p class="risk-scores-line">
           <strong>How bad {{ item.risk.severity }}</strong> ·
@@ -174,10 +180,11 @@
           {% if item.coverage == "verified" %}
           Tested by {{ item.covered_tests[0][0] }} (tagged risk:{{ item.risk.id }})
           {% elif item.coverage == "covered" %}
-          Has a test (not confirmed) — {{ item.covered_tests[0][0] }} · {{ item.covered_tests[0][1] }}{%
+          Tested by {{ item.covered_tests[0][0] }} · {{ item.covered_tests[0][1] }}{%
             if item.covered_tests[0][3] %} · both say: {{ item.covered_tests[0][3] | join(", ") }}{% endif %}
           {% elif item.coverage == "weak" %}
-          Test may not match — check it. The AI thinks {{ item.covered_tests[0][0] }} tests this.
+          Check the test: {{ item.covered_tests[0][0] }} is named for this risk, but
+          its words do not say what goes wrong here.
           {% else %}
           No test yet
           {% endif %}
@@ -296,3 +303,4 @@
     {%- if answered_line %}{{ answered_line }}{% else %}Answered by {{ provider_name }}.{% endif %}
   </p>
 </div>
+{% include "_counts.html" %}

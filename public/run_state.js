@@ -41,7 +41,7 @@
    * story line used to say "Your story was edited" for a context change
    * too, and "Your criteria changed" turned up when only the story had. */
   var PART_WORDS = {
-    story: "Your story changed after this was built",
+    story: "Your story changed since this was built",
     criteria: "Your criteria changed",
     test_cases: "Your test cases changed",
     automation_cases: "Your selected test cases changed",
@@ -364,6 +364,43 @@
     };
   }
 
+  /* ---------- the counts a desk worked out ---------- */
+
+  /* Every number a page shows comes from the server, never from a page
+   * counting a list it happens to be holding. A desk sends only what it
+   * really counted, so these are merged into the run rather than replacing
+   * it: the risk desk knows nothing about unclear words and must not write
+   * a 0 over the number the story desk found.
+   *
+   * Returns true when something was merged. */
+  function absorbCounts(scope) {
+    var where = scope && scope.querySelector ? scope : global.document;
+    if (!where || !where.querySelector) return false;
+    var block = where.querySelector("#run-counts");
+    if (!block) return false;
+    var found;
+    try {
+      found = JSON.parse(block.textContent || "{}");
+    } catch (e) {
+      return false;
+    }
+    if (!found || typeof found !== "object") return false;
+    var names = Object.keys(found);
+    if (!names.length) return false;
+    var run = read();
+    var counts = {};
+    Object.keys(run.counts || {}).forEach(function (name) {
+      counts[name] = run.counts[name];
+    });
+    names.forEach(function (name) {
+      var value = Number(found[name]);
+      if (isFinite(value) && value >= 0) counts[name] = Math.round(value);
+    });
+    run.counts = counts;
+    write(run);
+    return true;
+  }
+
   global.QAGRun = {
     RUN_KEY: RUN_KEY,
     CHANGED_EVENT: CHANGED_EVENT,
@@ -372,6 +409,7 @@
     PARTS: PARTS,
     DESKS: DESKS,
     read: read,
+    absorbCounts: absorbCounts,
     write: write,
     stampRun: stampRun,
     stamp: stamp,

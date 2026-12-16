@@ -158,9 +158,15 @@ def test_removed_claims_line(monkeypatch) -> None:
     assert "Dropped 2 things neither reader actually said" in body
 
 
-def test_sample_duel_is_clean() -> None:
+def test_the_demo_duel_is_clean() -> None:
+    """The two-reader answer the demo ships with, read as the models read it.
+
+    There used to be a second, older two-reader sample about a different
+    product; the desks each loaded their own, so two steps of one story
+    showed two stories.
+    """
     sample = json.loads(
-        Path("qagenius/samples/duel.json").read_text(encoding="utf-8")
+        Path("qagenius/samples/demo/duel.json").read_text(encoding="utf-8")
     )
     reading_a = Interpretation.model_validate(sample["reading_a"])
     reading_b = Interpretation.model_validate(sample["reading_b"])

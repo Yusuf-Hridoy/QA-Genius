@@ -338,7 +338,7 @@ def test_a_matrix_never_fails_a_release():
 
 def test_the_factors_are_listed_in_the_details():
     item = item_of(report(matrix=matrix_run(factors=("Browser", "Language"))), "matrix")
-    assert "Factors: Browser, Language" in item.details
+    assert "What varies: Browser, Language" in item.details
 
 
 def test_the_matrix_is_not_a_core_check():
@@ -357,7 +357,7 @@ def test_an_empty_run_leaves_every_check_not_checked():
 
 def test_the_not_checked_line_names_the_tool_to_open():
     result = report()
-    assert item_of(result, "risks").summary == "Not run yet — open Risk radar to include it."
+    assert item_of(result, "risks").summary == "Not run yet — open Risks to include it."
     assert (
         item_of(result, "automation").summary
         == "Not run yet — open Automation to include it."
@@ -704,7 +704,7 @@ def test_the_website_clarity_row_stays_not_checked_without_the_ai_read():
     )
     clarity = next(item for item in report.items if item.id == "clarity")
     assert clarity.status == "not_checked"
-    assert "Story check" in clarity.summary
+    assert "Story" in clarity.summary
 
 
 def test_the_code_read_fills_the_clarity_row_when_asked_for():

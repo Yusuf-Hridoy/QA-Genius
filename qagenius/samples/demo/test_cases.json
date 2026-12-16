@@ -1,0 +1,207 @@
+{
+  "test_cases": [
+    {
+      "id": "TC-001",
+      "title": "A subtotal of exactly $20.00 is turned away",
+      "category": "Negative",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $20.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected_result": "No discount is applied and the page shows: This coupon requires an order over $20.00.",
+      "priority": "P1",
+      "test_data": "subtotal $20.00, code SAVE10",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [
+        "risk:R4"
+      ],
+      "traceability": "AC-3, AC-1"
+    },
+    {
+      "id": "TC-002",
+      "title": "A subtotal of $20.01 qualifies",
+      "category": "Boundary",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $20.01 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected_result": "The page shows a discount line of -$2.00 and an order total of $18.01.",
+      "priority": "P1",
+      "test_data": "subtotal $20.01, code SAVE10",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [],
+      "traceability": "AC-1, AC-3, AC-7"
+    },
+    {
+      "id": "TC-003",
+      "title": "A subtotal of $900.00 is capped at the same amount",
+      "category": "Functional",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $900.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected_result": "The page shows a discount line of -$50.00 and an order total of $850.00.",
+      "priority": "P1",
+      "test_data": "subtotal $900.00, code SAVE10",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [
+        "risk:R2"
+      ],
+      "traceability": "AC-2, AC-1"
+    },
+    {
+      "id": "TC-004",
+      "title": "An expired code is refused",
+      "category": "Negative",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SPRING24",
+        "Press Apply"
+      ],
+      "expected_result": "No discount is applied and the page shows: This coupon code has expired.",
+      "priority": "P1",
+      "test_data": "subtotal $100.00, code SPRING24 (last day 2026-03-31)",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [
+        "risk:R5"
+      ],
+      "traceability": "AC-4"
+    },
+    {
+      "id": "TC-005",
+      "title": "A code the shop never issued",
+      "category": "Negative",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code NOTACODE",
+        "Press Apply"
+      ],
+      "expected_result": "The order total is unchanged and the page shows: We do not recognise that code.",
+      "priority": "P1",
+      "test_data": "subtotal $100.00, code NOTACODE",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [],
+      "traceability": "AC-5, AC-8"
+    },
+    {
+      "id": "TC-006",
+      "title": "A second code is refused",
+      "category": "Negative",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10 and press Apply",
+        "Enter the code WELCOME and press Apply"
+      ],
+      "expected_result": "The first code stays and the page shows: Only one code can be used per order.",
+      "priority": "P1",
+      "test_data": "subtotal $100.00, codes SAVE10 then WELCOME",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [
+        "risk:R6"
+      ],
+      "traceability": "AC-6"
+    },
+    {
+      "id": "TC-007",
+      "title": "Removing the first code lets the second one in",
+      "category": "Functional",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10 and press Apply",
+        "Remove the code",
+        "Enter the code WELCOME and press Apply"
+      ],
+      "expected_result": "The page shows a discount line for WELCOME and no error.",
+      "priority": "P2",
+      "test_data": "subtotal $100.00, codes SAVE10 removed then WELCOME",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [],
+      "traceability": "AC-6, AC-1"
+    },
+    {
+      "id": "TC-008",
+      "title": "A discount with a trailing five is rounded half up",
+      "category": "Boundary",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $56.65 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected_result": "The page shows a discount line of -$5.67 and an order total of $50.98.",
+      "priority": "P2",
+      "test_data": "subtotal $56.65, code SAVE10",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [
+        "risk:R3"
+      ],
+      "traceability": "AC-7, AC-1"
+    },
+    {
+      "id": "TC-009",
+      "title": "A code typed in lower case with spaces",
+      "category": "Functional",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Type ' save10 ' into the code box",
+        "Press Apply"
+      ],
+      "expected_result": "The code is accepted and the page shows a discount line of -$10.00.",
+      "priority": "P2",
+      "test_data": "subtotal $100.00, code ' save10 '",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [],
+      "traceability": "AC-8, AC-1"
+    },
+    {
+      "id": "TC-010",
+      "title": "SAVE10 on a $100.00 subtotal",
+      "category": "Functional",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected_result": "The page shows a discount line of -$10.00 and an order total of $90.00.",
+      "priority": "P1",
+      "test_data": "subtotal $100.00, code SAVE10",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [
+        "risk:R1"
+      ],
+      "traceability": "AC-1"
+    }
+  ]
+}

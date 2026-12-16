@@ -1,0 +1,8 @@
+{# Every number a page is allowed to show about this run.
+
+   Each desk knows only part of a run, so it sends only the counts it really
+   worked out and the browser merges them. A desk that counted nothing sends
+   nothing rather than sending a zero that would wipe a real number out. #}
+{% if run_counts %}
+<script type="application/json" id="run-counts">{{ run_counts | tojson }}</script>
+{% endif %}

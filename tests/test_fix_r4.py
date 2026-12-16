@@ -37,6 +37,18 @@ def _todo_order(markup: str) -> list[str]:
     return re.findall(r'class="path-step" data-check="([a-z_]+)"', markup)
 
 
+def _failing_ship() -> str:
+    """A run that cannot ship, so the page's failing furniture can be read.
+
+    The demo ships with its risks written down, which is the point of the
+    demo; a failed row has to come from somewhere else.
+    """
+    saved = json.loads(
+        Path("qagenius/samples/ship_check.json").read_text(encoding="utf-8")
+    )
+    return client.post("/ship/report", content=json.dumps(saved)).text
+
+
 def test_the_main_button_opens_the_first_check_that_needs_fixing() -> None:
     """It used to follow the order the checks are computed in, so a story
     that only needed a look sent the reader to the Story desk while a real
@@ -58,7 +70,7 @@ def test_the_main_button_opens_the_first_check_that_needs_fixing() -> None:
     assert order, body[:400]
     # The failing check is first, whatever order the checks were computed in.
     assert order[0] == "risks"
-    assert "Open Risk radar" in body
+    assert "Open Risks" in body
     main_button = re.search(
         r'<a class="btn btn-primary" href="([^"]+)">Open ([^<]+)</a>', body
     )
@@ -67,7 +79,7 @@ def test_the_main_button_opens_the_first_check_that_needs_fixing() -> None:
 
 
 def test_what_to_do_next_puts_needs_fixing_above_check_this() -> None:
-    body = client.post("/ship/example").text
+    body = _failing_ship()
     order = _todo_order(body)
     statuses = re.findall(r'path-step" data-check="[a-z_]+" data-status="(\w+)"', body)
     assert statuses, body[:400]
@@ -250,16 +262,19 @@ def test_the_story_id_rule_sits_beside_the_field() -> None:
     assert 'var LABEL_RULE = "Use letters, numbers, - or _ (max 24).";' in store
 
 
-def test_the_story_form_keeps_one_main_button_and_hides_the_rest() -> None:
-    """Five buttons in a row wrapped onto two lines at 1440px."""
+def test_the_story_form_has_no_main_button_of_its_own() -> None:
+    """The one yellow button on every step is the bottom bar's Next.
+
+    Five buttons in a row wrapped onto two lines at 1440px. Four are left,
+    and the More menu went with the duplicate Load example that was its
+    only entry.
+    """
     body = client.get("/requirements/story").text
     actions = body.split('<div class="form-actions">')[1].split("</div>")[0]
-    assert actions.count("btn-primary") == 1
-    assert 'id="story-more"' in body
-    assert 'id="story-more-list"' in body
-    # Load example moved under More rather than beside the main button.
-    more = body.split('id="story-more-list" hidden>')[1].split("</div>")[0]
-    assert 'id="load-example"' in more
+    assert actions.count("btn-primary") == 0
+    assert 'id="story-more"' not in body
+    assert 'id="story-more-list"' not in body
+    assert body.count('hx-post="/requirements/story/example"') == 0
 
 
 def test_the_story_box_is_not_refilled_by_the_browser() -> None:
@@ -272,7 +287,7 @@ def test_the_story_box_is_not_refilled_by_the_browser() -> None:
 def test_a_pop_up_save_is_the_main_button_while_the_pop_up_is_open() -> None:
     story = client.get("/requirements/story").text
     assert 'class="btn btn-sm btn-pop-save" id="draft-save"' in story
-    ship = client.post("/ship/example").text
+    ship = _failing_ship()
     assert "btn-pop-save ship-accept-save" in ship
     risks = client.post("/risks/example").text
     assert "btn-pop-save risk-accept-save" in risks

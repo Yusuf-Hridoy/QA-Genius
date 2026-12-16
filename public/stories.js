@@ -76,27 +76,31 @@
    * A risk with a test, and a risk somebody wrote down a reason for, are
    * both decided. Counting either of them as "no test" on the card made a
    * finished story look unfinished every time it was listed. */
-  function facts(run) {
-    var criteria = ((run && run.criteria) || []).filter(function (one) {
-      var text = typeof one === "string" ? one : (one && one.text) || "";
-      return String(text).trim() !== "";
-    }).length;
-    var cases =
-      run && run.test_cases && run.test_cases.result
-        ? (run.test_cases.result.test_cases || []).length
-        : 0;
-    var risks = 0;
-    var modes =
-      run && run.risk_analysis && run.risk_analysis.analysis
-        ? run.risk_analysis.analysis.failure_modes || []
-        : [];
-    var accepted = (run && run.risk_acceptances) || {};
-    modes.forEach(function (one) {
-      var covered = (one.covered_by || []).length > 0;
-      if (!isHigh(one) || covered || accepted[one.id]) return;
-      risks += 1;
+  /* storyCounts when story_store.js is on the page, and the same fields
+   * straight off the run when it is not. Either way the numbers are the
+   * server's, never counted here. */
+  function countsOf(run) {
+    var found = (run && run.counts) || {};
+    if (global.QAGStories) return global.QAGStories.storyCounts({ counts: found });
+    var read = {};
+    ["criteria", "test_cases", "unclear_words", "risks", "high_risks",
+      "high_untested", "risks_check_test"].forEach(function (name) {
+      var value = Number(found[name]);
+      read[name] = isFinite(value) && value >= 0 ? Math.round(value) : 0;
     });
-    return { criteria: criteria, cases: cases, risks: risks };
+    return read;
+  }
+
+  function facts(run) {
+    /* The one counter. My stories used to count the run for itself and said
+     * "1 high risk with no test" about the same story the Risks page said
+     * two for, because the two counted different lists. */
+    var counts = countsOf(run);
+    return {
+      criteria: counts.criteria,
+      cases: counts.test_cases,
+      risks: counts.high_untested
+    };
   }
 
   function factsLine(run) {

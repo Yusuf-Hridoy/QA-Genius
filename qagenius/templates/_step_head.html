@@ -1,0 +1,7 @@
+{# The same header on all six steps: which story, which step, and how that
+   step stands. The state says "Not started" until the browser has read the
+   run; the server never claims a step is done. #}
+<div class="step-head" id="step-head" data-step-id="{{ step_id }}">
+  <span class="step-head-story" id="step-head-story">No story</span>
+  <span class="step-head-state" id="step-head-state" data-step-id="{{ step_id }}">Not started</span>
+</div>

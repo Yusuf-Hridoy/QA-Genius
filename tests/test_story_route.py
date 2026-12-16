@@ -93,7 +93,8 @@ def test_load_example_needs_no_keys() -> None:
     assert response.status_code == 200
     body = response.text
     assert "How clear, with reasons" in body
-    assert "<mark>" in body
+    # The demo story has no unclear words, so nothing is marked up in it.
+    assert "<mark>" not in body
     assert "Scenario:" in body
 
 

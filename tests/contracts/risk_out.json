@@ -8,10 +8,10 @@
       "type": "string"
     },
     "coverage": {
-      "description": "tested: a test names this risk or does what it describes. \"probably tested\": a test was claimed but its words do not match what goes wrong. no test: nothing reaches it.",
+      "description": "tested: a test names this risk or does what it describes. \"check the test\": a test was claimed but its words do not match what goes wrong. no test: nothing reaches it.",
       "enum": [
         "tested",
-        "probably tested",
+        "check the test",
         "no test"
       ],
       "title": "Coverage",

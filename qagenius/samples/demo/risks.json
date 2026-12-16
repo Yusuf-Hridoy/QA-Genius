@@ -1,0 +1,210 @@
+{
+  "failure_modes": [
+    {
+      "id": "R1",
+      "title": "The discount is taken from the total including delivery",
+      "category": "functional",
+      "effect": "The shopper is given more money off than the rule allows.",
+      "cause": "The code reads the order total rather than the goods subtotal.",
+      "severity": 3,
+      "likelihood": 3,
+      "detectability": 3,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-1"
+      ],
+      "covered_by": [
+        "TC-010"
+      ],
+      "test_idea": "Check a cart with delivery on top of the goods."
+    },
+    {
+      "id": "R2",
+      "title": "The cap is applied before the percentage",
+      "category": "functional",
+      "effect": "A large cart gets far less off than it should.",
+      "cause": "The cap and the percentage are worked out in the wrong order.",
+      "severity": 3,
+      "likelihood": 2,
+      "detectability": 3,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-2"
+      ],
+      "covered_by": [
+        "TC-003"
+      ],
+      "test_idea": "Check a $900.00 cart gets exactly $50.00 off."
+    },
+    {
+      "id": "R3",
+      "title": "The discount is rounded down instead of half up",
+      "category": "data",
+      "effect": "Every shopper loses a cent and nobody notices for months.",
+      "cause": "The rounding mode is left at the language default.",
+      "severity": 2,
+      "likelihood": 3,
+      "detectability": 4,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-7"
+      ],
+      "covered_by": [
+        "TC-008"
+      ],
+      "test_idea": "Check a discount that ends in a half cent."
+    },
+    {
+      "id": "R4",
+      "title": "A subtotal of exactly $20.00 gets a discount line instead of: This coupon requires an order over $20.00",
+      "category": "functional",
+      "effect": "A shopper below the line is given money off, and the rule stops meaning anything.",
+      "cause": "The eligibility check uses greater than or equal to rather than greater than.",
+      "severity": 4,
+      "likelihood": 4,
+      "detectability": 3,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-3"
+      ],
+      "covered_by": [
+        "TC-001"
+      ],
+      "test_idea": "Check a cart of exactly $20.00 is turned away."
+    },
+    {
+      "id": "R5",
+      "title": "An expired code still works for a shopper who had it in the cart",
+      "category": "reliability",
+      "effect": "A shopper pays less than the shop meant to charge.",
+      "cause": "The expiry is read when the code goes in, never again.",
+      "severity": 3,
+      "likelihood": 2,
+      "detectability": 4,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-4"
+      ],
+      "covered_by": [
+        "TC-004"
+      ],
+      "test_idea": "Leave a code in the cart overnight past its last day."
+    },
+    {
+      "id": "R6",
+      "title": "Two codes are both applied when Apply is pressed twice quickly",
+      "category": "reliability",
+      "effect": "The shop gives away two discounts on one order.",
+      "cause": "Nothing stops a second request while the first is still running.",
+      "severity": 3,
+      "likelihood": 2,
+      "detectability": 4,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-6"
+      ],
+      "covered_by": [
+        "TC-006"
+      ],
+      "test_idea": "Press Apply twice in the same second."
+    },
+    {
+      "id": "R7",
+      "title": "An unknown code clears the cart",
+      "category": "data",
+      "effect": "The shopper loses everything they picked.",
+      "cause": "The error path rebuilds the cart from an empty response.",
+      "severity": 4,
+      "likelihood": 1,
+      "detectability": 2,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-5"
+      ],
+      "covered_by": [],
+      "test_idea": "Enter an unknown code and read the cart back."
+    },
+    {
+      "id": "R8",
+      "title": "A code typed in lower case is refused on one browser only",
+      "category": "functional",
+      "effect": "Some shoppers cannot use a code that works for everybody else.",
+      "cause": "The code is upper-cased by the browser, not by the server.",
+      "severity": 2,
+      "likelihood": 3,
+      "detectability": 3,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-8"
+      ],
+      "covered_by": [
+        "TC-005"
+      ],
+      "test_idea": "Try a lower-case code on each browser."
+    },
+    {
+      "id": "R9",
+      "title": "A guest reuses a once-per-account coupon",
+      "category": "security",
+      "effect": "One coupon is used as many times as the shopper has patience for.",
+      "cause": "The usage record hangs off the account, and a guest has none.",
+      "severity": 4,
+      "likelihood": 4,
+      "detectability": 3,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-6"
+      ],
+      "covered_by": [],
+      "test_idea": ""
+    },
+    {
+      "id": "R10",
+      "title": "A single-use coupon is used twice at the same moment",
+      "category": "data",
+      "effect": "Two orders carry a discount the shop meant to give once.",
+      "cause": "Both requests read the coupon as unused before either marks it used.",
+      "severity": 4,
+      "likelihood": 3,
+      "detectability": 4,
+      "severity_reason": "",
+      "likelihood_reason": "",
+      "detectability_reason": "",
+      "related_criteria": [
+        "AC-6"
+      ],
+      "covered_by": [],
+      "test_idea": ""
+    }
+  ],
+  "accepted": {
+    "R9": {
+      "reason": "Coupons are not once per account yet. The campaign runs on public codes, so a guest reusing one costs the shop nothing.",
+      "owner": "Priya, product",
+      "review_date": "2027-03-31"
+    },
+    "R10": {
+      "reason": "The codes in this campaign are not single use, so two orders at the same moment both get the discount by design.",
+      "owner": "Priya, product",
+      "review_date": "2027-03-31"
+    }
+  }
+}

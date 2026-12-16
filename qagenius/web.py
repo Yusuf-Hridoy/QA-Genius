@@ -38,6 +38,18 @@ from qagenius.automation_checks import (
     is_python_framework,
 )
 from qagenius.automation_exports import build_zip, run_steps, useful_notes
+from qagenius.demo_set import (
+    demo_acceptances,
+    demo_automation,
+    demo_duel,
+    demo_counts,
+    demo_matrix,
+    demo_review,
+    demo_risks,
+    demo_ship,
+    demo_story,
+    demo_story_check,
+)
 from qagenius.bug_report import BugInput, environment_text, reproducibility_text
 from qagenius.bug_report_checks import Check, check_report, quality_score
 from qagenius.bug_report_exports import to_jira, to_markdown
@@ -46,10 +58,8 @@ from qagenius.models import (
     AmbiguityAnalysis,
     AutomationScript,
     BugReport,
-    DuelComparison,
     DuelSummary,
     FailureMode,
-    Interpretation,
     MatrixProposal,
     QualityInsightSummary,
     RiskAnalysis,
@@ -104,6 +114,7 @@ from qagenius.shadow_qa.review import (
 from qagenius.shadow_qa.story_rules import StoryNote
 from qagenius.mcp_server import transport as mcp_transport
 from qagenius.services.release_decision import decide_release, release_grade
+from qagenius.services.story_counts import unclear_words
 from qagenius.services.story_review import review_story_text
 from qagenius.services.test_review import review_tests as review_tests_service
 from qagenius.story_text import (
@@ -153,6 +164,9 @@ from qagenius.test_case_refine import (
     risk_instruction,
     strengthen_instruction,
 )
+from qagenius.steps import STEPS
+from qagenius.steps import TOTAL as STEP_TOTAL
+from qagenius.steps import step_context
 from qagenius.test_cases import (
     AC_ID,
     COVERAGE_FOCUS_OPTIONS,
@@ -241,6 +255,9 @@ app = FastAPI(
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 # Drawer + key panel live in base.html, rendered by every page.
 templates.env.globals["providers"] = PROVIDERS
+# The six steps, so every stepper on every page reads one list.
+templates.env.globals["steps"] = STEPS
+templates.env.globals["step_total"] = STEP_TOTAL
 
 
 def _key_field_name() -> str:
@@ -449,6 +466,58 @@ def index(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "home.html", {"active": "home"})
 
 
+@app.get("/demo/run")
+def demo_run() -> JSONResponse:
+    """The whole demo as one run, in the shapes the browser already stores.
+
+    One request, one story. The browser writes this straight into the run
+    and every step then shows the same work, which is the whole point of
+    having a demo at all. Nothing here is saved: the run carries
+    `_is_example`, and the store refuses to write a run that does.
+    """
+    demo = demo_story()
+    review = demo_review()
+    factors, rules, reasons = demo_matrix()
+    matrix = build_matrix(list(factors), list(rules))
+    matrix_data = _matrix_context(
+        list(factors), list(rules), matrix, [], reasons
+    )["matrix_data"]
+    analysis = demo_story_check()["result"]
+    reading_a, reading_b, comparison = demo_duel()
+    agreed = len(comparison.agreements)
+    forks = list(comparison.forks)
+    total = agreed + len(forks)
+    return JSONResponse(
+        {
+            "_is_example": True,
+            "story": demo.story,
+            "context": demo.context,
+            "story_label": demo.label,
+            "story_status": "draft",
+            "story_type": demo.story_type,
+            "criteria": [one.text for one in demo.criteria],
+            "story_analysis": analysis,
+            "duel_summary": {
+                "agreement_pct": 100 if not total else round(100 * agreed / total),
+                "forks": [
+                    {"topic": one.topic, "severity": one.severity} for one in forks
+                ],
+            },
+            "test_cases": {
+                "result": review.suite.model_dump(),
+                "criteria": [one.text for one in demo.criteria],
+            },
+            "risk_analysis": {
+                "analysis": demo_risks().model_dump(),
+                "cases": [one.model_dump() for one in review.suite.test_cases],
+            },
+            "risk_acceptances": dict(demo_acceptances()),
+            "matrix": matrix_data,
+            "counts": demo_counts(),
+        }
+    )
+
+
 @app.get("/stories", response_class=HTMLResponse)
 def stories_page(request: Request) -> HTMLResponse:
     """Every story this browser has saved. The server holds none of them."""
@@ -460,7 +529,7 @@ def story_page(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "story.html",
-        {"active": "requirements", "label_rule": LABEL_RULE},
+        {"active": "story", "label_rule": LABEL_RULE, **step_context(1)},
     )
 
 
@@ -809,6 +878,15 @@ def _story_notes_data(
     }
 
 
+def _counts_block(**parts: int) -> dict[str, int]:
+    """The counts one desk really worked out, and nothing else.
+
+    A desk sends what it counted. The browser merges, so a page that knows
+    nothing about risks never writes a 0 over a real risk count.
+    """
+    return {name: int(value) for name, value in parts.items() if value is not None}
+
+
 def _story_result_context(
     request: Request,
     story: str,
@@ -861,6 +939,11 @@ def _story_result_context(
             result.missing_elements, bool(criteria_text)
         ),
         "notes": notes,
+        # The one place unclear words are counted: the same word twice is
+        # one unclear word, and the two-reader chip reads this too.
+        "run_counts": _counts_block(
+            unclear_words=len(unclear_words(result.model_dump()))
+        ),
         "provider_name": provider_name,
     }
 
@@ -974,11 +1057,7 @@ def _duel_result_context(story: str, result: DuelResult) -> dict:
 
 
 def _duel_from_sample(story: str) -> dict:
-    with open(SAMPLES_DIR / "duel.json", encoding="utf-8") as f:
-        sample = json.load(f)
-    reading_a = Interpretation.model_validate(sample["reading_a"])
-    reading_b = Interpretation.model_validate(sample["reading_b"])
-    comparison = DuelComparison.model_validate(sample["comparison"])
+    reading_a, reading_b, comparison = demo_duel()
     matches = match_numbers(reading_a, reading_b)
     n_forks = len(comparison.forks)
     n_agree = len(comparison.agreements)
@@ -1000,8 +1079,7 @@ def _duel_from_sample(story: str) -> dict:
 @app.post("/requirements/story/example", response_class=HTMLResponse)
 def story_example(request: Request) -> HTMLResponse:
     """Load example: fills the form and shows a saved result. No key needed."""
-    with open(SAMPLES_DIR / "story_check.json", encoding="utf-8") as f:
-        sample = json.load(f)
+    sample = demo_story_check()
     result = AmbiguityAnalysis.model_validate(sample["result"])
     form = sample["form"]
     context = _story_result_context(
@@ -1338,6 +1416,9 @@ def _test_cases_result_context(
         ),
         "is_principal": is_principal,
         "pq_reason": reason_for,
+        "run_counts": _counts_block(
+            criteria=len(criteria), test_cases=len(result.test_cases)
+        ),
     }
 
 
@@ -1345,7 +1426,7 @@ def _test_cases_result_context(
 def criteria_page(request: Request) -> HTMLResponse:
     """Step 2. The page is empty; the browser fills it from sessionStorage."""
     return templates.TemplateResponse(
-        request, "criteria.html", {"active": "requirements"}
+        request, "criteria.html", {"active": "criteria", **step_context(2)}
     )
 
 
@@ -1353,7 +1434,7 @@ def criteria_page(request: Request) -> HTMLResponse:
 def test_cases_page(request: Request) -> HTMLResponse:
     """Step 3. The page is empty; the browser fills it from sessionStorage."""
     return templates.TemplateResponse(
-        request, "test_cases.html", {"active": "requirements"}
+        request, "test_cases.html", {"active": "test_cases", **step_context(3)}
     )
 
 
@@ -1426,13 +1507,9 @@ def _with_principal_cases(
 
 
 def _test_cases_sample() -> tuple[TestCaseList, list[Criterion], str]:
-    with open(SAMPLES_DIR / "test_cases.json", encoding="utf-8") as f:
-        sample = json.load(f)
-    return (
-        TestCaseList.model_validate(sample["result"]),
-        number_criteria(sample["criteria"]),
-        str(sample.get("story") or ""),
-    )
+    """The demo suite, as the agent wrote it, before Principal QA adds to it."""
+    story = demo_story()
+    return story.test_cases, list(story.criteria), story.story
 
 
 def _example_suite() -> tuple[TestCaseList, list[Criterion], CaseReview, str]:
@@ -1948,7 +2025,7 @@ def _automation_result_context(
 def automation_page(request: Request) -> HTMLResponse:
     """Step 4. The page is empty; the browser fills it from sessionStorage."""
     return templates.TemplateResponse(
-        request, "automation.html", {"active": "requirements"}
+        request, "automation.html", {"active": "test_cases"}
     )
 
 
@@ -2026,12 +2103,8 @@ def automation_run(
 
 
 def _automation_sample() -> tuple[AutomationScript, list[str]]:
-    with open(SAMPLES_DIR / "automation.json", encoding="utf-8") as f:
-        sample = json.load(f)
-    return (
-        AutomationScript.model_validate(sample["script"]),
-        [str(one) for one in sample["selected_ids"]],
-    )
+    script, selected = demo_automation()
+    return script, list(selected)
 
 
 @app.post("/requirements/automation/example", response_class=HTMLResponse)
@@ -2424,7 +2497,7 @@ async def insights_explain(request: Request) -> HTMLResponse:
 # ══════════════════════════════════════════════════════════════════════════════
 
 RISK_BAD_INPUT = "Check the story, the criteria and the test cases, then try again."
-RISK_NO_STORY = "Start from a story in Requirements first."
+RISK_NO_STORY = "Start from a story at step 1 first."
 RISK_NO_KEY = '<p class="muted">Add an API key to find risks.</p>'
 LEVEL_PILLS = {"high": "bad", "medium": "warn", "low": "ok"}
 COVERAGE_TONES = {"verified": "ok", "covered": "ok", "weak": "warn", "none": "bad"}
@@ -2569,6 +2642,19 @@ def _risk_result_context(
         "min_reason": MIN_REASON,
         "max_reason": MAX_REASON,
         "max_owner": MAX_OWNER,
+        # The numbers this desk really worked out. Nothing else counts risks.
+        "run_counts": _counts_block(
+            risks=len(report.risks),
+            high_risks=sum(1 for one in report.risks if one.level == "high"),
+            high_untested=sum(
+                1
+                for one in report.risks
+                if one.level == "high" and one.coverage == "none"
+            ),
+            risks_check_test=sum(
+                1 for one in report.risks if one.coverage == "weak"
+            ),
+        ),
     }
 
 
@@ -2597,13 +2683,13 @@ def risks_page(request: Request) -> HTMLResponse:
         request,
         "risk_radar.html",
         {
+            **step_context(4),
             "active": "risks",
             "page_title": "Find what could break before it breaks",
             "page_lede": (
                 "Risk scores are worked out by code. Each one links to its reason "
                 "and the next useful test."
             ),
-            "eyebrow": "02 · Risk radar",
         },
     )
 
@@ -2697,12 +2783,14 @@ def risks_rescore(
 
 
 def _risk_sample() -> tuple[RiskAnalysis, list[TestCase], list[Criterion]]:
-    with open(SAMPLES_DIR / "risk_radar.json", encoding="utf-8") as f:
-        sample = json.load(f)
-    analysis = RiskAnalysis.model_validate(sample["analysis"])
-    cases = [TestCase.model_validate(case) for case in sample["cases"]]
-    criteria = number_criteria(sample["criteria"])
-    story = str(sample.get("story") or "")
+    demo = demo_story()
+    analysis = demo_risks()
+    # The risks are scored against the suite the Test cases desk leaves in
+    # the run, Principal QA's additions included, so the risk page and the
+    # test page count the same tests.
+    cases = list(demo_review().suite.test_cases)
+    criteria = list(demo.criteria)
+    story = demo.story
     # The example runs the reviewer too, so Load example shows what a real run
     # shows. Still no key and still no AI call.
     extra = review_risks(story, [item.text for item in criteria], analysis)
@@ -3039,13 +3127,13 @@ def ship_page(request: Request) -> HTMLResponse:
         request,
         "ship_check.html",
         {
+            **step_context(6),
             "active": "ship",
             "page_title": "Make the release call with the reasons attached",
             "page_lede": (
                 "Rules and your own results decide this — not AI text. "
                 "No AI, no key needed."
             ),
-            "eyebrow": "04 · Ship check",
         },
     )
 
@@ -3137,18 +3225,15 @@ async def ship_report_route(request: Request) -> HTMLResponse:
 @app.post("/ship/example", response_class=HTMLResponse)
 def ship_example(request: Request) -> HTMLResponse:
     """Load example: a saved run that cannot ship. No key needed, no AI call."""
-    with open(SAMPLES_DIR / "ship_check.json", encoding="utf-8") as f:
-        sample = json.load(f)
-    inputs, ignored = _ship_inputs(sample)
-    label, status_word = _ship_named(sample)
+    demo = demo_story()
     return _ship_result(
         request,
-        decide_release(inputs),
-        _ship_story(sample),
-        ignored,
+        demo_ship(),
+        demo.story,
+        [],
         is_example=True,
-        label=label,
-        status_word=status_word,
+        label=demo.label,
+        status_word="Draft",
     )
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -3358,13 +3443,13 @@ def matrix_page(request: Request) -> HTMLResponse:
         request,
         "test_matrix.html",
         {
+            **step_context(5),
             "active": "matrix",
             "page_title": "Test the combinations that matter",
             "page_lede": (
                 "Code finds the fewest runs where every two options are tested "
                 "together, and proves it."
             ),
-            "eyebrow": "03 · Test matrix",
         },
     )
 
@@ -3532,18 +3617,10 @@ def matrix_export_csv(payload: MatrixBody) -> Response:
 
 @app.post("/requirements/matrix/example", response_class=HTMLResponse)
 def matrix_example(request: Request) -> HTMLResponse:
-    """Load example: the Aurora Storefront login story. No AI call."""
-    with open(SAMPLES_DIR / "test_matrix.json", encoding="utf-8") as f:
-        sample = json.load(f)
-    factors = [
-        Factor(name=one["name"], values=tuple(one["values"]))
-        for one in sample["factors"]
-    ]
-    rules = [Rule(**one) for one in sample.get("rules", [])]
-    matrix = build_matrix(factors, rules)
-    context = _matrix_context(
-        factors, rules, matrix, [], sample.get("reasons", {})
-    )
+    """Load example: the demo matrix, Browser by Device. No AI call."""
+    factors, rules, reasons = demo_matrix()
+    matrix = build_matrix(list(factors), list(rules))
+    context = _matrix_context(list(factors), list(rules), matrix, [], reasons)
     context["is_example"] = True
     return templates.TemplateResponse(request, "_test_matrix_editor.html", context)
 

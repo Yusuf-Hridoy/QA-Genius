@@ -1,0 +1,25 @@
+{# The sticky bar at the foot of every step: back, the step's own AI action,
+   and the one yellow button that moves you on.
+
+   The in-page "next step" buttons this replaced were in a different place on
+   every desk, and two of them sat in the middle of a result. #}
+<div class="step-bar" id="step-bar">
+  <div class="step-bar-left">
+    {% if step_back %}
+    <a class="btn" href="{{ step_back.path }}">← Back: {{ step_back.name }}</a>
+    {% endif %}
+  </div>
+  <div class="step-bar-right">
+    {% if step_ai_action %}
+    <button type="button" class="btn step-bar-ai" id="step-bar-ai"
+            data-needs-key data-runs="{{ step_id }}">{{ step_ai_action }}</button>
+    {% endif %}
+    {% if step_next %}
+    <a class="btn btn-primary" href="{{ step_next.path }}" id="step-bar-next">Next: {{ step_next.name }} →</a>
+    {% else %}
+    {# Step 6 has nowhere forward. The bar sends you back to whatever still
+       needs work, which ship_check.js fills in once it knows. #}
+    <a class="btn btn-primary" href="/requirements/story" id="step-bar-fix">Back to the step that needs work</a>
+    {% endif %}
+  </div>
+</div>

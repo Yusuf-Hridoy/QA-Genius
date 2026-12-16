@@ -1126,7 +1126,7 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 .steps li.step-bad a{color:var(--text)}
 .steps li.step-bad .step-n{background:var(--bad-bg);color:var(--bad-fg);
   font-size:0}
-.steps li.step-bad .step-n::before{content:"¹5";font-family:var(--font-sans);
+.steps li.step-bad .step-n::before{content:"\2715";font-family:var(--font-sans);
   font-size:13px;font-weight:700}
 
 /* The workbench is the surface you work on: one graphite block holding
@@ -1542,7 +1542,11 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
   letter-spacing:0;font-weight:600}
 .risk-heat h3:first-child{margin-top:0}
 
-table.heat{border-collapse:separate;border-spacing:3px;width:100%}
+/* Fixed columns, so the five likelihood columns are the same width.
+   They used to be sized by whatever risk ids landed in them, and a column
+   holding "R10, R4" was half again as wide as its neighbours. */
+table.heat{border-collapse:separate;border-spacing:3px;width:100%;
+  table-layout:fixed}
 .heat-axis{font-size:13px;color:var(--text-2);font-weight:700;
   text-align:center;padding:2px;white-space:nowrap;letter-spacing:.04em}
 /* The axis says "Bad 5" and "Likely 3" in words. Under 420px the row has no
@@ -2135,9 +2139,12 @@ svg.next-mark{color:var(--ok-line)}
    the mark and uses the same tokens as every other card, which is what makes
    it readable in both themes without a second rule. */
 .explain{position:relative;display:inline-flex;align-items:center;white-space:nowrap}
+/* 24 by 24 at least. The mark itself stays small; the box around it is
+   what a finger has to land on, and 13px of text was not one. */
 .explain-btn{appearance:none;background:none;border:0;cursor:pointer;
-  margin:0 0 0 4px;padding:0 2px;line-height:1;font-size:13px;
-  color:var(--muted);border-radius:4px}
+  margin:0 0 0 2px;padding:0;line-height:1;font-size:13px;
+  min-width:24px;min-height:24px;display:inline-flex;align-items:center;
+  justify-content:center;color:var(--muted);border-radius:4px}
 .explain-btn:hover,.explain-btn:focus-visible{color:var(--accent-2)}
 .explain-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .explain-btn[aria-expanded="true"]{color:var(--accent-2)}
@@ -2244,3 +2251,85 @@ svg.next-mark{color:var(--ok-line)}
 .report-subhead{margin:16px 0 8px;font-family:var(--font-serif);font-size:17px;
   font-weight:500;color:var(--text-2)}
 .report-subhead:first-of-type{margin-top:12px}
+
+/* ---------- the path: one header, one stepper, one bottom bar ---------- */
+
+/* The step bar is fixed, so every page leaves room for it. 56 is the bar,
+   16 is the gap under the last thing on the page. */
+:root{--step-bar-h:56px}
+body:has(.step-bar) .content{padding-bottom:calc(var(--step-bar-h) + 16px)}
+body:has(.step-bar) .to-top{bottom:calc(var(--step-bar-h) + 16px)}
+
+.step-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:0 0 12px;font-size:13px;color:var(--text-2)}
+.step-head-story{font-weight:600;color:var(--text)}
+.step-head-sep{color:var(--muted)}
+.step-head-state{margin-left:auto;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--border);color:var(--text-2);background:var(--card-2)}
+
+.step-state{font-size:13px;color:var(--muted);display:block}
+.steps li.step-warn .step-state{color:var(--warn-fg)}
+.steps li.step-example .step-state{color:var(--text-2)}
+.nav-status .dot-example{display:inline-block;width:7px;height:7px;
+  border-radius:50%;background:var(--muted)}
+
+.step-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;
+  display:flex;align-items:center;gap:8px;
+  min-height:var(--step-bar-h);padding:8px 24px;
+  background:var(--card);border-top:1px solid var(--border)}
+.step-bar-left{display:flex;align-items:center;gap:8px}
+.step-bar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+@media (min-width:901px){.step-bar{left:var(--rail-w)}}
+@media (max-width:900px){.step-bar{padding:8px 16px}}
+
+/* An AI button with no key behind it says so before it is pressed. */
+.needs-key-hint{margin-left:6px;font-size:13px;color:var(--muted)}
+.btn.needs-key{position:relative}
+
+/* The demo, and the fact that nothing about it is saved. */
+.demo-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin:0 0 16px;padding:10px 14px;border-radius:var(--r-md);
+  border:1px solid var(--info-border,var(--border));
+  background:var(--info-bg,var(--card-2));color:var(--text)}
+.demo-banner-words{font-size:13px}
+.demo-banner .btn{margin-left:auto}
+
+/* Step 3 before anything has been written. */
+.empty-state .sample-row{margin:12px 0;padding:10px 12px;
+  border:1px dashed var(--border);border-radius:var(--r-sm);
+  background:var(--card-2);font-size:13px}
+
+/* Where the risk badge's number comes from. */
+.risk-score-sum{margin:0 0 4px}
+
+/* The stepper, with six steps and a word under each.
+   Six names and six states side by side truncated every name to three
+   letters at 1280. The state sits under its name now, and the row scrolls
+   rather than wrapping into a second row of orphans. */
+#flow-steps{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px}
+#flow-steps li{flex:1 1 0;min-width:0}
+#flow-steps a,#flow-steps [aria-current="step"]{display:flex;align-items:center;
+  gap:8px;flex-wrap:wrap;min-width:0}
+#flow-steps .step-text{min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+#flow-steps .step-state{flex-basis:100%;margin-left:30px;font-size:13px}
+@media (max-width:900px){#flow-steps .step-state{display:none}}
+
+/* The Overview strip reads the same as the one on a step page. */
+#overview-steps{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px}
+#overview-steps li{flex:1 1 0;min-width:0}
+#overview-steps .step-text{min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+
+/* On a phone the stepper scrolls with its names intact. Squeezing six of
+   them into 390px left one letter each: "S… C… T… R… M… S…". */
+@media (max-width:640px){
+  #flow-steps li,#overview-steps li{flex:0 0 auto}
+  #flow-steps .step-text,#overview-steps .step-text{white-space:nowrap}
+  /* The bar holds back and forward on a phone and nothing else: the step's
+     own action is on the page it belongs to, a few lines up. */
+  .step-bar .needs-key-hint{display:none}
+  .step-bar-ai{display:none}
+  .step-bar{gap:6px}
+  .step-bar .btn{white-space:nowrap}
+}

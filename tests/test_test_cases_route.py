@@ -82,14 +82,14 @@ def _fake_generate(captured: list | None = None, suite: CaseList | None = None):
 def test_criteria_page_renders() -> None:
     response = client.get("/requirements/criteria")
     assert response.status_code == 200
-    assert '<span class="step-n">02</span><span class="step-text">Acceptance criteria</span>' in response.text
-    assert '<span class="step-n">01</span><span class="step-text">Story</span>' in response.text
+    assert '<span class="step-n">2</span><span class="step-text">Criteria</span>' in response.text
+    assert '<span class="step-n">1</span><span class="step-text">Story</span>' in response.text
 
 
 def test_test_cases_page_renders() -> None:
     response = client.get("/requirements/test-cases")
     assert response.status_code == 200
-    assert '<span class="step-n">03</span><span class="step-text">Test cases</span>' in response.text
+    assert '<span class="step-n">3</span><span class="step-text">Test cases</span>' in response.text
 
 
 def test_run_without_keys_opens_drawer() -> None:
@@ -184,11 +184,10 @@ def test_example_needs_no_key() -> None:
     assert response.status_code == 200
     body = response.text
     # The example runs the reviewers too, so it shows what a real run shows:
-    # the saved suite plus the cases a senior tester would add. AC-5 is about
-    # support unlocking an account, which no rule pack has a check for, so it
-    # stays honestly uncovered.
-    assert "80% tested" in body
-    assert "No test yet:" in body
+    # the demo suite plus the cases a senior tester would add. Every criterion
+    # of the demo has a test, so nothing is left uncovered.
+    assert "100% tested" in body
+    assert "No test yet:" not in body
     assert "AC-5" in body
     assert "saved example" in body
     assert "Added by senior tester" in body
@@ -254,7 +253,7 @@ def test_tc_data_round_trips_through_the_export_route() -> None:
     body = client.post("/requirements/test-cases/example").text
     raw = body.split('<script type="application/json" id="tc-data">')[1].split("</script>")[0]
     payload = json.loads(raw)
-    assert len(payload["criteria"]) == 5
+    assert len(payload["criteria"]) == 8
     response = client.post("/requirements/test-cases/export.csv", json=payload)
     assert response.status_code == 200
     assert b"TC-001" in response.content
@@ -277,15 +276,18 @@ def test_other_pages_do_not_load_the_flow_script() -> None:
     assert "requirements_flow.js" not in client.get("/bugs").text
 
 
-def test_step_bar_links_between_steps() -> None:
+def test_the_stepper_links_between_steps() -> None:
     body = client.get("/requirements/criteria").text
     for href in (
         "/requirements/story",
         "/requirements/test-cases",
-        "/requirements/automation",
+        "/risks",
+        "/requirements/matrix",
+        "/ship",
     ):
         assert f'<a href="{href}">' in body
-    # The step before this one is done, this one is current and is not a link.
-    assert '<li class="done" data-needs="story">' in body
-    assert '<li class="now" data-needs="criteria">' in body
+    # The step you are on is not a link, and no step is ticked by the server:
+    # a tick follows what the run holds, which only the browser knows.
+    assert 'class="now" data-needs="criteria" data-step-id="criteria"' in body
     assert '<a href="/requirements/criteria">' not in body
+    assert "done" not in body

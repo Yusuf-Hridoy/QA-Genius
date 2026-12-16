@@ -1,12 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Test matrix — QA-Genius{% endblock %}
-{% block top_title %}Test matrix{% endblock %}
+{% block title %}Matrix — QA-Genius{% endblock %}
+{% block top_title %}Matrix{% endblock %}
 {% block content %}
+{% include "_step_head.html" %}
+{% include "_steps.html" %}
 {# test_matrix.js posts the run to /requirements/matrix/suggest and drops the
    editor plus the computed matrix into #matrix-root. #}
 {# The one component that says what this desk is built from and whether
    that is still current. run_state.js + source_card.js fill it. #}
 <div id="source-card" class="source-card" data-desk="matrix" role="status" aria-live="polite"></div>
 <div id="matrix-root"></div>
+{% include "_step_bar.html" %}
 {% endblock %}
 {% block scripts %}<script src="/test_matrix.js" defer></script>{% endblock %}

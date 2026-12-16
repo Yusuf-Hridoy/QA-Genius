@@ -1650,9 +1650,22 @@ def test_the_same_stretch_said_from_the_other_side_is_read_the_same_way():
 
 
 def test_a_value_that_opens_a_line_is_not_said_twice():
-    from qagenius.web import _example_suite
+    # The lockout sample, kept for this one test: it is about how a boundary
+    # case is worded, and the lockout story is where that wording came from.
+    import json
 
-    _, _, review, _ = _example_suite()
+    from qagenius.models import TestCaseList
+    from qagenius.services.test_review import review_tests
+    from qagenius.web import SAMPLES_DIR
+
+    with open(SAMPLES_DIR / "test_cases.json", encoding="utf-8") as handle:
+        saved = json.load(handle)
+    review = review_tests(
+        saved.get("story", ""),
+        "",
+        saved["criteria"],
+        TestCaseList.model_validate(saved["result"]),
+    ).review
     lock = next(
         one
         for one in review.added

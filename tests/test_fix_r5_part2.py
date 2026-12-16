@@ -244,7 +244,7 @@ def test_verify_and_its_cousins_never_reach_a_criterion():
 
 def test_the_example_lockout_is_the_same_length_everywhere():
     """One sample said 15 minutes while every other one said 30."""
-    for name in ("duel.json", "story_check.json", "risk_radar.json", "ship_check.json"):
+    for name in ("story_check.json", "ship_check.json"):
         text = (ROOT / "qagenius" / "samples" / name).read_text(encoding="utf-8")
         assert "15 minutes" not in text, name
         assert "15-minute" not in text, name
@@ -260,7 +260,7 @@ def test_the_delete_all_banner_says_so_and_offers_one_button():
 
 def test_freshness_says_which_thing_changed():
     run_state = (ROOT / "public" / "run_state.js").read_text(encoding="utf-8")
-    assert 'story: "Your story changed after this was built"' in run_state
+    assert 'story: "Your story changed since this was built"' in run_state
     assert 'criteria: "Your criteria changed"' in run_state
     assert "Your story was edited" not in run_state.split("PART_WORDS = {", 1)[1]
 

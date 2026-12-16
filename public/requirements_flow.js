@@ -778,10 +778,32 @@
 
   function emptyState(root, onSaved) {
     var card = el("div", "card card-form");
-    card.appendChild(el("h2", null, "No story yet"));
+    var onTestCases = !!document.getElementById("test-cases-root");
     card.appendChild(
-      el("p", "muted", "Check a story first, or paste one here to carry on.")
+      el("h2", null, onTestCases ? "Turn criteria into test cases" : "No story yet")
     );
+    card.appendChild(
+      el(
+        "p",
+        "muted",
+        onTestCases
+          ? "Each test names the criteria it covers, so you can see what is " +
+            "still untested. Check a story first, or paste one here."
+          : "Check a story first, or paste one here to carry on."
+      )
+    );
+    /* One greyed row, so a reader who has written nothing can still see
+       what a test case from this tool looks like. The page used to be a
+       title over an empty form. */
+    if (onTestCases) {
+      card.appendChild(
+        el("p", "sample-row muted mono", "TC-001 · $20.01 order gets 10% off · AC-1")
+      );
+      var tryIt = el("button", "btn", "Try the demo");
+      tryIt.setAttribute("type", "button");
+      tryIt.setAttribute("data-try-demo", "");
+      card.appendChild(tryIt);
+    }
 
     var link = el("a", "btn", "Check a story first");
     link.setAttribute("href", "/requirements/story");
@@ -1356,6 +1378,8 @@
     var form = el("form", "tc-form");
     form.id = "tc-form";
     form.setAttribute("hx-post", "/requirements/test-cases/run");
+    /* An AI call: app.js stops it before it leaves if there is no key. */
+    form.setAttribute("data-needs-key", "");
     form.setAttribute("data-error-title", "Could not write test cases");
     form.setAttribute("hx-target", "#test-cases-output");
     form.setAttribute("hx-swap", "innerHTML");
@@ -1651,6 +1675,8 @@
     var form = el("form", "tc-form");
     form.id = "automation-form";
     form.setAttribute("hx-post", "/requirements/automation/run");
+    /* An AI call: app.js stops it before it leaves if there is no key. */
+    form.setAttribute("data-needs-key", "");
     form.setAttribute("data-error-title", "Could not write the code");
     form.setAttribute("hx-target", "#automation-output");
     form.setAttribute("hx-swap", "innerHTML");

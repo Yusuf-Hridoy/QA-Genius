@@ -207,10 +207,10 @@
   /* ---------- step bar ---------- */
 
   var STATE_WORDS = {
-    none: "Not built yet",
-    unchecked: "Not checked yet",
-    stale: "Old",
-    fresh: "Matches your work",
+    none: "Not started",
+    unchecked: "Not started",
+    stale: "Needs update",
+    fresh: "Up to date",
     example: "Example",
     /* Ship is the one step with a verdict rather than a freshness, and the
      * three verdicts are three different answers. A green tick beside
@@ -301,9 +301,13 @@
         )
       );
       var row = el("div", "row bench-actions");
-      var example = el("a", "btn", "Load an example");
-      example.href = "/requirements/story?example=1";
+      /* The same demo the hero starts, not a story-only sample: a reader
+         who pressed this used to get step 1 of one product and step 3 of
+         another. demo.js picks this up by the attribute. */
+      var example = el("button", "btn", "Try the demo");
+      example.type = "button";
       example.id = "bench-example";
+      example.setAttribute("data-try-demo", "");
       row.appendChild(example);
       body.appendChild(row);
       return;
@@ -395,6 +399,22 @@
       row.appendChild(chev);
       list.appendChild(row);
     });
+    /* The badge counts everything; the list shows the first few. It used to
+     * say 7 above three rows with nothing to explain the other four. */
+    if (items.length > MAX_ATTENTION) {
+      var more = el("p", "attention-more muted small");
+      more.appendChild(
+        el(
+          "span",
+          "",
+          Math.min(items.length, MAX_ATTENTION) + " of " + items.length + " · "
+        )
+      );
+      var all = el("a", "", "See all");
+      all.href = "/ship";
+      more.appendChild(all);
+      list.appendChild(more);
+    }
   }
 
   /* ---------- switching between stories ---------- */

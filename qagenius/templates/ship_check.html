@@ -2,6 +2,8 @@
 {% block title %}Ship check — QA-Genius{% endblock %}
 {% block top_title %}Ship check{% endblock %}
 {% block content %}
+{% include "_step_head.html" %}
+{% include "_steps.html" %}
 {# ship_check.js posts the run to /ship/report and drops the server's HTML
    into #ship-output. The decision card is the first thing in that HTML, so
    nothing has to be moved around afterwards; only the one freshness line
@@ -14,5 +16,6 @@
 </div>
 <div id="ship-root"></div>
 <div id="ship-output"></div>
+{% include "_step_bar.html" %}
 {% endblock %}
 {% block scripts %}<script src="/ship_check.js" defer></script>{% endblock %}

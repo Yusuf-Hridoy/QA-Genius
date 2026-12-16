@@ -85,23 +85,23 @@ def test_no_body_at_all_is_not_an_error():
 # ---------- the example ----------
 
 
-def test_the_example_cannot_ship():
+def test_the_example_ships_with_known_risks():
+    """The demo is a run somebody could release, with its risks written down."""
     response = client.post("/ship/example")
     assert response.status_code == 200
-    assert "Not ready" in response.text
-    assert "1 check failed: High risks without a test." in response.text
+    assert "Release with known risks" in response.text
 
 
-def test_the_example_has_the_statuses_the_brief_asks_for():
+def test_the_example_has_the_statuses_the_demo_earns():
     found = statuses(client.post("/ship/example").text)
     assert found == {
         "clarity": "pass",
-        "duel": "warn",
+        "duel": "not_checked",
         "coverage": "pass",
         "depth": "warn",
-        "risks": "fail",
+        "risks": "accepted",
         "automation": "not_checked",
-        "matrix": "not_checked",
+        "matrix": "warn",
     }
 
 
@@ -110,8 +110,10 @@ def test_the_example_says_five_of_seven_checks_ran():
 
 
 def test_the_example_never_names_a_real_company():
-    body = client.post("/ship/example").text
-    assert "Aurora Storefront" in body
+    from qagenius.demo_set import demo_story
+
+    assert "Aurora Storefront" in demo_story().context
+    assert "Aurora Storefront" in client.post("/ship/example").text
 
 
 # ---------- a part the browser got wrong ----------
@@ -188,7 +190,7 @@ def test_a_body_over_the_limit_is_refused():
 
 
 def test_the_markdown_block_is_present_and_parses():
-    body = client.post("/ship/example").text
+    body = post(sample()).text
     match = re.search(
         r'<script type="application/json" id="ship-md">(.*?)</script>', body, re.DOTALL
     )
@@ -218,7 +220,7 @@ def test_the_page_shows_a_tile_for_every_check_that_ran():
 
 
 def test_accept_with_reason_appears_only_on_a_failed_row():
-    body = client.post("/ship/example").text
+    body = post(sample()).text
     rows = body.split('class="card ship-row"')
     accepting = [row for row in rows if "ship-accept" in row]
     assert len(accepting) == 1
@@ -226,8 +228,8 @@ def test_accept_with_reason_appears_only_on_a_failed_row():
 
 
 def test_each_row_links_to_the_desk_that_fixes_it():
-    body = client.post("/ship/example").text
-    assert 'href="/risks">Open Risk radar' in body
+    body = post(sample()).text
+    assert 'href="/risks">Open Risks' in body
     assert 'href="/requirements/test-cases">Open Test cases' in body
 
 
@@ -240,7 +242,7 @@ def test_an_accepted_note_is_escaped_not_run():
 
 
 def test_the_verdict_banner_carries_the_tone_of_the_verdict():
-    assert "ship-banner ship-bad" in client.post("/ship/example").text
+    assert "ship-banner ship-bad" in post(sample()).text
 
     body = sample()
     body["acceptances"] = {"risks": REASON}
@@ -341,7 +343,7 @@ def _stale(body: dict, inputs: list[str]) -> str:
 
 def test_a_stale_input_adds_a_note_under_that_check():
     text = _stale(sample(), ["risks"])
-    assert "Built from older work — update Risk radar for an accurate result." in text
+    assert "Built from older work — update Risks for an accurate result." in text
 
 
 def test_the_decision_card_says_it_once_and_the_row_says_which():
@@ -356,7 +358,7 @@ def test_the_decision_card_says_it_once_and_the_row_says_which():
     assert 'id="source-card-slot"' in text
     assert "ship-stale-header" not in text
     assert "Worked out just now" not in text
-    assert "Built from older work — update Risk radar for an accurate result." in text
+    assert "Built from older work — update Risks for an accurate result." in text
 
 
 def test_nothing_is_said_when_no_input_is_stale():
@@ -382,7 +384,7 @@ def test_every_check_can_carry_the_note():
     for check, desk in [
         ("coverage", "Test cases"),
         ("depth", "Test cases"),
-        ("matrix", "Test matrix"),
+        ("matrix", "Matrix"),
         ("automation", "Automation"),
     ]:
         text = _stale(sample(), [check])

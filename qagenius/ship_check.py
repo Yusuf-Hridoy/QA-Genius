@@ -53,7 +53,7 @@ TITLES = {
     # It is the opposite: the row exists to name the ones that are not.
     "risks": "High risks without a test",
     "automation": "Automation",
-    "matrix": "Test matrix",
+    "matrix": "Matrix",
 }
 
 LINKS = {
@@ -83,13 +83,13 @@ ACCEPT_WORDS = {
 
 # The name a reader would use for the desk a check came from.
 TOOLS = {
-    "clarity": "Story check",
+    "clarity": "Story",
     "duel": "Two-reader check",
     "coverage": "Test cases",
     "depth": "Test cases",
-    "risks": "Risk radar",
+    "risks": "Risks",
     "automation": "Automation",
-    "matrix": "Test matrix",
+    "matrix": "Matrix",
 }
 
 VERDICT_LABELS = {
@@ -831,7 +831,7 @@ def _matrix(inputs: ShipInputs) -> ShipCheckItem:
         f"{runs} cover {run.covered_pairs} of {run.valid_pairs} pairs",
     ]
     if run.factors:
-        details.append("Factors: " + ", ".join(run.factors))
+        details.append("What varies: " + ", ".join(run.factors))
 
     # A matrix never blocks a release: it tells you where to point the effort.
     if not covered:
@@ -858,8 +858,8 @@ def _matrix(inputs: ShipInputs) -> ShipCheckItem:
 # status still stands; the reader is told it was computed from stale material.
 STALE_NOTE = "Built from older work — update {desk} for an accurate result."
 STALE_DESKS = {
-    "risks": "Risk radar",
-    "matrix": "Test matrix",
+    "risks": "Risks",
+    "matrix": "Matrix",
     "coverage": "Test cases",
     "depth": "Test cases",
     "automation": "Automation",

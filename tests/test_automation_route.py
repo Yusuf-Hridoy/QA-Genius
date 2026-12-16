@@ -56,22 +56,23 @@ class _Spy:
 # ---------------------------------------------------------------- the page
 
 
-def test_the_page_shows_the_step_bar() -> None:
-    response = client.get("/requirements/automation")
-    assert response.status_code == 200
-    assert '<span class="step-n">04</span><span class="step-text">Automation</span>' in response.text
-    assert '<span class="step-n">03</span><span class="step-text">Test cases</span>' in response.text
+def test_automation_is_not_a_step() -> None:
+    """It is something you do with the tests you picked, not a seventh step.
+
+    It used to sit in the stepper as step 4, which pushed Risks, Matrix and
+    Ship check off the path entirely.
+    """
+    body = client.get("/requirements/automation").text
+    assert "flow-steps" not in body
+    assert "step-bar" not in body
+    assert "Test cases · Automation" in body
+    assert '<a href="/requirements/test-cases" class="back-link">' in body
 
 
-def test_every_requirements_page_links_to_step_four() -> None:
-    for path in (
-        "/requirements/story",
-        "/requirements/criteria",
-        "/requirements/test-cases",
-    ):
-        body = client.get(path).text
-        assert '/requirements/automation"' in body
-        assert "soon" not in body
+def test_test_cases_is_where_automation_is_reached_from() -> None:
+    body = client.get("/requirements/test-cases").text
+    assert '/requirements/automation"' in body
+    assert "soon" not in body
 
 
 # ---------------------------------------------------------------- step 3 selection
@@ -296,9 +297,11 @@ def test_the_example_needs_no_key_and_traces_every_case() -> None:
     assert "saved example" in response.text
 
 
-def test_the_example_shows_exactly_one_fixed_wait_warning() -> None:
+def test_the_demo_code_has_no_fixed_pauses_to_warn_about() -> None:
+    """The demo waits for what it is checking, so there is nothing to warn about."""
     body = client.post("/requirements/automation/example").text
-    assert body.count("Fixed pause") == 1
+    assert "Fixed pause" not in body
+    assert "waitForTimeout" not in body
 
 
 # ---------------------------------------------------------------- the file viewer
@@ -310,8 +313,8 @@ def test_there_is_one_button_per_file() -> None:
     # TypeScript project needs before it can be type-checked at all.
     assert body.count('class="file-tab') == 5
     assert body.count('class="code code-dark file-body"') == 5
-    assert "pages/LoginPage.ts" in body
-    assert "tests/login-lockout.spec.ts" in body
+    assert "pages/CheckoutPage.ts" in body
+    assert "tests/discount-code.spec.ts" in body
     assert "playwright.config.ts" in body
 
 
@@ -357,12 +360,12 @@ def test_the_rendered_payload_round_trips_through_the_export_route() -> None:
     body = client.post("/requirements/automation/example").text
     raw = body.split('id="automation-data">', 1)[1].split("</script>", 1)[0]
     payload = json.loads(raw)
-    assert payload["selected_ids"] == ["TC-001", "TC-003", "TC-004"]
+    assert payload["selected_ids"] == ["TC-001", "TC-002", "TC-003"]
 
     response = client.post("/requirements/automation/export.zip", json=payload)
     assert response.status_code == 200
     names = zipfile.ZipFile(io.BytesIO(response.content)).namelist()
-    assert f"{TOP_FOLDER}/tests/login-lockout.spec.ts" in names
+    assert f"{TOP_FOLDER}/tests/discount-code.spec.ts" in names
 
 
 # ---------------------------------------------------------------- the ZIP

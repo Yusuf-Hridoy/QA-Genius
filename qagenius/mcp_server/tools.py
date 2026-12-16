@@ -798,7 +798,7 @@ def _risk_notes(reviewed, naming) -> list[str]:
     if weak:
         names = ", ".join(str(one.risk.id or "") for one in weak)
         notes.append(
-            f"Only probably tested: {names}. A test was named for each, but its "
+            f"Check the test for: {names}. A test was named for each, but its "
             "words do not say what the risk says goes wrong."
         )
     notes.append(

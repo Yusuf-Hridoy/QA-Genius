@@ -1,18 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Test cases — QA-Genius{% endblock %}
-{% block top_title %}Requirements · Test cases{% endblock %}
+{% block top_title %}Test cases{% endblock %}
 {% block content %}
+{% include "_step_head.html" %}
+{% include "_steps.html" %}
 <div class="page-head">
-  <span class="eyebrow">01 &middot; Requirements</span>
+  <span class="eyebrow">Step 3 of 6 · Test cases</span>
   <h1 class="page-title">Turn criteria into test cases<span data-explain="test-case"></span></h1>
   <p class="lede">Write tests for the normal path, for wrong input, for the limits and for
     unusual cases<span data-explain="edge-case"></span>. See which criteria they reach, then fill the gaps before you automate.</p>
 </div>
-{% with step = 3 %}{% include "_steps.html" %}{% endwith %}
+
 {# The one component that says what this desk is built from and whether
    that is still current. run_state.js + source_card.js fill it. #}
 <div id="source-card" class="source-card" data-desk="test_cases" role="status" aria-live="polite"></div>
-<div id="test-cases-root"></div>
+{# What step 3 looks like before anything has been written. The page used
+   to be blank here, so a first-time reader saw a title and nothing else and
+   had no way of knowing what a test case from this tool looks like. The row
+   is greyed out because it is a sample, not one of yours. #}
+<div id="test-cases-root">
+  <div class="card empty-state" id="test-cases-empty">
+    <h2 class="card-title">Turn criteria into test cases</h2>
+    <p class="lede">Each test names the criteria it covers, so you can see what is
+      still untested before you write any code.</p>
+    <p class="sample-row muted mono">TC-001 · $20.01 order gets 10% off · AC-1</p>
+    <div class="form-actions">
+      <button type="button" class="btn" data-try-demo>Try the demo</button>
+      <button type="button" class="btn" id="tc-empty-key" aria-controls="keys-drawer"
+              aria-haspopup="dialog">Add a key to write your own</button>
+    </div>
+  </div>
+</div>
 <div id="test-cases-output"></div>
+{# Automation is not a step. It is what you do with the tests you picked. #}
+<p class="row"><a class="btn" href="/requirements/automation" id="go-automation">Automate picked tests</a></p>
+{% include "_step_bar.html" %}
 {% endblock %}
 {% block scripts %}<script src="/requirements_flow.js" defer></script>{% endblock %}

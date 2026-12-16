@@ -1,11 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Risk radar — QA-Genius{% endblock %}
-{% block top_title %}Risk radar{% endblock %}
+{% block title %}Risks — QA-Genius{% endblock %}
+{% block top_title %}Risks{% endblock %}
 {% block content %}
+{% include "_step_head.html" %}
+{% include "_steps.html" %}
 {# The one component that says what this desk is built from and whether
    that is still current. run_state.js + source_card.js fill it. #}
 <div id="source-card" class="source-card" data-desk="risks" role="status" aria-live="polite"></div>
 <div id="risk-root"></div>
 <div id="risk-output"></div>
+{% include "_step_bar.html" %}
 {% endblock %}
 {% block scripts %}<script src="/risk_radar.js" defer></script>{% endblock %}

@@ -115,20 +115,13 @@
 
   /* ---------- the page header ---------- */
 
-  /* "04 · SHIP CHECK · CART-204 · Ready for review". Which story the
-   * verdict is about belongs at the top of the screen, not halfway down. */
-  function paintEyebrow(run) {
+  /* "Step 6 of 6 · Ship check". Which story the verdict is about is on the
+   * line above, in the header every step shares, so it is not repeated
+   * here: the two lines used to say AUR-14 · Draft one under the other. */
+  function paintEyebrow() {
     var mark = byId("page-eyebrow");
     if (!mark) return;
-    var parts = ["04 · Ship check"];
-    var label = run && run.story_label ? String(run.story_label).trim() : "";
-    if (label) parts.push(label);
-    var word =
-      window.QAGStoriesUI && run && run.story_status
-        ? window.QAGStoriesUI.statusWord(run.story_status)
-        : "";
-    if (word) parts.push(word);
-    mark.textContent = parts.join(" · ");
+    mark.textContent = "Step 6 of 6 · Ship check";
   }
 
   /* ---------- the empty state ---------- */
@@ -186,7 +179,7 @@
         )
       );
       var row = el("div", "empty-actions");
-      var start = el("a", "btn btn-primary", "Go to Requirements");
+      var start = el("a", "btn btn-primary", "Go to step 1");
       start.href = "/requirements/story";
       row.appendChild(start);
       var example = el("button", "btn", "Load example");
@@ -260,7 +253,7 @@
 
   function runCheck() {
     var run = readRun();
-    paintEyebrow(run);
+    paintEyebrow();
     storyLine(run);
     if (!run) {
       var output = byId("ship-output");

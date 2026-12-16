@@ -53,7 +53,7 @@ def test_home_lists_four_desks_and_hides_two() -> None:
     assert "Quality insights" not in body
     assert "Performance" not in body
     assert "Make the next release easier to trust" in body
-    assert "Trim the test matrix" in body
+    assert "Trim the matrix" in body
 
 
 def _content(body: str) -> str:
@@ -109,22 +109,29 @@ def test_keys_redirects_to_story_with_flag() -> None:
     assert response.headers["location"] == "/requirements/story?keys=open"
 
 
-def test_the_sidebar_lists_the_four_desks_in_order() -> None:
+def test_the_sidebar_lists_the_six_steps_in_order() -> None:
     body = client.get("/risks").text
-    order = ["/requirements/story", "/risks", "/requirements/matrix", "/ship"]
+    order = [
+        "/requirements/story",
+        "/requirements/criteria",
+        "/requirements/test-cases",
+        "/risks",
+        "/requirements/matrix",
+        "/ship",
+    ]
     found = [body.index(f'href="{href}"') for href in order]
     assert found == sorted(found)
     assert 'href="/bugs"' not in body
     assert 'href="/insights"' not in body
     assert 'href="/performance"' not in body
     assert '<a href="/risks" class="active">' in body
-    assert "<span>Risk radar</span>" in body
+    assert "<span>Risks</span>" in body
 
 
 def test_the_matrix_page_marks_itself_active_in_the_sidebar() -> None:
     body = client.get("/requirements/matrix").text
     assert '<a href="/requirements/matrix" class="active">' in body
-    assert "<b>Test matrix</b>" in body
+    assert "<b>Matrix</b>" in body
 
 
 def test_the_ring_check_page_shows_every_awkward_value() -> None:
@@ -141,7 +148,7 @@ def test_the_next_row_check_page_shows_all_three_states() -> None:
     assert body.count("next-chip") == 3
     assert 'class="next-mark dot-stale"' in body
     assert "next-mark tick-fresh" in body
-    for state in ("Not built yet", "Old", "Matches your work"):
+    for state in ("Not started", "Needs update", "Up to date"):
         assert state in body
 
 

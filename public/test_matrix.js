@@ -288,13 +288,17 @@
   /* The AI call, and the only one on this desk. It happens when somebody
    * presses Suggest from my story, never on a page load. */
   function suggest(button) {
+    /* The one AI call that does not go through htmx, so it asks for the
+     * key itself rather than sending a request that cannot work. */
+    var where = byId("matrix-suggest");
+    if (window.QAGKeys && !window.QAGKeys.ask(button || where)) return;
     var run = readRun() || {};
     var form = new FormData();
     form.append("user_story", String(run.story || ""));
     form.append("criteria_json", JSON.stringify(criteriaTexts(run)));
     form.append("cases_json", JSON.stringify(currentCases(run)));
     pinned = [];
-    var where = button || byId("matrix-suggest");
+    where = button || where;
     if (window.QAGAiError) window.QAGAiError.clear(where);
     if (window.QAGBusy) window.QAGBusy.noteUnder(byId("matrix-root"));
     var failed = null;

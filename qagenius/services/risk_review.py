@@ -18,10 +18,12 @@ MAX_SCORE = 125
 # The words each coverage answer is said in, for a reader who has never
 # seen this tool before. The engine's own four become three, because
 # "verified" and "covered" are one answer to the question being asked.
+# Three words, and each one says what to do about it. "Probably tested"
+# told a reader nothing: probably by whom, and what were they meant to do?
 COVERAGE_WORDS = {
     "verified": "tested",
     "covered": "tested",
-    "weak": "probably tested",
+    "weak": "check the test",
     "none": "no test",
 }
 

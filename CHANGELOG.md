@@ -4,6 +4,33 @@ What changed, and why it mattered. Newest first.
 
 ## Unreleased
 
+**One demo, one path, honest status.** The app was telling readers things
+that were not true, and each one came from a page working something out on
+its own.
+
+- **One demo instead of six samples.** Every desk had its own "Load
+  example" and they loaded different products, so a reader comparing two
+  steps was comparing two stories. One story runs the whole path now, in
+  `qagenius/samples/demo/`, and the parts code can work out — risks, the
+  matrix, the ship check — are worked out at load time by the same services
+  the desks use rather than written down and left to drift. The demo is
+  never saved: a blue banner says so, with a button to keep it as a story
+  of your own.
+- **Six steps, four words.** The stepper showed four steps, the Overview
+  showed four different ones, and the sidebar named neither set. There are
+  six now, named once in `qagenius/steps.py`, with the same header and the
+  same bottom bar on each. A step is Not started, Example, Needs update or
+  Up to date, decided from what the run holds — the old green tick followed
+  a step's position in the list, so Story and Criteria were ticked on a page
+  of a run with nothing in it.
+- **Counted once, asked for first.** The same story said two high risks
+  untested on one page and one on another, because each page counted its
+  own list; the server counts now and the pages hand the number on. And an
+  AI button with no key behind it stops the request before it leaves,
+  rather than sending it, waiting, and saving a story whose check never ran.
+
+## Earlier, unreleased
+
 **Refusals, caps and risk tags.** A second live run on 2026-12-16 was much
 better, and what was left was QA-Genius arguing with itself.
 

@@ -284,6 +284,36 @@
     return false;
   }
 
+  /* ---------- the one counter ---------- */
+
+  /* Every number any page shows about a run.
+   *
+   * The same story used to say "2 high risks have no test" on Risk radar
+   * and "1" on My stories, "0 test cases" in a header above risks naming
+   * eight of them, and "4 unclear words" over three. Each page counted for
+   * itself. Nothing counts for itself now: the server works these out in
+   * services/story_counts.py and sends them with the answer, and this hands
+   * them back. A page that wants a number asks here or shows none. */
+  var NO_COUNTS = {
+    criteria: 0,
+    test_cases: 0,
+    unclear_words: 0,
+    risks: 0,
+    high_risks: 0,
+    high_untested: 0,
+    risks_check_test: 0
+  };
+
+  function storyCounts(run) {
+    var saved = (run && run.counts) || {};
+    var found = {};
+    Object.keys(NO_COUNTS).forEach(function (name) {
+      var value = Number(saved[name]);
+      found[name] = isFinite(value) && value >= 0 ? Math.round(value) : 0;
+    });
+    return found;
+  }
+
   /* ---------- reading ---------- */
 
   function list() {
@@ -840,6 +870,8 @@
     STATUS_WORDS: STATUS_WORDS,
     CHANGED_EVENT: CHANGED_EVENT,
     ELSEWHERE_EVENT: ELSEWHERE_EVENT,
+    NO_COUNTS: NO_COUNTS,
+    storyCounts: storyCounts,
     list: list,
     get: get,
     active: active,

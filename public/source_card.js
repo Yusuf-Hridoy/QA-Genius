@@ -155,9 +155,9 @@
     var body = el("div", "source-body");
     body.appendChild(el("p", "source-title", "Your latest work"));
     if (!latest.storyTitle) {
-      body.appendChild(el("p", "source-detail", "Start with a story in Requirements."));
+      body.appendChild(el("p", "source-detail", "Start with a story at step 1."));
       card.appendChild(body);
-      var go = el("a", "btn", "Go to Requirements");
+      var go = el("a", "btn", "Go to step 1");
       go.setAttribute("href", "/requirements/story");
       card.appendChild(go);
       return false;
@@ -205,12 +205,12 @@
         "source-detail",
         latest.storyTitle
           ? "Your latest work: " + latestLine(latest)
-          : "Start with a story in Requirements."
+          : "Start with a story at step 1."
       )
     );
     card.appendChild(body);
     if (!latest.storyTitle) {
-      var go = el("a", "btn", "Go to Requirements");
+      var go = el("a", "btn", "Go to step 1");
       go.setAttribute("href", "/requirements/story");
       card.appendChild(go);
       return false;
@@ -315,6 +315,112 @@
     card.appendChild(line);
   }
 
+  /* ---------- what a step has really earned ---------- */
+
+  /* Four words, one source.
+   *
+   * The stepper used to tick a step when its number was lower than the one
+   * you were on. That is its position, not its content, so Story and
+   * Criteria showed a green tick on the Test cases page with nothing
+   * written at all. The sidebar and the source cards said "Matches your
+   * work" for desks that had never been built.
+   *
+   *   not_started  nothing built for this step in this run
+   *   example      the run is the demo
+   *   needs_update built from an older version of its inputs
+   *   up_to_date   built from what the run holds now
+   */
+  var STEP_STATES = {
+    not_started: "Not started",
+    example: "Example",
+    needs_update: "Needs update",
+    up_to_date: "Up to date"
+  };
+
+  /* Step -> what has to be in the run before it counts as started, and the
+   * desk whose freshness answers for it. */
+  var STEP_PARTS = {
+    story: { has: "story_analysis", desk: "" },
+    criteria: { has: "criteria", desk: "" },
+    test_cases: { has: "test_cases", desk: "test_cases" },
+    risks: { has: "risk_analysis", desk: "risks" },
+    matrix: { has: "matrix", desk: "matrix" },
+    ship: { has: "ship_decision", desk: "ship" }
+  };
+
+  function hasPart(run, name) {
+    var found = run && run[name];
+    if (!found) return false;
+    if (Array.isArray(found)) {
+      return found.some(function (one) {
+        return String((one && one.text) || one || "").trim() !== "";
+      });
+    }
+    if (typeof found === "object") return Object.keys(found).length > 0;
+    return String(found).trim() !== "";
+  }
+
+  function stepState(run, stepId) {
+    var spec = STEP_PARTS[stepId];
+    if (!spec) return "not_started";
+    var found = run || {};
+    if (!hasPart(found, spec.has)) return "not_started";
+    if (found._is_example) return "example";
+    if (!spec.desk) {
+      /* Story and Criteria are the inputs themselves: written is current. */
+      if (stepId === "story") {
+        var built = (found.story_analysis_built_from || {}).story;
+        var now = (found.fp || {}).story;
+        if (built && now && built.hash !== now.hash) return "needs_update";
+      }
+      return "up_to_date";
+    }
+    if (!window.QAGRun) return "up_to_date";
+    var status = window.QAGRun.statusOf(spec.desk, found);
+    if (spec.desk === "ship") {
+      return status.changes.length ? "needs_update" : "up_to_date";
+    }
+    if (status.state === "example") return "example";
+    return status.state === "stale" ? "needs_update" : "up_to_date";
+  }
+
+  /* The stepper, the sidebar dots and the page header all read one answer. */
+  function renderSteps() {
+    if (!window.QAGRun) return;
+    var run = window.QAGRun.read();
+    var slots = document.querySelectorAll("[data-step-id]");
+    Array.prototype.forEach.call(slots, function (slot) {
+      var state = stepState(run, slot.getAttribute("data-step-id"));
+      var word = STEP_STATES[state] || STEP_STATES.not_started;
+      var where = slot.querySelector(".step-state");
+      if (slot.classList.contains("step-head-state")) where = slot;
+      if (where) where.textContent = word;
+      var item = slot.closest ? slot.closest("li") : null;
+      if (item) {
+        item.classList.toggle("done", state === "up_to_date");
+        item.classList.toggle("step-example", state === "example");
+        item.classList.toggle("step-warn", state === "needs_update");
+      }
+      if (slot.classList.contains("nav-status")) {
+        slot.textContent = "";
+        slot.setAttribute("title", word);
+        slot.setAttribute("aria-label", word);
+        if (state === "up_to_date") {
+          slot.appendChild(icon(ICONS.fresh, "tick-fresh"));
+        } else if (state === "needs_update") {
+          slot.appendChild(el("span", "dot-stale"));
+        } else if (state === "example") {
+          slot.appendChild(el("span", "dot-example"));
+        }
+        slot.appendChild(el("span", "sr-only", word));
+      }
+    });
+    var named = document.getElementById("step-head-story");
+    if (named) {
+      named.textContent = String(run.story_label || "").trim() || "No story";
+    }
+  }
+
   /* ---------- the sidebar ---------- */
 
   /* A dot or a tick beside each desk, so the state is known before clicking.
@@ -354,7 +460,15 @@
 
   /* ---------- the "next" strip on a result ---------- */
 
-  var STATE_WORDS = { none: "Not built yet", stale: "Old", fresh: "Matches your work" };
+  /* The same four words the stepper uses. "Not built yet", "Old" and
+   * "Matches your work" were three more ways of saying the same three
+   * things, in three different places. */
+  var STATE_WORDS = {
+    none: STEP_STATES.not_started,
+    stale: STEP_STATES.needs_update,
+    fresh: STEP_STATES.up_to_date,
+    example: STEP_STATES.example
+  };
 
   function renderNext() {
     var chips = document.querySelectorAll("#next-strip .next-chip[data-desk]");
@@ -402,7 +516,7 @@
       return;
     }
     /* Only demote the desk's own button when the card really is offering the
-     * same action: with no story at all the card only points at Requirements,
+     * same action: with no story at all the card only points at step 1,
      * and taking the page's primary away would leave nothing to press. */
     var cardHasPrimary = false;
     if (status.state === "none") {
@@ -444,8 +558,8 @@
       "p",
       "stale-result-note muted small",
       desk === "matrix"
-        ? "Built from an older story — press update"
-        : "Built from older criteria — press update"
+        ? "Needs update — your story changed since this was built"
+        : "Needs update — your criteria changed since this was built"
     );
     target.parentNode.insertBefore(note, target);
   }
@@ -495,6 +609,7 @@
     render();
     renderNav();
     renderNext();
+    renderSteps();
   }
 
   function start() {
@@ -522,6 +637,11 @@
   /* Whether the result is already calling itself a sample, for the unit
    * tests in tests/js: two notices saying the same thing was the bug. */
   if (typeof window !== "undefined") {
-    window.QAGSourceCard = { resultSaysSample: resultSaysSample };
+    window.QAGSourceCard = {
+      resultSaysSample: resultSaysSample,
+      STEP_STATES: STEP_STATES,
+      stepState: stepState,
+      renderSteps: renderSteps
+    };
   }
 })();

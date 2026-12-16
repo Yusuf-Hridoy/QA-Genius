@@ -23,6 +23,7 @@
 <script src="/source_card.js" defer></script>
 <script src="/plain_words.js" defer></script>
 <script src="/stories_ui.js" defer></script>
+<script src="/demo.js" defer></script>
 </head>
 <body>
 {% import "_icons.html" as icons %}
@@ -32,32 +33,19 @@
       <span class="logo-words">QA-Genius<span class="logo-sub">Quality workshop</span></span>
     </a>
     <div class="nav-group">
-      <div class="nav-label">The quality desks</div>
+      <div class="nav-label">The path</div>
       <nav class="nav">
         <a href="/" class="{% if active == 'home' %}active{% endif %}">
           <span class="nav-n" aria-hidden="true"></span>
           <span>Overview</span>
         </a>
-        <a href="/requirements/story" class="{% if active == 'requirements' %}active{% endif %}">
-          <span class="nav-n" aria-hidden="true">01</span>
-          <span>Requirements</span>
-          <span class="nav-status" data-desk="test_cases"></span>
+        {% for one in steps %}
+        <a href="{{ one.path }}" class="{% if active == one.id %}active{% endif %}">
+          <span class="nav-n" aria-hidden="true">{{ one.number }}</span>
+          <span>{{ one.name }}</span>
+          <span class="nav-status" data-step-id="{{ one.id }}"></span>
         </a>
-        <a href="/risks" class="{% if active == 'risks' %}active{% endif %}">
-          <span class="nav-n" aria-hidden="true">02</span>
-          <span>Risk radar</span>
-          <span class="nav-status" data-desk="risks"></span>
-        </a>
-        <a href="/requirements/matrix" class="{% if active == 'matrix' %}active{% endif %}">
-          <span class="nav-n" aria-hidden="true">03</span>
-          <span>Test matrix</span>
-          <span class="nav-status" data-desk="matrix"></span>
-        </a>
-        <a href="/ship" class="{% if active == 'ship' %}active{% endif %}">
-          <span class="nav-n" aria-hidden="true">04</span>
-          <span>Ship check</span>
-          <span class="nav-status" data-desk="ship"></span>
-        </a>
+        {% endfor %}
       </nav>
       {# Always here, with however many stories this browser holds - nought
          included, so the way to start one is never hidden. stories_ui.js

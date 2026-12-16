@@ -1,0 +1,37 @@
+{
+  "form": {
+    "user_story": "As a shopper on Aurora Storefront, I want to enter a discount code at checkout so that I pay less for my order.",
+    "story_type": "User story",
+    "context": "Aurora Storefront checkout. Discount = 10% of the goods subtotal, never more than $50.00. Eligibility: the goods subtotal must be more than $20.00. One code per order. A code expires at the end of its last day. Amounts are rounded to the nearest cent, half up. An unknown code leaves the order total unchanged and shows an error."
+  },
+  "result": {
+    "ambiguity_score": 12,
+    "clarity_label": "Clear",
+    "generated_acceptance_criteria": [
+      "Scenario: A cart over the line gets ten per cent off\n  Given a goods subtotal over $20.00\n  When the shopper enters a valid code\n  Then a discount of 10% of the goods subtotal is deducted and the order total drops by that much",
+      "Scenario: A big cart is capped at fifty dollars\n  Then When 10% of the goods subtotal works out at more than $50.00, the discount applied is exactly $50.00.",
+      "Scenario: A cart of twenty dollars or less is turned away\n  Then When the goods subtotal is $20.00 or less, no discount is applied and the page shows: This coupon requires an order over $20.00.",
+      "Scenario: An expired code is refused\n  Given a code whose last day has passed\n  When the shopper enters it\n  Then no discount is applied and the page shows: This coupon code has expired.",
+      "Scenario: A code the shop never issued is refused\n  Given a code the shop has never issued\n  When the shopper enters it\n  Then the order total is unchanged and the page shows: We do not recognise that code.",
+      "Scenario: Only one code per order\n  Given a code is already applied\n  When the shopper enters a second code\n  Then the first code stays and the page shows: Only one code can be used per order.",
+      "Scenario: The discount is rounded to the nearest cent\n  Then Amounts are rounded to the nearest cent, half up. A discount of $5.675 is shown as $5.68.",
+      "Scenario: A code typed in lower case still works\n  Given a valid code typed in lower case with spaces around it\n  When the shopper presses Apply\n  Then the code is accepted and the discount is applied."
+    ],
+    "invest_independent": "PASS -- the discount code sits on top of a checkout that already works",
+    "invest_negotiable": "PASS",
+    "invest_valuable": "PASS -- a shopper pays less, and the shop can run a campaign",
+    "invest_estimable": "PASS -- every number is written down: 10%, $50.00, $20.00",
+    "invest_small": "PASS -- one code box on one page",
+    "invest_testable": "PASS -- each rule names an amount and a message a tester can look at",
+    "invest_overall": "PASS -- the story is short and the context carries every limit it needs",
+    "missing_elements": [],
+    "recommended_split": [],
+    "risks": [
+      "The context says the discount is 10% of the goods subtotal. If the code reads the order total instead, delivery is discounted too.",
+      "Nothing says what a shopper sees while the code is being checked."
+    ],
+    "suggested_rewrites": [],
+    "vague_phrases": [],
+    "score_breakdown": "Vague phrases: 0 points\nMissing acceptance criteria: 0 points\nMissing error scenarios: 0 points\nINVEST failures: 0 points\nINVEST partials: 0 points\nContext carries the limits: 12 points held back for the two open questions above\nTotal: 12/100"
+  }
+}

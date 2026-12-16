@@ -21,14 +21,23 @@ def _sample(name: str) -> dict:
 # ── 18: the three samples are one run ───────────────────────────────────────
 
 
-def test_the_three_samples_use_the_same_criteria():
-    # A reader who loads all three examples must not meet three different
-    # lockout rules for one story.
-    story = _sample("story_check")["result"]["generated_acceptance_criteria"]
-    cases = _sample("test_cases")["criteria"]
-    risks = _sample("risk_radar")["criteria"]
-    assert story == cases == risks
-    assert len(story) == 5
+def test_the_demo_is_one_story_on_every_step():
+    """A reader who loads the example on three steps must meet one story.
+
+    This used to be three separate samples that happened to agree. They are
+    one set of files now, and the criteria come from one of them.
+    """
+    from qagenius.demo_set import demo_story
+
+    demo = demo_story()
+    assert len(demo.criteria) == 8
+    assert demo.criteria_text == [one.text for one in demo.criteria]
+    ids = [one.id for one in demo.criteria]
+    for case in demo.cases:
+        named = [one.strip() for one in case.traceability.split(",") if one.strip()]
+        assert named, case.id
+        for ac_id in named:
+            assert ac_id in ids, case.id
 
 
 def test_the_samples_agree_about_the_numbers():
@@ -75,7 +84,7 @@ def test_the_busy_line_can_appear_without_a_card_or_a_button():
 def test_the_two_reader_button_says_it_is_reading():
     body = client.get("/requirements/story").text
     assert 'data-busy-label="Reading…"' in body
-    assert '<span class="btn-label">Run the two-reader check</span>' in body
+    assert '<span class="btn-label">Two-reader check</span>' in body
 
 
 # ── 22: one primary on a stale page ─────────────────────────────────────────

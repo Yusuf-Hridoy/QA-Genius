@@ -1,0 +1,32 @@
+{
+  "selected_ids": [
+    "TC-001",
+    "TC-002",
+    "TC-003"
+  ],
+  "script": {
+    "framework": "Playwright (TypeScript)",
+    "project_structure": [
+      "pages/CheckoutPage.ts",
+      "tests/discount-code.spec.ts",
+      "playwright.config.ts"
+    ],
+    "page_object_file_name": "pages/CheckoutPage.ts",
+    "page_object_code": "import { expect, Locator, Page } from '@playwright/test';\n\nexport class CheckoutPage {\n  readonly page: Page;\n  readonly codeBox: Locator;\n  readonly applyButton: Locator;\n  readonly discountLine: Locator;\n  readonly orderTotal: Locator;\n  readonly message: Locator;\n\n  constructor(page: Page) {\n    this.page = page;\n    this.codeBox = page.getByLabel('Discount code');\n    this.applyButton = page.getByRole('button', { name: 'Apply' });\n    this.discountLine = page.getByTestId('discount-line');\n    this.orderTotal = page.getByTestId('order-total');\n    this.message = page.getByTestId('coupon-message');\n  }\n\n  async openWithSubtotal(subtotal: string) {\n    await this.page.goto(`/checkout?subtotal=${subtotal}`);\n    await expect(this.orderTotal).toBeVisible();\n  }\n\n  async apply(code: string) {\n    await this.codeBox.fill(code);\n    await this.applyButton.click();\n  }\n\n  async expectNoDiscount(message: string) {\n    await expect(this.discountLine).toHaveCount(0);\n    await expect(this.message).toHaveText(message);\n  }\n}\n",
+    "test_file_name": "tests/discount-code.spec.ts",
+    "test_code": "import { test } from '@playwright/test';\nimport { expect } from '@playwright/test';\nimport { CheckoutPage } from '../pages/CheckoutPage';\n\nconst CODE = 'SAVE10';\n\ntest('TC-001 a subtotal of exactly $20.00 is turned away', async ({ page }) => {\n  const checkout = new CheckoutPage(page);\n  await checkout.openWithSubtotal('20.00');\n  await checkout.apply(CODE);\n  await checkout.expectNoDiscount('This coupon requires an order over $20.00.');\n});\n\ntest('TC-002 a subtotal of $20.01 qualifies', async ({ page }) => {\n  const checkout = new CheckoutPage(page);\n  await checkout.openWithSubtotal('20.01');\n  await checkout.apply(CODE);\n  await expect(checkout.discountLine).toHaveText('-$2.00');\n  await expect(checkout.orderTotal).toHaveText('$18.01');\n});\n\ntest('TC-003 a subtotal of $900.00 is capped at $50.00', async ({ page }) => {\n  const checkout = new CheckoutPage(page);\n  await checkout.openWithSubtotal('900.00');\n  await checkout.apply(CODE);\n  await expect(checkout.discountLine).toHaveText('-$50.00');\n  await expect(checkout.orderTotal).toHaveText('$850.00');\n});\n",
+    "conftest_file_name": null,
+    "conftest_code": null,
+    "config_file_name": "playwright.config.ts",
+    "config_code": "import { defineConfig, devices } from '@playwright/test';\n\nexport default defineConfig({\n  testDir: './tests',\n  timeout: 30000,\n  expect: { timeout: 5000 },\n  retries: 1,\n  reporter: [['list']],\n  use: {\n    baseURL: process.env.BASE_URL ?? 'http://localhost:3000',\n    trace: 'on-first-retry',\n  },\n  projects: [\n    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },\n  ],\n});\n",
+    "requirements_txt": null,
+    "setup_instructions": [
+      "npm init -y",
+      "npm install --save-dev @playwright/test typescript",
+      "npx playwright install chromium",
+      "Copy pages/, tests/ and playwright.config.ts into the project root"
+    ],
+    "execution_command": "npx playwright test",
+    "design_notes": "The amounts are the only thing each test asserts on, because the discount line and the order total are what a shopper reads. The subtotal is set through the URL so no test depends on what another one left in the cart. Only chromium is configured; add the other projects from the matrix when the suite is green."
+  }
+}

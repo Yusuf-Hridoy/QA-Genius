@@ -54,3 +54,37 @@
   "Open Risk radar" is a website instruction and no agent can follow it.
 - The limits somebody has to settle reach `ask_the_po`. Mistakes in a test
   stay in `problems`.
+
+## The path
+- Six steps, named once in `qagenius/steps.py` and read from there by the
+  sidebar, every stepper, the page header and the bottom bar: 1 Story
+  `/requirements/story`, 2 Criteria `/requirements/criteria`, 3 Test cases
+  `/requirements/test-cases`, 4 Risks `/risks`, 5 Matrix
+  `/requirements/matrix`, 6 Ship check `/ship`. URLs never change.
+- Automation is not a step. It is what you do with the tests you picked,
+  reached from step 3, and its header says `Test cases · Automation`.
+- Four status words and no others: **Not started · Example · Needs update ·
+  Up to date**, decided by `source_card.js → stepState(run, stepId)`. The
+  server renders `Not started` for every step and never a tick: a tick that
+  follows a step's position in a list is not a fact about the run.
+
+## The demo
+- One demo set in `qagenius/samples/demo/`, loaded by `qagenius/demo_set.py`
+  and served whole by `GET /demo/run`. Only the parts that need an AI key
+  are stored (story check, two-reader, automation); risks, matrix and ship
+  check are worked out at load time by the same services the desks use.
+  Never hand-write a result code can work out.
+- The demo is never saved. The run carries `_is_example`, `story_store.js`
+  refuses to write it, and the blue banner offers **Keep this as my story**.
+
+## Counting
+- One counter: `qagenius/services/story_counts.py → counts_for(...)` on the
+  server, `QAGStories.storyCounts(run)` in the browser. Each desk sends only
+  the counts it worked out, in a `#run-counts` block, and the browser merges
+  them. No page counts a list of its own.
+
+## Keys
+- Every button or form that calls a model carries `data-needs-key`. The
+  request is cancelled before it leaves when no key is saved, the drawer
+  opens, and the element is pressed again once a key is in. Nothing is ever
+  saved for a check that did not run.
