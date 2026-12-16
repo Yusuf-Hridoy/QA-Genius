@@ -2,44 +2,52 @@
  * Tokens first, then the shell, then components. Every colour is a token so
  * the dark theme is a re-declaration and nothing else.
  *
- * The palette is cobalt (the rail, links, focus), sunny yellow (the one main
- * button on a screen) and red-orange (warnings and counts that matter).
- * Status colours are reserved (ok/warn/bad/info) and always ship with a word,
- * never hue alone. The risk heat map uses one sequential ramp for magnitude.
+ * The surfaces are graphite: paper in the light, ink in the dark, with no
+ * hue of their own. A reader looks at them for hours and the content has to
+ * carry the colour, so the only colour in the chrome is cobalt on the one
+ * main action, the selection and links, and a yellow on the single main
+ * button of a screen. Red-orange is the grease pencil: defects, and nothing
+ * else. Status colours are reserved (ok/warn/bad/info) and always ship with
+ * a word, never hue alone. The risk heat map is the one place that gets a
+ * full ramp, because magnitude is what it is drawing.
  *
  * Three families: Source Serif 4 for titles and big numbers, Noto Sans for
- * everything you read, JetBrains Mono for small labels, ids and code. */
+ * everything you read, JetBrains Mono for the identifiers this product
+ * numbers everything with -- desks 01-04, risks R1, criteria AC-1,
+ * tests TC-005. The mono ids are the signature; nothing else wears mono.
+ *
+ * Spacing is a 4px grid. --s1 is 4 and every step doubles or adds 4; a 2px
+ * nudge inside a small control is the only value off the grid. */
 
 /* ---------------------------------------------------------------- tokens */
 :root{
   color-scheme:light;
 
-  /* Surfaces: cool paper canvas, true-white cards so they lift. */
-  --canvas:#F4F5FA;
-  --canvas-2:#ECEEF7;
+  /* Surfaces: graphite paper, true-white cards so they lift. */
+  --canvas:#F4F4F2;
+  --canvas-2:#EAEAE7;
   --card:#FFFFFF;
-  --card-2:#F8F9FD;
-  --card-3:#EDF0FA;
-  --rail:#202F77;
-  --rail-2:#2E3F99;
-  --rail-ink:#FFFFFF;
-  --rail-ink-2:#C9D1F5;
+  --card-2:#FAFAF8;
+  --card-3:#EFEFEC;
+  --rail:#1B1B1E;
+  --rail-2:#2C2C30;
+  --rail-ink:#FAFAF8;
+  --rail-ink-2:#A9A9A4;
 
-  --border:#E6E9F4;
-  --border-strong:#D3D8EA;
+  --border:#E3E3DF;
+  --border-strong:#D0D0CB;
 
-  /* Ink, darkest first. The old set read at 15:1 / 7.7:1 / 4.9:1 on a card,
-   * which was legal and still thin on a bright screen. These clear 18:1,
-   * 12:1 and 7.5:1, so a sentence holds its weight at 15px. */
-  --text:#0F1430;
-  --text-2:#2E3553;
-  --muted:#4B5373;
+  /* Ink, darkest first. These clear 18:1, 10:1 and 6.5:1 on a card, so a
+   * sentence holds its weight at 15px. */
+  --text:#171719;
+  --text-2:#3C3C40;
+  --muted:#5C5C62;
 
-  --accent:#2E3F99;
+  --accent:#2F3FA0;
   --accent-2:#4C5FD5;
   --accent-deep:#202F77;
-  --accent-soft:#DEE4FF;
-  --accent-ink:#263484;
+  --accent-soft:#E6E8F8;
+  --accent-ink:#262F7A;
   --on-accent:#FFFFFF;
 
   /* The one main button on a screen, and nothing else. */
@@ -57,33 +65,38 @@
   --field:#FFFFFF;
 
   /* The count beside My stories, on the rail. */
-  --count-bg:#3D4EB5;
+  --count-bg:#3A3A3F;
   --count-fg:#FFFFFF;
 
-  /* Warnings, counts that matter, high risk. */
-  --alert:#FF6A4D;
-  --alert-soft:#FFE8E2;
+  /* The grease pencil: defects, and the counts that stand for them. */
+  --alert:#C8442A;
+  --alert-soft:#F7E7E2;
 
   /* Reserved status scale. Never used for series identity. */
-  --ok-bg:#E3F5EC;   --ok-fg:#17694A;   --ok-line:#2E9E6B;
-  --warn-bg:#FFF3CF; --warn-fg:#7A5A00; --warn-line:#E0A800;
-  --bad-bg:#FFE8E2;  --bad-fg:#B23A1E;  --bad-line:#E2553A;
-  --info-bg:#E8ECFF; --info-fg:#2E3F99; --info-line:#4C5FD5;
+  --ok-bg:#E8F1EB;   --ok-fg:#1C5E40;   --ok-line:#2E7D54;
+  --warn-bg:#F6EEDC; --warn-fg:#6B4E12; --warn-line:#B08322;
+  --bad-bg:#F7E7E2;  --bad-fg:#9C3519;  --bad-line:#C24A2B;
+  --info-bg:#E9EAF6; --info-fg:#2F3FA0; --info-line:#4C5FD5;
 
-  /* Sequential ramp (magnitude). One hue, light -> dark. */
-  --seq-1:#FFF1EC; --seq-2:#FFDCD2; --seq-3:#FFBFAE;
-  --seq-4:#FF9A82; --seq-5:#F2694A; --seq-6:#D14228;
+  /* Sequential ramp (magnitude). One hue, light -> dark. The risk map is
+   * the moment on its screen, so this is where the colour goes. */
+  --seq-1:#F8EFEA; --seq-2:#F2DACF; --seq-3:#E6B9A3;
+  --seq-4:#D59172; --seq-5:#BD6845; --seq-6:#9B4526;
 
   --r-sm:8px; --r:10px; --r-card:16px; --r-lg:20px;
+
+  /* The 4px grid, written down so a one-off value has to argue with it. */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px;
+  --s6:24px; --s7:32px; --s8:40px; --s9:48px;
 
   /* One height for every control and button, so a select never stands
    * taller than the input beside it. --form-w keeps a line readable. */
   --ctl-h:40px; --ctl-h-sm:32px; --ctl-h-lg:44px; --form-w:760px;
 
-  --shadow-1:0 1px 2px rgba(27,33,64,.05);
-  --shadow-2:0 2px 6px rgba(27,33,64,.05), 0 12px 32px -12px rgba(27,33,64,.18);
-  --shadow-3:0 28px 64px -18px rgba(27,33,64,.34);
-  --ring:0 0 0 3px rgba(46,63,153,.32);
+  --shadow-1:0 1px 2px rgba(23,23,25,.05);
+  --shadow-2:0 1px 2px rgba(23,23,25,.05), 0 8px 24px -12px rgba(23,23,25,.14);
+  --shadow-3:0 24px 56px -20px rgba(23,23,25,.28);
+  --ring:0 0 0 3px rgba(47,63,160,.34);
 
   --rail-w:252px;
   --ease:cubic-bezier(.2,.7,.3,1);
@@ -95,29 +108,29 @@
 
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --canvas:#0E1430;
-  --canvas-2:#0A0F27;
-  --card:#161E42;
-  --card-2:#1C2550;
-  --card-3:#232C5E;
-  --rail:#0A0F27;
-  --rail-2:#1F2A66;
-  --rail-ink:#FFFFFF;
-  --rail-ink-2:#C9D1F5;
+  --canvas:#121214;
+  --canvas-2:#0D0D0F;
+  --card:#1A1A1D;
+  --card-2:#212124;
+  --card-3:#2A2A2E;
+  --rail:#0D0D0F;
+  --rail-2:#262629;
+  --rail-ink:#FAFAF8;
+  --rail-ink-2:#A3A3A0;
 
-  --border:#2A3466;
-  --border-strong:#3A4680;
+  --border:#2B2B2F;
+  --border-strong:#3B3B40;
 
-  --text:#F2F4FC;
-  --text-2:#CDD3EE;
-  --muted:#A3ABCF;
+  --text:#F2F2F0;
+  --text-2:#C9C9C6;
+  --muted:#A3A3A0;
 
-  --accent:#9DAEFF;
-  --accent-2:#B4C1FF;
-  --accent-deep:#C9D4FF;
-  --accent-soft:#26306A;
-  --accent-ink:#D5DDFF;
-  --on-accent:#0E1430;
+  --accent:#A9B6FF;
+  --accent-2:#C2CBFF;
+  --accent-deep:#D3DAFF;
+  --accent-soft:#272A47;
+  --accent-ink:#D5DBFF;
+  --on-accent:#121214;
 
   /* The yellow stays yellow in the dark; it is the same one button. */
   --cta:#FFD166;
@@ -129,35 +142,34 @@
   --strip:#E8B84A;
   --on-strip:#1B2140;
 
-  /* Darker than the card behind it, so a box has an edge of its own.
-     #0F1636 was rgb 15,22,54 against a page of rgb 14,20,48: a difference
-     nobody could see. This one reads as a well in the card. */
-  --field:#0A1029;
+  /* Darker than the card behind it, so a box has an edge of its own. */
+  --field:#0E0E10;
   /* The amber strip as a soft fill rather than a solid bar: a full-width
      block of yellow on a dark page is a lamp. */
   --strip-soft:rgba(232,184,74,.16);
   --strip-soft-ink:#F2C96B;
   --strip-soft-line:#E8B84A;
 
-  --count-bg:#3D4EB5;
+  --count-bg:#3B3B40;
   --count-fg:#FFFFFF;
 
-  --alert:#FF8A70;
-  --alert-soft:#4A2419;
+  --alert:#E8705A;
+  --alert-soft:#3A201A;
 
-  --ok-bg:#123D2C;   --ok-fg:#7FD9AE;   --ok-line:#2E9E6B;
-  --warn-bg:#3B2E0A; --warn-fg:#F0C66A; --warn-line:#E0A800;
-  --bad-bg:#3C1A12;  --bad-fg:#FFA48C;  --bad-line:#E2553A;
-  --info-bg:#1B2456; --info-fg:#A9B8FF; --info-line:#4C5FD5;
+  --ok-bg:#15291F;   --ok-fg:#86D6AC;   --ok-line:#2E7D54;
+  --warn-bg:#2E2612; --warn-fg:#E8C476; --warn-line:#B08322;
+  --bad-bg:#33190F;  --bad-fg:#F0A58C;  --bad-line:#C24A2B;
+  --info-bg:#1E2140; --info-fg:#AFBAFF; --info-line:#4C5FD5;
 
-  /* The old floor was #2A1E26, which on a #0E1430 canvas was a square
-     nobody could see at all. The ramp starts somewhere visible now. */
-  --seq-1:#3A2B33; --seq-2:#55342C; --seq-3:#75402D;
-  --seq-4:#99502F; --seq-5:#BC5B39; --seq-6:#E0714A;
+  /* The ramp starts somewhere visible against a #121214 canvas. */
+  --seq-1:#332B27; --seq-2:#48322B; --seq-3:#653E2F;
+  --seq-4:#8A4D33; --seq-5:#B0603C; --seq-6:#D4764C;
 
-  --shadow-1:0 1px 2px rgba(0,0,0,.4);
-  --shadow-2:0 2px 6px rgba(0,0,0,.3), 0 12px 32px -12px rgba(0,0,0,.6);
-  --shadow-3:0 28px 64px -18px rgba(0,0,0,.75);
+  /* Depth in the dark comes from a surface step and a hairline, not from a
+   * shadow nobody can see. Only what truly floats keeps one. */
+  --shadow-1:none;
+  --shadow-2:none;
+  --shadow-3:0 24px 56px -20px rgba(0,0,0,.72);
   /* Yellow in the dark, cobalt in the light: the ring is always the colour
    * with the most room against the surface behind it. */
   --ring:0 0 0 3px rgba(255,209,102,.45);
@@ -201,31 +213,26 @@ a{color:var(--accent);text-underline-offset:2px}
   background:var(--rail);color:var(--rail-ink);
   display:flex;flex-direction:column;overflow-y:auto;
   border-right:1px solid rgba(255,255,255,.06)}
-.sidebar::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(460px 240px at 0% 0%,rgba(255,255,255,.07),transparent 70%)}
 .sidebar>*{position:relative;z-index:1}
 
-/* A yellow square with a cobalt star, the name in serif, the room it is
- * in underneath in mono. */
-.logo{padding:22px 18px 18px;font-family:var(--font-serif);
+/* The name, set once, and the room it is in underneath. A mark would have
+ * to earn its place beside a wordmark this short, and a glyph in a tile
+ * never did: it only ever said "software". */
+.logo{padding:24px 16px 20px;font-family:var(--font-serif);
   font-weight:600;font-size:19px;letter-spacing:-.01em;
-  display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none}
-.logo-mark{width:34px;height:34px;flex:0 0 34px;border-radius:10px;
-  background:var(--cta);color:#202F77;
-  display:inline-flex;align-items:center;justify-content:center;
-  font-size:17px;font-weight:700;line-height:1;
-  box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  display:flex;align-items:center;gap:12px;color:var(--rail-ink);
+  text-decoration:none}
 .logo-words{line-height:1.15}
-.logo-sub{display:block;font-family:var(--font-mono);font-size:13px;
-  font-weight:500;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--rail-ink-2);margin-top:3px}
+.logo-sub{display:block;font-size:13px;
+  font-weight:500;letter-spacing:.01em;
+  color:var(--rail-ink-2);margin-top:4px}
 
-.nav-group{padding:10px 12px 2px}
-.nav-label{padding:10px 12px 8px;font-family:var(--font-mono);font-size:13px;
-  font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+.nav-group{padding:8px 12px 2px}
+.nav-label{padding:12px 12px 8px;font-size:13px;
+  font-weight:500;letter-spacing:.01em;
   color:var(--rail-ink-2)}
 .nav{display:flex;flex-direction:column;gap:2px;padding:0}
-.nav a{display:flex;align-items:center;gap:12px;padding:10px 14px;
+.nav a{display:flex;align-items:center;gap:12px;padding:8px 16px;
   border-radius:var(--r);color:var(--rail-ink-2);text-decoration:none;
   font-weight:500;font-size:14.5px;position:relative;
   transition:background .14s var(--ease),color .14s var(--ease)}
@@ -238,8 +245,8 @@ a{color:var(--accent);text-underline-offset:2px}
 .nav a.active::before{content:"";position:absolute;left:0;top:50%;
   transform:translateY(-50%);width:3px;height:70%;border-radius:0 3px 3px 0;
   background:var(--cta)}
-.nav-tag{margin-left:auto;font-family:var(--font-mono);font-size:13px;
-  letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;
+.nav-tag{margin-left:auto;font-size:13px;
+  letter-spacing:.02em;padding:2px 8px;
   border-radius:999px;background:rgba(255,255,255,.12);color:var(--rail-ink-2)}
 
 .rail-foot{margin-top:auto;padding:16px;display:flex;flex-direction:column;
@@ -249,8 +256,8 @@ a{color:var(--accent);text-underline-offset:2px}
    takes 206px and still reads as the spaced-out mono label it is; nowrap
    keeps it one line if the wording ever grows, and the sideways-scroll
    check in scripts/check_polish.py catches it if it grows too far. */
-.rail-foot-label{font-family:var(--font-mono);font-size:13px;font-weight:500;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--rail-ink);
+.rail-foot-label{font-size:13px;font-weight:600;
+  letter-spacing:.01em;color:var(--rail-ink);
   white-space:nowrap}
 .rail-foot-line{font-size:13px;color:var(--rail-ink-2)}
 .rail-foot strong{color:var(--rail-ink);font-weight:600}
@@ -259,11 +266,11 @@ a{color:var(--accent);text-underline-offset:2px}
   min-height:100vh}
 
 .topbar{position:sticky;top:0;z-index:30;height:58px;flex:0 0 58px;
-  display:flex;align-items:center;gap:10px;padding:0 24px;
+  display:flex;align-items:center;gap:8px;padding:0 24px;
   border-bottom:1px solid var(--border);
   background:color-mix(in srgb,var(--canvas) 86%,transparent);
   backdrop-filter:saturate(1.4) blur(10px)}
-.crumb{display:flex;align-items:center;gap:7px;font-size:13.5px;
+.crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;
   color:var(--text-2);font-weight:500;min-width:0}
 .crumb b{font-weight:700;color:var(--text);letter-spacing:-.005em}
 .crumb .sep{color:var(--muted)}
@@ -277,7 +284,7 @@ a{color:var(--accent);text-underline-offset:2px}
  * red-orange: the yellow on a screen belongs to that screen's one main
  * button, and this is not it. */
 .key-chip{display:inline-flex;align-items:center;gap:8px;
-  padding:7px 13px;border-radius:999px;cursor:pointer;
+  padding:8px 12px;border-radius:999px;cursor:pointer;
   border:1px solid var(--border-strong);background:var(--card);
   color:var(--text);font-weight:600;font-size:13px;font-family:inherit;
   box-shadow:var(--shadow-1);
@@ -293,30 +300,30 @@ a{color:var(--accent);text-underline-offset:2px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok-line);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--ok-line) 20%,transparent)}
 
-.content{padding:26px 24px 72px;max-width:1080px;width:100%;margin:0 auto}
+.content{padding:24px 24px 72px;max-width:1080px;width:100%;margin:0 auto}
 
 /* ----------------------------------------------------------- page header */
 /* One header on every page: a small mono label, a serif title, one line of
  * plain words, and -- on the right -- an outlined pill of counts. */
-.page-head{margin:2px 0 22px;display:grid;
-  grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:start}
+.page-head{margin:2px 0 24px;display:grid;
+  grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
 .page-head > :not(.page-pill){grid-column:1}
 .page-head h1,h1.page-title{margin:0;font-family:var(--font-serif);
   font-size:40px;font-weight:500;line-height:1.1;letter-spacing:-.012em}
-h1.page-title-hero{font-size:56px}
-.page-head .lede{margin:7px 0 0;color:var(--text-2);font-size:15px;max-width:68ch}
-.page-head .row{margin-top:14px}
+h1.page-title-hero{font-size:44px}
+.page-head .lede{margin:8px 0 0;color:var(--text-2);font-size:15px;max-width:68ch}
+.page-head .row{margin-top:16px}
 .page-pill{grid-column:2;grid-row:1 / span 3;justify-self:end;align-self:center;
   font-family:var(--font-mono);font-size:13px;font-weight:500;
-  letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);
+  letter-spacing:.02em;color:var(--text-2);
   background:var(--card);
-  border:1px solid var(--border-strong);border-radius:999px;padding:5px 12px;
+  border:1px solid var(--border-strong);border-radius:999px;padding:4px 12px;
   white-space:nowrap}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;
   font-family:var(--font-mono);font-size:13px;font-weight:500;
-  letter-spacing:.14em;text-transform:uppercase;
-  color:var(--accent);margin-bottom:9px}
-.card-title{margin:0 0 10px;font-family:var(--font-serif);font-size:22px;
+  letter-spacing:.02em;
+  color:var(--muted);margin-bottom:8px}
+.card-title{margin:0 0 8px;font-family:var(--font-serif);font-size:22px;
   font-weight:500;letter-spacing:-.008em;line-height:1.25}
 @media (max-width:760px){
   .page-head{grid-template-columns:minmax(0,1fr)}
@@ -331,8 +338,8 @@ h1.page-title-hero{font-size:56px}
   box-shadow:var(--shadow-1)}
 .card-raised{box-shadow:var(--shadow-2)}
 /* One size for a card title, one for a sub-section inside it. */
-.card h2{margin:0 0 10px;font-size:22px;font-weight:500;letter-spacing:-.008em}
-.card h3{margin:18px 0 8px;font-family:var(--font-sans);font-size:14px;
+.card h2{margin:0 0 8px;font-size:22px;font-weight:500;letter-spacing:-.008em}
+.card h3{margin:16px 0 8px;font-family:var(--font-sans);font-size:14px;
   font-weight:600;letter-spacing:-.008em}
 .card > h3:first-child{margin-top:0}
 /* Where an h3 is the card's own title rather than a section inside it. */
@@ -348,27 +355,24 @@ h1.page-title-hero{font-size:56px}
 
 /* A section card deep in a result gets a hairline accent so the eye can
  * find where one answer stops and the next begins. */
-.card-section{position:relative;padding-left:22px}
+.card-section{position:relative;padding-left:24px}
 .card-section::before{content:"";position:absolute;left:0;top:18px;bottom:18px;
   width:3px;border-radius:0 3px 3px 0;background:var(--accent);opacity:.3}
 
 .panel{background:var(--card);border:1px solid var(--border);
   border-radius:var(--r-lg);box-shadow:var(--shadow-2);overflow:hidden;
-  margin-bottom:18px}
+  margin-bottom:16px}
 .panel-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  padding:16px 22px;border-bottom:1px solid var(--border);background:var(--card-2)}
+  padding:16px 24px;border-bottom:1px solid var(--border);background:var(--card-2)}
 .panel-head h2{margin:0;font-size:16px}
-.panel-body{padding:20px 22px}
+.panel-body{padding:20px 24px}
 
 /* The hero band a long answer opens with: verdict, score, the one meter. */
 .verdict{position:relative;overflow:hidden;border-radius:var(--r-lg);
   border:1px solid var(--border);box-shadow:var(--shadow-2);
-  background:linear-gradient(160deg,var(--card),var(--card-2));
-  padding:22px;margin-bottom:16px;
-  display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
-.verdict::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(520px 200px at 100% 0%,var(--accent-soft),transparent 72%);
-  opacity:.75}
+  background:var(--card-2);
+  padding:24px;margin-bottom:16px;
+  display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
 .verdict>*{position:relative;z-index:1}
 /* The ring sizes itself from one number, and the number inside sizes itself
  * from the ring, so "100%" fits the same way "7%" does at every width. */
@@ -393,7 +397,7 @@ h1.page-title-hero{font-size:56px}
 .score-ring .score-num .pct{font-size:max(12px,.55em);font-weight:600;
   margin-left:.04em}
 .score-ring .score-of{position:relative;font-size:13px;color:var(--muted);
-  margin-top:1px;letter-spacing:.04em}
+  margin-top:2px;letter-spacing:.04em}
 @media (max-width:620px){.score-ring{--ring-size:92px}}
 .verdict h2{margin:0 0 4px;font-size:21px;letter-spacing:-.022em}
 .verdict p{margin:0;color:var(--text-2);max-width:62ch}
@@ -402,17 +406,17 @@ h1.page-title-hero{font-size:56px}
 /* A faded sample of the answer, so the right half of the Story step is not
    half a page of nothing before the first press. */
 .result-preview{opacity:.55;pointer-events:none;user-select:none}
-.result-preview .preview-head{margin:14px 0 4px;font-weight:600;font-size:14px}
+.result-preview .preview-head{margin:16px 0 4px;font-weight:600;font-size:14px}
 .result-preview .preview-sub{margin:0;font-size:13px;color:var(--text-2)}
-.result-preview .preview-score{display:flex;align-items:center;gap:14px;
+.result-preview .preview-score{display:flex;align-items:center;gap:16px;
   margin-top:8px}
 .result-preview .preview-score .preview-head{margin:0}
 .preview-ring{width:64px;height:64px;flex:0 0 64px;border-radius:50%;
   border:7px solid var(--border-strong)}
-.preview-chips{gap:6px;margin:0}
-.preview-lines{margin:4px 0 12px;padding-left:18px;color:var(--text-2);
+.preview-chips{gap:8px;margin:0}
+.preview-lines{margin:4px 0 12px;padding-left:16px;color:var(--text-2);
   font-size:13px}
-.preview-lines li{margin:3px 0}
+.preview-lines li{margin:4px 0}
 /* A button that reads as a link: it is an offer, not the next step. */
 .btn.link-button{background:transparent;border-color:transparent;
   box-shadow:none;padding-left:4px;padding-right:4px;
@@ -423,13 +427,13 @@ h1.page-title-hero{font-size:56px}
 .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
   gap:12px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--border);
-  border-radius:var(--r-card);padding:15px 17px;box-shadow:var(--shadow-1);
-  transition:transform .16s var(--ease),box-shadow .16s var(--ease)}
-.stat:hover{transform:translateY(-1px);box-shadow:var(--shadow-2)}
+  border-radius:var(--r-card);padding:16px;box-shadow:var(--shadow-1);
+  transition:border-color .14s var(--ease)}
+.stat:hover{border-color:var(--border-strong)}
 .stat .num,.stat-num{font-family:var(--font-serif);font-size:30px;
   font-weight:500;line-height:1.1;letter-spacing:-.01em;display:block}
 .stat .num .unit{font-size:16px;font-weight:600;color:var(--text-2);
-  letter-spacing:0;margin-left:1px}
+  letter-spacing:0;margin-left:2px}
 .stat .lbl,.stat-label{font-size:13px;color:var(--text-2);margin-top:4px;
   font-weight:500}
 .stat-accent .num{color:var(--accent)}
@@ -443,14 +447,14 @@ h1.page-title-hero{font-size:56px}
 
 /* Meter: the fill carries severity, the track is a quiet step of the surface. */
 .meter{height:8px;border-radius:999px;background:var(--card-3);
-  overflow:hidden;margin:6px 0 10px}
+  overflow:hidden;margin:8px 0 8px}
 .meter-fill{display:block;height:100%;border-radius:999px;transition:width .45s var(--ease)}
 .meter-fill.ok{background:var(--ok-line)}
 .meter-fill.warn{background:var(--warn-line)}
 .meter-fill.bad{background:var(--bad-line)}
-.stat .meter{margin:9px 0 0}
+.stat .meter{margin:8px 0 0}
 /* A stat with its own small ring beside the number. */
-.stat-with-ring{display:flex;align-items:center;gap:14px;
+.stat-with-ring{display:flex;align-items:center;gap:16px;
   justify-content:space-between}
 .score-ring.stat-ring{--ring-size:56px}
 .score-ring.stat-ring::before{inset:5px}
@@ -461,46 +465,57 @@ h1.page-title-hero{font-size:56px}
 .stat-row-4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 /* One compact row: four numbers that belong together, at a height that
    does not push the risks themselves below the fold. */
-.stat-row-tight{gap:10px;margin-bottom:14px}
-.stat-row-tight .stat{padding:10px 14px}
+.stat-row-tight{gap:8px;margin-bottom:16px}
+.stat-row-tight .stat{padding:8px 16px}
 .stat-row-tight .stat .num{font-size:24px}
 .stat-row-tight .stat .lbl{margin-top:2px}
 
 /* ---------------------------------------------------------------- pills */
-.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;
   border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;
   letter-spacing:.005em;line-height:1.5}
+/* Every pill is the same quiet paper and the same ink. The dot is what
+ * carries the state, so a row of six pills reads as one row of labels
+ * instead of six competing colours. */
+.pill{background:var(--card-3);color:var(--text-2)}
 .pill::before{content:"";width:5px;height:5px;border-radius:50%;
-  background:currentColor;opacity:.72;flex:0 0 5px}
-.pill.ok{background:var(--ok-bg);color:var(--ok-fg)}
-.pill.warn{background:var(--warn-bg);color:var(--warn-fg)}
-.pill.bad{background:var(--bad-bg);color:var(--bad-fg)}
-.pill.info{background:var(--info-bg);color:var(--info-fg)}
-.pill.accent{background:var(--accent-soft);color:var(--accent-ink)}
-.pill.neutral{background:var(--card-3);color:var(--text-2)}
-.pill.small{font-size:13px;padding:2px 7px}
+  background:var(--muted);flex:0 0 5px}
+.pill.ok::before{background:var(--ok-line)}
+.pill.warn::before{background:var(--warn-line)}
+.pill.bad::before{background:var(--bad-line)}
+.pill.info::before{background:var(--info-line)}
+.pill.accent::before{background:var(--accent)}
+.pill.neutral::before{background:var(--muted)}
+.pill.small{font-size:13px;padding:2px 8px}
 /* The mono pills (RPN, ids) read as labels, not states. */
 .pill.plain::before{display:none}
 
 /* ------------------------------------------------- shared components (R1) */
 /* Chips: a small round label. A chip is a state or an id, never a button -
  * the filter buttons keep .btn.chip and their own rule further down. */
-.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;
   border-radius:999px;font-size:13px;font-weight:600;line-height:1.6;
   white-space:nowrap;background:var(--card-3);color:var(--text-2);
   border:1px solid transparent}
-.chip-ok{background:var(--ok-bg);color:var(--ok-fg)}
-.chip-warn{background:var(--warn-bg);color:var(--warn-fg)}
-.chip-bad{background:var(--bad-bg);color:var(--bad-fg)}
-.chip-info{background:var(--info-bg);color:var(--info-fg)}
+/* A chip states one thing. It keeps the quiet paper and says which state
+ * it is with a dot, the same way a pill does. */
+.chip::before{content:"";width:5px;height:5px;border-radius:50%;
+  background:var(--muted);flex:0 0 5px}
+.chip-ok::before{background:var(--ok-line)}
+.chip-warn::before{background:var(--warn-line)}
+.chip-bad::before{background:var(--bad-line)}
+.chip-info::before{background:var(--info-line)}
+/* An id is the signature of this product, so it is set in mono and wears
+ * no dot and no colour at all. */
 .chip-id{font-family:var(--font-mono);font-size:13px;font-weight:500;
-  letter-spacing:.02em;background:var(--accent-soft);color:var(--accent-ink)}
+  letter-spacing:.02em;background:var(--card-3);color:var(--text-2)}
+.chip-id::before{display:none}
 /* An id is a label, not a state, so it never carries the pill's dot. */
 .pill.chip-id{font-family:var(--font-mono);font-size:13px}
 .pill.chip-id::before{display:none}
 
 /* A trace reads left to right: story, then criterion, then test. */
-.trace{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%}
+.trace{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
 /* A chip is normally one unbreakable word. A trace chip may hold a list, so
    it is allowed to break rather than to widen the page it sits on. */
 .trace .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
@@ -511,7 +526,7 @@ h1.page-title-hero{font-size:56px}
  * The drawer's own .note is more specific, so it keeps its look. */
 .note,.note-box{border-left:3px solid var(--info-line);background:var(--info-bg);
   color:var(--info-fg);border-radius:0 var(--r) var(--r) 0;
-  padding:11px 14px;margin:12px 0;font-size:13.5px}
+  padding:12px 16px;margin:12px 0;font-size:13.5px}
 .note.note-warn,.note-box.note-warn{border-left-color:var(--warn-line);
   background:var(--warn-bg);color:var(--warn-fg)}
 .note.note-bad,.note-box.note-bad{border-left-color:var(--bad-line);
@@ -523,26 +538,30 @@ h1.page-title-hero{font-size:56px}
 .note > :last-child,.note-box > :last-child{margin-bottom:0}
 
 /* An icon tile: a 32px rounded square holding one outline icon. */
+/* One paper under every tile. A tile that means something says it with
+ * its ink; four tiles in a row of cards are decoration, so they are all
+ * the same quiet grey. */
 .icon-tile{width:32px;height:32px;flex:0 0 32px;border-radius:var(--r-sm);
-  display:grid;place-items:center;background:var(--accent-soft);
-  color:var(--accent-ink)}
-.icon-tile svg{width:17px;height:17px;display:block}
-.icon-tile.tile-ok{background:var(--ok-bg);color:var(--ok-fg)}
-.icon-tile.tile-warn{background:var(--warn-bg);color:var(--warn-fg)}
-.icon-tile.tile-bad{background:var(--bad-bg);color:var(--bad-fg)}
-.icon-tile.tile-info{background:var(--info-bg);color:var(--info-fg)}
-.icon-tile.tile-alert{background:var(--alert-soft);color:var(--bad-fg)}
-.icon-tile.tile-quiet{background:var(--card-3);color:var(--text-2)}
+  display:grid;place-items:center;background:var(--card-3);
+  color:var(--text-2)}
+.icon-tile svg{width:16px;height:16px;display:block}
+.icon-tile.tile-ok{color:var(--ok-line)}
+.icon-tile.tile-warn{color:var(--warn-line)}
+.icon-tile.tile-bad{color:var(--bad-line)}
+.icon-tile.tile-info{color:var(--text-2)}
+.icon-tile.tile-alert{color:var(--alert)}
+.icon-tile.tile-quiet{color:var(--muted)}
 .icon-tile-lg{width:40px;height:40px;flex:0 0 40px;border-radius:var(--r)}
 .icon-tile-lg svg{width:20px;height:20px}
 
-/* A count that wants to be noticed, next to a title. */
+/* A count beside a title. It is a number, so it is set like one: mono,
+ * on the same quiet paper every other label uses. The heading next to it
+ * already says what the number counts. */
 .count-badge{display:inline-grid;place-items:center;min-width:24px;height:24px;
-  padding:0 7px;border-radius:999px;background:var(--alert);
-  /* White on this orange is 2.8:1. The dark ink is 5.5:1 and still reads
-   * as the loud badge it is meant to be. */
-  color:var(--on-cta);
-  font-size:13px;font-weight:700;line-height:1}
+  padding:0 8px;border-radius:999px;background:var(--card-3);
+  color:var(--text-2);font-family:var(--font-mono);
+  font-size:13px;font-weight:500;line-height:1;
+  font-variant-numeric:tabular-nums}
 
 /* -------------------------------------------------------------- buttons */
 /* Three sizes, one height each, matching the controls. A secondary button no
@@ -556,15 +575,15 @@ h1.page-title-hero{font-size:56px}
   box-shadow:var(--shadow-1);
   transition:box-shadow .14s var(--ease),filter .14s var(--ease),
     background .14s var(--ease),border-color .14s var(--ease)}
-.btn:hover{border-color:var(--text-2);box-shadow:var(--shadow-2);transform:none}
+.btn:hover{border-color:var(--text-2);background:var(--card-2);transform:none}
 .btn:active{box-shadow:var(--shadow-1)}
 .btn:focus-visible{outline:none;box-shadow:var(--ring)}
 /* The one main button on a screen. Yellow, dark text, nothing else is. */
 .btn-primary{background:var(--cta);border-color:var(--cta);
   color:var(--on-cta);font-weight:600;
-  box-shadow:0 1px 2px rgba(27,33,64,.12)}
+  box-shadow:var(--shadow-1)}
 .btn-primary:hover{background:var(--cta-hover);border-color:var(--cta-hover);
-  filter:none;box-shadow:0 4px 14px -4px rgba(224,168,0,.6)}
+  filter:none;box-shadow:var(--shadow-1)}
 .btn-primary:active{background:var(--cta-hover);box-shadow:none}
 /* Save inside an open pop-up. A pop-up is its own screen state: while it is
    open it is the thing the page wants you to press, and while it is closed
@@ -572,9 +591,9 @@ h1.page-title-hero{font-size:56px}
    second .btn-primary in the markup behind it. */
 .btn.btn-pop-save{background:var(--cta);border-color:var(--cta);
   color:var(--on-cta);font-weight:600;
-  box-shadow:0 1px 2px rgba(27,33,64,.12)}
+  box-shadow:var(--shadow-1)}
 .btn.btn-pop-save:hover{background:var(--cta-hover);border-color:var(--cta-hover);
-  filter:none;box-shadow:0 4px 14px -4px rgba(224,168,0,.6)}
+  filter:none;box-shadow:var(--shadow-1)}
 .btn.btn-pop-save:active{background:var(--cta-hover);box-shadow:none}
 .btn-ghost{background:transparent;border-color:transparent;box-shadow:none;
   color:var(--text-2)}
@@ -605,7 +624,7 @@ h1.page-title-hero{font-size:56px}
 /* The spinner takes its 13px out of the side padding, and app.js has already
  * pinned min-width to the idle width, so the button does not change size and
  * nothing on the row shifts under the cursor. */
-.btn[aria-busy="true"]{pointer-events:none;padding-left:6px;padding-right:6px}
+.btn[aria-busy="true"]{pointer-events:none;padding-left:8px;padding-right:8px}
 .btn[aria-busy="true"] .btn-label{opacity:.85}
 .btn[aria-busy="true"]::before{content:"";width:13px;height:13px;
   flex:0 0 13px;border-radius:50%;
@@ -615,7 +634,7 @@ h1.page-title-hero{font-size:56px}
 /* Buttons that are not shaped like a button. They carry .btn so every button
  * on the page belongs to the system, and take their own shape back here -
  * .btn on its own would make a filter chip 40px tall. */
-.btn.key-chip{height:auto;padding:7px 13px;border-radius:999px;font-size:13px;
+.btn.key-chip{height:auto;padding:8px 12px;border-radius:999px;font-size:13px;
   border-color:var(--border);box-shadow:var(--shadow-1)}
 .btn.key-chip:hover{border-color:var(--border-strong);box-shadow:var(--shadow-2)}
 .btn.to-top{padding:0;border-radius:50%}
@@ -624,7 +643,7 @@ h1.page-title-hero{font-size:56px}
   border-color:var(--border)}
 .btn.chip:hover{border-color:var(--border-strong)}
 .btn.chip.now{color:var(--accent-ink);font-weight:650}
-.btn.file-tab{height:auto;min-height:var(--ctl-h-sm);padding:8px 10px;
+.btn.file-tab{height:auto;min-height:var(--ctl-h-sm);padding:8px 8px;
   justify-content:flex-start;text-align:left;font-weight:500;
   font-size:13px;white-space:normal;border-color:var(--border);
   box-shadow:none}
@@ -645,7 +664,7 @@ h1.page-title-hero{font-size:56px}
   border:1px solid var(--border-strong);border-radius:var(--r);
   background:var(--field);color:var(--text);width:100%;
   transition:border-color .14s var(--ease),box-shadow .14s var(--ease)}
-.field textarea,textarea.ctl{height:auto;min-height:132px;padding:10px 12px;
+.field textarea,textarea.ctl{height:auto;min-height:132px;padding:8px 12px;
   line-height:1.6;resize:vertical}
 /* An optional long-text field should not shout as loud as a required one. */
 .field textarea.short,textarea.ctl.short{min-height:84px}
@@ -688,20 +707,20 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;
 /* --------------------------------------------------------------- fields */
 /* One order everywhere: label, then hint, then the control, then the help
  * line and its counter. _form_fields.html is the only place that writes it. */
-.field{margin-bottom:18px}
+.field{margin-bottom:16px}
 .field > label,.field > legend.label{display:block;font-size:14px;
-  font-weight:500;margin-bottom:3px;color:var(--text)}
+  font-weight:500;margin-bottom:4px;color:var(--text)}
 /* "(optional)" reads the same wherever it sits - beside a field label or in
  * a collapsible section's summary. */
 .opt{font-weight:400;color:var(--muted)}
-.field .hint{display:block;font-size:13px;color:var(--text-2);margin:0 0 7px}
+.field .hint{display:block;font-size:13px;color:var(--text-2);margin:0 0 8px}
 .field-under{display:flex;justify-content:space-between;gap:12px;
-  margin-top:6px;font-size:13px;color:var(--muted)}
+  margin-top:8px;font-size:13px;color:var(--muted)}
 .field-under .counter{font-variant-numeric:tabular-nums;white-space:nowrap}
 .field-under .counter.near{color:var(--warn-fg)}
 .field-under .counter.over{color:var(--bad-fg);font-weight:600}
 .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;margin-bottom:18px}
+  gap:12px;margin-bottom:16px}
 .field-grid .field{margin-bottom:0}
 .field-pair{display:grid;grid-template-columns:repeat(2,140px);gap:12px}
 .field-pair label{font-size:13px;font-weight:500;color:var(--text-2);
@@ -715,19 +734,19 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;
  * as .pill.pq-label because .pill.accent would otherwise win on specificity
  * and paint it cobalt on the test-cases card. */
 .pill.pq-label,.chip.pq-label,.pq-label{flex:none;letter-spacing:.01em;
-  font-weight:500;background:var(--warn-bg);color:var(--warn-fg)}
+  font-weight:500;background:var(--card-3);color:var(--text-2)}
 .pill.pq-label::before,.pq-label::before{display:none}
 .pq-epic{border-color:color-mix(in srgb,var(--warn-line) 40%,transparent);
-  background:linear-gradient(160deg,var(--warn-bg),var(--card));
+  background:var(--card-2);
   margin-bottom:16px}
-.pq-epic-head{gap:9px;align-items:center;margin:0 0 8px}
+.pq-epic-head{gap:8px;align-items:center;margin:0 0 8px}
 .pq-epic-head strong{font-size:16px;color:var(--warn-fg)}
-.pq-pills{gap:6px;flex-wrap:wrap;margin:0 0 9px}
+.pq-pills{gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .pq-split-link{margin-top:4px}
 .pq-clean{gap:8px;align-items:center;margin:0 0 16px}
-.pq-notes{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.pq-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;
-  padding:9px 11px;border-radius:var(--r-card);background:var(--card-2);
+.pq-notes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pq-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;
+  padding:8px 12px;border-radius:var(--r-card);background:var(--card-2);
   border-left:3px solid var(--border)}
 .pq-note.warn{border-left-color:var(--warn-line)}
 .pq-note.info{border-left-color:var(--info-fg)}
@@ -736,23 +755,24 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;
 /* A card the AI did not write. The hairline says so without shouting. */
 .tc-card.pq-case{border-left:3px solid var(--accent);background:var(--card-2)}
 .pq-why{margin:2px 0 0;color:var(--text-2);font-size:13px}
-.pq-card-actions{margin-top:10px;gap:8px}
-/* The senior tester's own card, marked by the one red-orange edge. */
-.pq-review{border-left:3px solid var(--alert)}
-.pq-review-head{gap:9px;align-items:center;margin:0}
-.pq-review-line{margin:7px 0 0}
-.pq-review[open] .pq-review-more{margin-top:11px}
+.pq-card-actions{margin-top:8px;gap:8px}
+/* The senior tester's own card, marked by one cobalt edge. It is not a
+   defect, so it never wears the colour defects are written in. */
+.pq-review{border-left:3px solid var(--accent)}
+.pq-review-head{gap:8px;align-items:center;margin:0}
+.pq-review-line{margin:8px 0 0}
+.pq-review[open] .pq-review-more{margin-top:12px}
 .pq-review summary{cursor:pointer;list-style:none}
 .pq-review summary::-webkit-details-marker{display:none}
 .pq-review summary .pq-more-word{color:var(--accent);font-size:13px}
-.pq-review ul{margin:6px 0 0;padding-left:18px}
+.pq-review ul{margin:8px 0 0;padding-left:16px}
 /* A test that argues with a criterion: amber, because somebody has to
    decide which of the two is right. */
-.pq-conflicts{list-style:none;padding-left:0;margin:6px 0 0}
+.pq-conflicts{list-style:none;padding-left:0;margin:8px 0 0}
 .pq-conflicts li{background:var(--warn-bg);color:var(--warn-fg);
   border-left:3px solid var(--warn-line);border-radius:var(--r-sm);
-  padding:8px 11px;margin:6px 0}
-.pq-review li{margin:3px 0}
+  padding:8px 12px;margin:8px 0}
+.pq-review li{margin:4px 0}
 
 
 @media (max-width:640px){.field-grid{grid-template-columns:minmax(0,1fr)}}
@@ -768,15 +788,15 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;
  * whole width - a table has no reason to be 760px. */
 .form-body{max-width:var(--form-w)}
 .form-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
-  border-top:1px solid var(--border);padding-top:16px;margin-top:6px}
+  border-top:1px solid var(--border);padding-top:16px;margin-top:8px}
 .form-note{font-size:13px;color:var(--text-2);margin:8px 0 0}
 .form-note:empty{display:none}
-.field-link{margin:6px 0 0;font-size:13px}
+.field-link{margin:8px 0 0;font-size:13px}
 /* The key is hidden; Show sits beside it rather than under it. */
 .secret-row{display:flex;gap:8px;align-items:center}
 .secret-row input{flex:1 1 auto;min-width:0}
 /* Show stands the same height as the field it sits against. */
-.secret-row .btn{flex:0 0 auto;height:var(--ctl-h);padding:0 14px;font-size:13px}
+.secret-row .btn{flex:0 0 auto;height:var(--ctl-h);padding:0 16px;font-size:13px}
 /* A text box that reads like a password field, so browsers never offer to
    fill it with a saved login. Show takes the class off.
 
@@ -785,22 +805,22 @@ input[type=checkbox],input[type=radio]{width:16px;height:16px;
    browser has, so it is gone. A browser without it gets app.js's
    fallback, which makes the box a password field after all. */
 .masked{-webkit-text-security:disc}
-.field-error{margin:6px 0 0;font-size:13px;color:var(--bad-fg)}
+.field-error{margin:8px 0 0;font-size:13px;color:var(--bad-fg)}
 .field-error[hidden]{display:none}
 /* An empty state is not a form, so its buttons get air instead of a rule. */
 .empty-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
   margin-top:12px}
 @media (max-width:480px){.empty-actions .btn{flex:1 1 100%}}
-.repro-line{margin:10px 0 0}
+.repro-line{margin:8px 0 0}
 @media (max-width:480px){
   .form-actions .btn{flex:1 1 100%}
   .form-actions .spacer{display:none}
 }
 
-fieldset{border:none;margin:0 0 15px;padding:0}
+fieldset{border:none;margin:0 0 16px;padding:0}
 legend{padding:0}
 details > summary{cursor:pointer;font-weight:600;font-size:14px;padding:8px 0;
-  list-style:none;display:flex;align-items:center;gap:7px;color:var(--text-2)}
+  list-style:none;display:flex;align-items:center;gap:8px;color:var(--text-2)}
 details > summary::-webkit-details-marker{display:none}
 details > summary::before{content:"";width:0;height:0;
   border-left:5px solid currentColor;border-top:4px solid transparent;
@@ -812,16 +832,16 @@ details > summary:hover{color:var(--text)}
 /* One strip, four numbered circles joined by a thin line. The circle you
  * are on is yellow and its label is bold; a step you have finished shows a
  * tick instead of its number. */
-.steps{display:flex;margin:0 0 20px;padding:6px;list-style:none;
+.steps{display:flex;margin:0 0 20px;padding:8px;list-style:none;
   background:var(--card);border:1px solid var(--border);
   border-radius:var(--r-card);box-shadow:var(--shadow-1);flex-wrap:wrap}
 .steps li{flex:1 1 180px;min-width:0;position:relative}
 /* The line runs from this step's circle to the next one's. */
 .steps li:not(:last-child)::after{content:"";position:absolute;z-index:0;
-  left:calc(14px + 28px);right:0;top:50%;height:1px;background:var(--border)}
+  left:calc(16px + 28px);right:0;top:50%;height:1px;background:var(--border)}
 .steps li a,.steps li > span{position:relative;z-index:1;
-  display:flex;align-items:center;gap:10px;
-  padding:10px 14px;border-radius:var(--r);font-size:13.5px;font-weight:500;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 16px;border-radius:var(--r);font-size:13.5px;font-weight:500;
   color:var(--text-2);text-decoration:none;background:var(--card);
   transition:color .14s var(--ease),background .14s var(--ease)}
 .steps li a:hover{color:var(--text);background:var(--card-2);
@@ -861,10 +881,10 @@ table.grid,table.table{width:100%;border-collapse:separate;border-spacing:0;
   font-size:14px;border:1px solid var(--border);border-radius:var(--r-card);
   overflow:hidden}
 table.grid th,table.grid td,table.table th,table.table td{text-align:left;
-  padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
-table.grid th,table.table th{font-family:var(--font-mono);font-size:13px;
-  color:var(--text-2);font-weight:500;letter-spacing:.06em;
-  text-transform:uppercase;background:var(--card-2)}
+  padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+table.grid th,table.table th{font-size:13px;
+  color:var(--muted);font-weight:500;letter-spacing:.02em;
+  background:var(--card-2)}
 table.grid tbody tr:last-child td,table.table tbody tr:last-child td{
   border-bottom:none}
 table.grid tbody tr,table.table tbody tr{transition:background .12s var(--ease)}
@@ -884,14 +904,14 @@ tr.row-open > td{cursor:pointer}
 [aria-expanded="true"] .row-chevron{transform:rotate(90deg)}
 
 pre.code{background:var(--card-2);border:1px solid var(--border);
-  border-radius:var(--r);padding:14px 16px;overflow:auto;
+  border-radius:var(--r);padding:16px 16px;overflow:auto;
   font-size:13px;line-height:1.65;position:relative}
 :root[data-theme="dark"] pre.code{background:var(--canvas-2)}
 /* Code reads as code: the same cobalt-navy block in both themes, with the
  * line numbers drawn by the counter rather than pasted into the text. */
 pre.code-dark,:root[data-theme="dark"] pre.code-dark{background:#0E1430;
-  border-color:#2A3466;color:#E9ECF8;font-size:13px;padding:14px 16px 14px 0}
-pre.code-dark{display:flex;gap:14px}
+  border-color:#2A3466;color:#E9ECF8;font-size:13px;padding:16px 16px 16px 0}
+pre.code-dark{display:flex;gap:16px}
 pre.code-dark code{display:block;white-space:pre;min-width:0;flex:1}
 /* The numbers hold their place while the code scrolls past them.
    #6B7392 read at 3.9:1 on this block, which is under the 4.5:1 a line of
@@ -900,7 +920,7 @@ pre.code-dark code{display:block;white-space:pre;min-width:0;flex:1}
   user-select:none;padding-left:16px;border-right:1px solid #2A3466;
   padding-right:12px;position:sticky;left:0;background:#0E1430;z-index:1}
 mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
-  padding:1px 3px;font-weight:600}
+  padding:2px 4px;font-weight:600}
 
 /* ------------------------------------------------------------- utility */
 .htmx-indicator{display:none}
@@ -913,7 +933,7 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
  * really is minor: a timestamp, a hint under a field, a placeholder. */
 .muted{color:var(--text-2)}
 .small{font-size:13px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .key-panel{border:1px solid var(--accent)}
 .spacer{flex:1}
 
@@ -921,7 +941,7 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 .spin{width:13px;height:13px;flex:0 0 13px;border-radius:50%;
   border:2px solid color-mix(in srgb,currentColor 25%,transparent);
   border-top-color:currentColor;animation:spin .7s linear infinite;
-  display:inline-block;vertical-align:-2px;margin-right:7px}
+  display:inline-block;vertical-align:-2px;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .working{display:inline-flex;align-items:center;gap:2px;color:var(--accent);
@@ -944,36 +964,36 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 }
 
 /* A saved answer must never be mistaken for a fresh one. */
-.example-flag{display:flex;align-items:center;gap:9px;padding:10px 14px;
+.example-flag{display:flex;align-items:center;gap:8px;padding:8px 16px;
   border-radius:var(--r);background:var(--info-bg);color:var(--info-fg);
   border:1px solid color-mix(in srgb,var(--info-line) 28%,transparent);
-  font-size:13.5px;font-weight:500;margin-bottom:14px}
+  font-size:13.5px;font-weight:500;margin-bottom:16px}
 .example-flag strong{font-weight:700}
 .example-flag .example-keep{margin-left:auto;flex:0 0 auto}
 .example-flag svg{width:16px;height:16px;flex:0 0 16px}
 
-.answered-by{display:flex;align-items:center;gap:7px;margin-top:16px;
-  padding-top:13px;border-top:1px solid var(--border);
+.answered-by{display:flex;align-items:center;gap:8px;margin-top:16px;
+  padding-top:12px;border-top:1px solid var(--border);
   font-size:13px;color:var(--muted)}
 
 /* Empty states: say what is missing and offer the way out.
  * Named -state so it never collides with .key-chip.empty in the topbar. */
-.empty-state{text-align:center;padding:34px 24px}
-.empty-mark{width:46px;height:46px;border-radius:13px;margin:0 auto 14px;
+.empty-state{text-align:center;padding:32px 24px}
+.empty-mark{width:46px;height:46px;border-radius:13px;margin:0 auto 16px;
   display:grid;place-items:center;background:var(--accent-soft);
   color:var(--accent)}
 .empty-mark svg{width:22px;height:22px}
-.empty-state h2{margin:0 0 6px;font-size:18px}
+.empty-state h2{margin:0 0 8px;font-size:18px}
 .empty-state p{margin:0 auto 16px;max-width:46ch;color:var(--text-2)}
 .empty-state .row{justify-content:center}
 .empty-mark-bad{background:var(--bad-bg);color:var(--bad-fg)}
 .error-card{border-color:color-mix(in srgb,var(--bad-line) 30%,transparent)}
-.error-card .empty-state{padding:26px 20px}
+.error-card .empty-state{padding:24px 20px}
 
 /* The form you have already filled in folds away once the answer arrives,
  * so the answer is what you land on, not a wall of inputs you must scroll. */
-.input-bar{display:none;align-items:center;gap:11px;font-size:14px}
-.input-card.collapsed{padding:12px 18px}
+.input-bar{display:none;align-items:center;gap:12px;font-size:14px}
+.input-card.collapsed{padding:12px 16px}
 .input-card.collapsed .input-body{display:none}
 .input-card.collapsed .input-bar{display:flex}
 .input-bar .what{font-weight:650;flex:0 0 auto}
@@ -998,33 +1018,33 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 
 .drawer{position:fixed;top:0;right:0;bottom:0;width:430px;max-width:94vw;
   background:var(--card);border-left:1px solid var(--border);
-  padding:22px;overflow-y:auto;z-index:60;box-shadow:var(--shadow-3);
+  padding:24px;overflow-y:auto;z-index:60;box-shadow:var(--shadow-3);
   transform:translateX(105%);transition:transform .26s var(--ease)}
 .drawer.open{transform:none}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;
-  gap:12px;margin-bottom:6px}
+  gap:12px;margin-bottom:8px}
 .drawer-head h2{margin:0;font-size:18px}
-.drawer h3{margin:20px 0 9px;font-size:15px}
+.drawer h3{margin:20px 0 8px;font-size:15px}
 .drawer .note{background:var(--accent-soft);color:var(--accent-ink);
-  border-radius:var(--r);padding:11px 13px;font-size:13px;font-style:normal;
-  display:block;margin:0 0 14px}
+  border-radius:var(--r);padding:12px 12px;font-size:13px;font-style:normal;
+  display:block;margin:0 0 16px}
 
 .key-list{list-style:none;margin:0;padding:0;display:flex;
-  flex-direction:column;gap:10px}
+  flex-direction:column;gap:8px}
 .key-row{background:var(--card-2);border:1px solid var(--border);
-  border-radius:var(--r);padding:12px 16px 14px}
+  border-radius:var(--r);padding:12px 16px 16px}
 /* Five buttons wrapped onto three lines in a 430px drawer. Two stay out,
    the three used once in a key's life sit under More, and the row holds. */
-.key-actions{flex-wrap:nowrap;gap:6px;align-items:center}
+.key-actions{flex-wrap:nowrap;gap:8px;align-items:center}
 .key-actions .more-menu{margin-left:auto}
 .key-actions .btn{white-space:nowrap}
 .key-main{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
-  margin-bottom:10px}
+  margin-bottom:8px}
 .key-main code{font-size:13px;color:var(--text-2)}
 .key-test-result{margin-left:4px}
 .key-num{font-weight:700;color:var(--muted);font-size:13px}
 .key-edit-form{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.key-edit-form select,.key-edit-form input{padding:8px 10px;
+.key-edit-form select,.key-edit-form input{padding:8px 8px;
   border:1px solid var(--border-strong);border-radius:var(--r);
   background:var(--field);color:var(--text);font:inherit}
 
@@ -1046,31 +1066,31 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 
 .story-box{font-family:var(--font-serif);font-size:16px;line-height:1.6}
 .story-box::placeholder{font-family:var(--font-serif);font-style:italic}
-.story-hint{display:block;margin:-10px 0 18px;font-size:13px;color:var(--text-2)}
+.story-hint{display:block;margin:-10px 0 16px;font-size:13px;color:var(--text-2)}
 
 /* How clear, with reasons. */
 .clarity-score{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .clarity-num{font-family:var(--font-serif);font-size:40px;line-height:1;
   font-weight:400}
-.clarity-of{font-size:15px;color:var(--muted);margin-left:3px}
+.clarity-of{font-size:15px;color:var(--muted);margin-left:4px}
 .clarity-score .chip{margin-left:auto}
-/* Yellow where the story is clear, red-orange where it is not: one bar,
-   read left to right. */
+/* One bar in one colour, read left to right. The number beside it is what
+   says whether 48 is good; a hue ramp under it only said it twice. */
 .clarity-bar{height:8px;border-radius:999px;background:var(--card-3);
-  overflow:hidden;margin:12px 0 10px}
+  overflow:hidden;margin:12px 0 8px}
 .clarity-bar-fill{display:block;height:100%;border-radius:999px;
-  background:linear-gradient(90deg,var(--cta),var(--alert));
+  background:var(--cta);
   transition:width .45s var(--ease)}
-.clarity-line{margin:0 0 14px;color:var(--text-2);font-size:13.5px}
-.reasons{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.clarity-line{margin:0 0 16px;color:var(--text-2);font-size:13.5px}
+.reasons{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
 .reason{border:1px solid var(--border);border-radius:var(--r);
-  background:var(--card);padding:11px 13px}
+  background:var(--card);padding:12px 12px}
 .reason-title{margin:0;font-weight:600;font-size:13.5px}
-.reason-detail{margin:3px 0 0;color:var(--text-2);font-size:13px}
-.reason-say{margin:5px 0 0;font-size:13px}
-.reason-say-label{font-family:var(--font-mono);font-size:13px;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
-  margin-right:6px}
+.reason-detail{margin:4px 0 0;color:var(--text-2);font-size:13px}
+.reason-say{margin:4px 0 0;font-size:13px}
+.reason-say-label{font-size:13px;font-weight:600;
+  letter-spacing:.02em;color:var(--muted);
+  margin-right:8px}
 
 /* ------------------------------------------------------------- overview */
 /* The Overview is one hero, one step bar, the workbench beside what needs
@@ -1080,9 +1100,20 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
   gap:16px;margin-bottom:16px;align-items:stretch}
 @media (max-width:1000px){.overview-grid{grid-template-columns:minmax(0,1fr)}}
 
-#overview-steps .step-state{margin-left:auto;font-size:13px;
-  color:var(--text-2);white-space:nowrap}
+/* "Release with known risks" is longer than the step it belongs to, and
+   on one line it pushed "Ship" out to "S...". The name and the state are
+   two lines now, so the bar can say both in full at every width. */
+#overview-steps li a,#overview-steps li > span{display:grid;
+  grid-template-columns:28px minmax(0,1fr);gap:2px 12px;
+  align-items:center;padding:12px}
+#overview-steps .step-n{grid-row:1 / span 2}
+#overview-steps .step-text{grid-column:2;white-space:normal;overflow:visible}
+#overview-steps .step-state{grid-column:2;font-size:13px;
+  color:var(--muted);white-space:normal}
+/* The line between two steps runs through the circles, not the words. */
+#overview-steps li:not(:last-child)::after{top:26px}
 #overview-steps li.done .step-state{color:var(--ok-fg)}
+#overview-steps li.now .step-state{font-weight:500}
 /* Ship carries its decision, not its freshness: a green tick beside
    "Not ready" told the reader the opposite of the verdict. */
 #overview-steps li.step-warn .step-state{color:var(--warn-fg)}
@@ -1098,17 +1129,21 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 .steps li.step-bad .step-n::before{content:"¹5";font-family:var(--font-sans);
   font-size:13px;font-weight:700}
 
-/* The workbench is the one cobalt block on the page: your story, how clear
-   it is, and the single question still open. */
-.bench{background:var(--rail-2);color:#fff;border-radius:var(--r-card);
-  padding:24px;box-shadow:var(--shadow-2);position:relative;overflow:hidden;
-  display:flex;flex-direction:column;gap:14px}
-.bench::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(420px 220px at 100% 0%,rgba(255,255,255,.1),transparent 70%)}
+/* The workbench is the surface you work on: one graphite block holding
+   your story, how clear it is, and the single question still open. The
+   colour on it belongs to the question, not to the block. */
+.bench{background:var(--rail);color:var(--rail-ink);
+  border:1px solid rgba(255,255,255,.08);border-radius:var(--r-card);
+  padding:24px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;gap:16px}
+/* On a dark page the rail colour is darker than the canvas, so the bench
+   sank into it. Depth in the dark is a step up, not a step down. */
+:root[data-theme="dark"] .bench{background:var(--card-2);
+  border-color:var(--border-strong)}
 .bench > *{position:relative;z-index:1}
 .bench-top{display:flex;align-items:center;gap:12px}
-.bench-label{font-family:var(--font-mono);font-size:13px;font-weight:500;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--rail-ink-2)}
+.bench-label{font-size:13px;font-weight:500;
+  letter-spacing:.01em;color:var(--rail-ink-2)}
 .bench-slot{margin-left:auto;display:flex;align-items:center;gap:8px;
   flex-wrap:wrap;justify-content:flex-end}
 .bench-count{font-size:13px;color:var(--rail-ink-2);white-space:nowrap}
@@ -1123,7 +1158,7 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
   box-shadow:none}
 .bench-others{margin:0;font-size:13px;color:var(--rail-ink-2)}
 .bench-body{display:flex;flex-direction:column;gap:12px}
-.bench-chips{display:flex;gap:6px;flex-wrap:wrap}
+.bench-chips{display:flex;gap:8px;flex-wrap:wrap}
 .bench-chip{background:rgba(255,255,255,.15);color:#fff}
 .bench-story{margin:0;font-family:var(--font-serif);font-size:23px;
   font-weight:400;line-height:1.35;
@@ -1134,18 +1169,18 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 .bench-facts{margin:8px 0 0;color:var(--rail-ink-2);font-size:13px}
 .bench-sub{margin:0;color:var(--rail-ink-2);font-size:13.5px;max-width:46ch}
 .bench-actions{margin-top:2px}
-.bench-score{display:flex;align-items:baseline;gap:10px}
+.bench-score{display:flex;align-items:baseline;gap:8px}
 .bench-score-label{font-size:13.5px;color:var(--rail-ink-2)}
 .bench-score-num{margin-left:auto;font-family:var(--font-serif);font-size:30px;
   line-height:1}
-.bench-score-of{font-size:13px;color:var(--rail-ink-2);margin-left:3px}
+.bench-score-of{font-size:13px;color:var(--rail-ink-2);margin-left:4px}
 .bench-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.18);
   overflow:hidden}
 .bench-bar-fill{display:block;height:100%;border-radius:999px;
   background:var(--cta);transition:width .45s var(--ease)}
 /* The one open question, in the one colour that means "your turn". */
 .bench-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  margin-top:auto;padding:12px 14px;border-radius:var(--r);
+  margin-top:auto;padding:12px 16px;border-radius:var(--r);
   border:1px solid transparent;
   background:var(--strip);color:var(--on-strip);font-size:13.5px;font-weight:500}
 .bench-strip-text{flex:1 1 220px;min-width:0}
@@ -1158,11 +1193,11 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 
 /* What needs attention: at most three rows, worst first. */
 .attention{display:flex;flex-direction:column;margin-bottom:0}
-.attention-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.attention-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .attention-head .card-title{margin:0}
 .attention-head .count-badge{margin-left:auto}
 #attention-list{display:flex;flex-direction:column}
-.attention-row{display:flex;align-items:flex-start;gap:12px;padding:13px 0;
+.attention-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;
   border-top:1px solid var(--border);text-decoration:none;color:inherit}
 .attention-row:first-child{border-top:none}
 .attention-row:hover{background:var(--card-2)}
@@ -1170,45 +1205,45 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 .attention-title{font-weight:600;font-size:14px}
 .attention-detail{font-size:13px;color:var(--text-2)}
 .attention-row .row-chevron{margin-top:8px}
-.attention-foot{margin:auto 0 0;padding-top:14px;font-size:13.5px;font-weight:600}
-.attention-foot a{display:inline-flex;align-items:center;gap:6px;
+.attention-foot{margin:auto 0 0;padding-top:16px;font-size:13.5px;font-weight:600}
+.attention-foot a{display:inline-flex;align-items:center;gap:8px;
   text-decoration:none}
 
 /* Four ways in, under everything else. */
 .action-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:14px;margin-bottom:16px}
-.action-card{display:flex;flex-direction:column;gap:9px;padding:20px;
+  gap:16px;margin-bottom:16px}
+.action-card{display:flex;flex-direction:column;gap:8px;padding:20px;
   background:var(--card);border:1px solid var(--border);
   border-radius:var(--r-card);box-shadow:var(--shadow-1);
   text-decoration:none;color:inherit;
-  transition:transform .16s var(--ease),box-shadow .16s var(--ease),
-    border-color .16s var(--ease)}
-.action-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-2);
-  border-color:var(--border-strong)}
+  transition:background .14s var(--ease),border-color .14s var(--ease)}
+/* The desk number the card opens. This product numbers everything it
+ * touches -- desks 01-04, risks R1, criteria AC-1, tests TC-005 -- and the
+ * number is what the four cards carry instead of four tinted icons. */
+.action-card .desk-id{font-family:var(--font-mono);font-size:13px;
+  font-weight:500;letter-spacing:.02em;color:var(--muted)}
+.action-card:hover{background:var(--card-2);border-color:var(--border-strong)}
 .action-card .card-title{margin:0;font-size:18px}
 .action-card p{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.55}
-.action-card .go{margin-top:auto;padding-top:9px;font-size:13px;font-weight:600;
-  color:var(--accent);display:inline-flex;align-items:center;gap:6px}
-.action-card:hover .go{gap:9px}
+.action-card .go{margin-top:auto;padding-top:12px;font-size:13px;
+  font-weight:600;color:var(--accent)}
 
 /* ------------------------------------------------------------ home grid */
 .desk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));
-  gap:14px;margin-bottom:22px}
-.desk{display:flex;flex-direction:column;gap:9px;padding:20px;
+  gap:16px;margin-bottom:24px}
+.desk{display:flex;flex-direction:column;gap:8px;padding:20px;
   background:var(--card);border:1px solid var(--border);
   border-radius:var(--r-card);box-shadow:var(--shadow-1);
   text-decoration:none;color:inherit;position:relative;overflow:hidden;
-  transition:transform .16s var(--ease),box-shadow .16s var(--ease),
-    border-color .16s var(--ease)}
-.desk:hover{transform:translateY(-2px);box-shadow:var(--shadow-2);
-  border-color:color-mix(in srgb,var(--accent) 36%,transparent)}
-.desk-mark{width:38px;height:38px;border-radius:11px;display:grid;
-  place-items:center;background:var(--accent-soft);color:var(--accent)}
-.desk-mark svg{width:19px;height:19px}
+  transition:background .14s var(--ease),border-color .14s var(--ease)}
+.desk:hover{background:var(--card-2);border-color:var(--border-strong)}
+.desk-mark{width:40px;height:40px;border-radius:12px;display:grid;
+  place-items:center;background:var(--card-3);color:var(--text-2)}
+.desk-mark svg{width:16px;height:16px}
 .desk h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.015em}
 .desk p{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.55}
-.desk .go{margin-top:auto;padding-top:9px;font-size:13px;font-weight:650;
-  color:var(--accent);display:inline-flex;align-items:center;gap:5px}
+.desk .go{margin-top:auto;padding-top:8px;font-size:13px;font-weight:650;
+  color:var(--accent);display:inline-flex;align-items:center;gap:4px}
 .desk:hover .go{gap:8px}
 .desk.soon{opacity:.72}
 .desk.soon .desk-mark{background:var(--card-3);color:var(--muted)}
@@ -1219,23 +1254,23 @@ mark{background:var(--warn-bg);color:var(--warn-fg);border-radius:3px;
 .tip{display:none;position:absolute;left:0;top:1.6em;z-index:20;
   width:270px;max-width:80vw;background:var(--card);
   border:1px solid var(--border-strong);border-radius:var(--r);
-  padding:11px 13px;font-size:13px;color:var(--text);
+  padding:12px 12px;font-size:13px;color:var(--text);
   box-shadow:var(--shadow-2)}
 .fork-mark:hover + .tip,.fork-mark:focus + .tip,
 .fork-wrap:hover .tip,.fork-wrap:focus-within .tip{display:block}
-.duel-readers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duel-readers{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .duel-col{background:var(--card-2);border:1px solid var(--border);
-  border-radius:var(--r);padding:14px 16px}
+  border-radius:var(--r);padding:16px 16px}
 .duel-col h3{margin-top:0}
 tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
 @media (max-width:768px){.duel-readers{grid-template-columns:minmax(0,1fr)}}
 
 /* -------------------------------------------- test cases: chips & cards */
-.filter-chips{margin:0 0 14px}
+.filter-chips{margin:0 0 16px}
 /* The filter buttons. They carry .btn as well as .chip, and this rule is
  * scoped to that pair: a plain .chip is the label component above, and used
  * to end up wearing this button's border inside a table row. */
-.btn.chip{padding:5px 12px;border-radius:999px;font-size:13px;cursor:pointer;
+.btn.chip{padding:4px 12px;border-radius:999px;font-size:13px;cursor:pointer;
   border:1px solid var(--border);background:var(--card);color:var(--text-2);
   font-family:inherit;font-weight:500;box-shadow:var(--shadow-1);
   transition:border-color .14s var(--ease),color .14s var(--ease),
@@ -1248,13 +1283,13 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
  * splits TC- from the number that follows it. */
 .tc-ids{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:-1px}
 .tc-id{white-space:nowrap;font-size:13px;background:var(--card-3);
-  color:var(--text-2);border-radius:var(--r-sm);padding:1px 5px}
+  color:var(--text-2);border-radius:var(--r-sm);padding:2px 4px}
 .tc-reasons{min-width:160px}
 
 /* ── the test-cases table ───────────────────────────────────────────────
  * It reads as a table and behaves as a list: one row per case, and the row
  * itself is the button that opens the whole case underneath it. */
-.tc-table{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.tc-table{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
 .tc-cols{display:grid;
   grid-template-columns:28px 86px minmax(140px,1.4fr) minmax(140px,1.6fr)
     minmax(96px,.7fr) minmax(80px,.5fr) minmax(90px,.7fr) 16px;
@@ -1262,19 +1297,19 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
 .tc-head-row{display:grid;
   grid-template-columns:28px 86px minmax(140px,1.4fr) minmax(140px,1.6fr)
     minmax(96px,.7fr) minmax(80px,.5fr) minmax(90px,.7fr) 16px;
-  gap:12px;align-items:center;padding:9px 14px;
+  gap:12px;align-items:center;padding:8px 16px;
   background:var(--card-2);border:1px solid var(--border);
-  border-radius:var(--r);font-family:var(--font-mono);font-size:13px;
-  font-weight:500;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--text-2)}
+  border-radius:var(--r);font-size:13px;
+  font-weight:500;letter-spacing:.02em;
+  color:var(--muted)}
 .tc-row-card{padding:0;margin:0;overflow:hidden}
 .tc-row{display:grid;grid-template-columns:28px 1fr;align-items:center;
-  padding:0 0 0 14px;gap:0}
+  padding:0 0 0 16px;gap:0}
 .btn.tc-row-main{display:grid;
   grid-template-columns:86px minmax(140px,1.4fr) minmax(140px,1.6fr)
     minmax(96px,.7fr) minmax(80px,.5fr) minmax(90px,.7fr) 16px;
   gap:12px;align-items:center;width:100%;height:auto;min-height:52px;
-  padding:11px 14px;text-align:left;background:transparent;border:none;
+  padding:12px 16px;text-align:left;background:transparent;border:none;
   box-shadow:none;border-radius:0;font-weight:400;font-size:14px;
   white-space:normal}
 .btn.tc-row-main:hover{background:var(--card-2);border:none;box-shadow:none}
@@ -1282,29 +1317,29 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
    later in the file, so the ring needs saying again here. */
 .btn.tc-row-main:focus-visible{box-shadow:var(--ring)}
 .tc-cell{min-width:0}
-.tc-col-title{font-weight:600;display:flex;flex-wrap:wrap;gap:6px;
+.tc-col-title{font-weight:600;display:flex;flex-wrap:wrap;gap:8px;
   align-items:center}
 .tc-col-expect{color:var(--text-2);font-size:13px}
 .tc-col-linked{display:flex;flex-wrap:wrap;gap:4px}
-.tc-body{padding:4px 18px 18px 56px;border-top:1px solid var(--border)}
+.tc-body{padding:4px 16px 16px 56px;border-top:1px solid var(--border)}
 .tc-body > :first-child{margin-top:12px}
-/* The senior tester's own rows carry the same hairline they always did. */
-.tc-card.pq-case{border-left:3px solid var(--alert)}
+/* The senior tester's own rows carry the same cobalt hairline as the card. */
+.tc-card.pq-case{border-left:3px solid var(--accent)}
 @media (max-width:1000px){
   .tc-head-row{display:none}
-  .btn.tc-row-main{grid-template-columns:1fr;gap:5px;padding:12px 14px}
-  .tc-row{padding-left:10px}
-  .tc-body{padding-left:18px}
+  .btn.tc-row-main{grid-template-columns:1fr;gap:4px;padding:12px 16px}
+  .tc-row{padding-left:8px}
+  .tc-body{padding-left:16px}
   .tc-col-id,.tc-col-kind,.tc-col-priority,.tc-col-linked{display:inline-flex;
-    flex-wrap:wrap;gap:5px}
+    flex-wrap:wrap;gap:4px}
   .btn.tc-row-main .row-chevron{position:absolute;right:14px;top:16px}
   .btn.tc-row-main{position:relative}
 }
 
 .tc-card h3{margin:0 0 8px;font-size:15.5px}
-.tc-steps{margin:8px 0;padding-left:21px}
-.tc-steps li{margin:3px 0}
-.tc-card h3 .tc-select{margin-right:7px;vertical-align:middle;
+.tc-steps{margin:8px 0;padding-left:20px}
+.tc-steps li{margin:4px 0}
+.tc-card h3 .tc-select{margin-right:8px;vertical-align:middle;
   accent-color:var(--accent)}
 /* The selection bar follows the list it belongs to. Stuck to the top it has
  * to be a surface, not a pane: a see-through bar shows half a line of the
@@ -1326,8 +1361,8 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
 /* One criterion is one row card: a status tile, the line a reader knows it
    by, the whole thing underneath, and what it is linked to on the right.
    Clicking the words turns them into the box they were always editable in. */
-.ac-list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
-.ac-row{display:flex;gap:12px;align-items:flex-start;padding:14px;
+.ac-list{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.ac-row{display:flex;gap:12px;align-items:flex-start;padding:16px;
   border:1px solid var(--border);border-radius:var(--r-card);
   background:var(--card)}
 .ac-row[data-state="decision"]{border-color:color-mix(in srgb,var(--warn-line) 45%,transparent)}
@@ -1358,7 +1393,7 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
    than the screen, so a criterion ran off the side and "+ Add criterion"
    went with it. Nothing in here may be wider than its parent. */
 @media (max-width:460px){
-  .ac-row{padding:12px;gap:10px}
+  .ac-row{padding:12px;gap:8px}
   .ac-words{flex:1 1 100%}
   .ac-text,.ac-title{overflow-wrap:anywhere}
   .ac-side{align-items:stretch;gap:8px}
@@ -1367,16 +1402,16 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
   .card-head .btn{flex:0 0 auto;white-space:nowrap}
   .card-head{flex-wrap:wrap}
 }
-.tc-form fieldset{border:none;margin:14px 0;padding:0}
+.tc-form fieldset{border:none;margin:16px 0;padding:0}
 .tc-form legend{padding:0}
 /* Checkbox rows use .choice from the control system now; this keeps any
  * older markup that still says .check reading the same. */
-.check,.choice{font-size:14px;color:var(--text-2);margin-right:14px}
+.check,.choice{font-size:14px;color:var(--text-2);margin-right:16px}
 
-.depth-line{font-weight:600;margin:6px 0}
+.depth-line{font-weight:600;margin:8px 0}
 .depth-line.thin{color:var(--warn-fg)}
 .depth-line.solid{color:var(--ok-fg)}
-#refine-panel{margin-top:14px}
+#refine-panel{margin-top:16px}
 .proposal{box-shadow:inset 3px 0 0 var(--accent),var(--shadow-1)}
 .delta-line{margin:8px 0;font-size:14px}
 .delta{font-weight:700}
@@ -1386,23 +1421,23 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
 .diff-added{box-shadow:inset 3px 0 0 var(--ok-line),var(--shadow-1)}
 .diff-changed{box-shadow:inset 3px 0 0 var(--warn-line),var(--shadow-1)}
 .diff-removed{box-shadow:inset 3px 0 0 var(--bad-line),var(--shadow-1)}
-.field-change{margin:10px 0;padding-left:12px;
+.field-change{margin:8px 0;padding-left:12px;
   border-left:1px solid var(--border)}
 .field-change p{margin:2px 0}
 .before,.tc-steps.before li{color:var(--muted);text-decoration:line-through}
 .after{color:var(--text)}
 
-.findings{margin:12px 0;padding-left:18px;font-size:14px}
+.findings{margin:12px 0;padding-left:16px;font-size:14px}
 .findings li{margin:4px 0}
 .findings li.error{color:var(--bad-fg)}
 .findings li.warning{color:var(--warn-fg)}
-.picked-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.picked-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
 .picked-chip{max-width:100%;white-space:normal;text-align:left}
 .picked-id{font-family:var(--font-mono);font-size:13px;
   color:var(--accent-ink)}
 .picked-cases{margin:8px 0;padding-left:20px;font-size:14px}
-.picked-cases li{margin:3px 0}
-.setup-steps{margin:8px 0 14px;padding-left:22px}
+.picked-cases li{margin:4px 0}
+.setup-steps{margin:8px 0 16px;padding-left:24px}
 .setup-steps li{margin:4px 0;font-family:var(--font-mono);
   font-size:13px}
 
@@ -1411,8 +1446,8 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
    tabs sit in a row above it now and the code box gets the whole card. */
 .file-view{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
   align-items:start}
-.file-list{display:flex;flex-wrap:wrap;gap:5px}
-.file-tab{text-align:left;padding:8px 10px;border-radius:var(--r-sm);
+.file-list{display:flex;flex-wrap:wrap;gap:4px}
+.file-tab{text-align:left;padding:8px 8px;border-radius:var(--r-sm);
   cursor:pointer;border:1px solid var(--border);background:var(--card);
   color:var(--text-2);font-family:var(--font-mono);
   font-size:13px;word-break:break-all;transition:background .12s var(--ease)}
@@ -1438,8 +1473,8 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
 .file-tab{max-width:100%}
 
 /* ── automation: the checks column ────────────────────────────────────── */
-.check-tiles{display:flex;flex-direction:column;gap:10px;margin:12px 0 16px}
-.check-tile{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;
+.check-tiles{display:flex;flex-direction:column;gap:8px;margin:12px 0 16px}
+.check-tile{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;
   border:1px solid var(--border);border-radius:var(--r);background:var(--card)}
 .check-tile.tile-ok{background:var(--ok-bg);
   border-color:color-mix(in srgb,var(--ok-line) 35%,transparent)}
@@ -1458,9 +1493,9 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
 .check-tile.tile-bad .check-mark{color:var(--bad-fg)}
 .check-tile.tile-info .check-mark{color:var(--info-fg)}
 .check-title{margin:0;font-weight:600;font-size:13.5px}
-.check-line{margin:3px 0 0;font-size:13px;opacity:1}
-.check-more summary{font-size:13px;padding:6px 0 0}
-.check-more .grid{margin-top:6px;font-size:13px}
+.check-line{margin:4px 0 0;font-size:13px;opacity:1}
+.check-more summary{font-size:13px;padding:8px 0 0}
+.check-more .grid{margin-top:8px;font-size:13px}
 .file-code-head{margin-bottom:8px}
 
 /* ----------------------------------------------------------- bug desk */
@@ -1470,14 +1505,14 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
  * aside for a compact row, so the form does not carry both. */
 .drop-zone{border:1.5px dashed var(--border-strong);border-radius:var(--r);
   padding:20px 16px;text-align:center;background:var(--card-2);
-  display:flex;flex-direction:column;align-items:center;gap:9px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
   transition:border-color .14s var(--ease),background .14s var(--ease)}
 .drop-zone:hover{border-color:var(--accent)}
 .drop-zone.over{border-color:var(--accent);background:var(--accent-soft)}
 .drop-zone p{margin:0}
 .drop-mark{width:26px;height:26px;color:var(--muted)}
 .drop-line{font-size:13.5px;color:var(--text-2)}
-.file-row{display:flex;align-items:center;gap:10px;padding:8px 10px;
+.file-row{display:flex;align-items:center;gap:8px;padding:8px 8px;
   border:1px solid var(--border);border-radius:var(--r);
   background:var(--card-2)}
 .file-name{font-size:13.5px;word-break:break-all}
@@ -1485,26 +1520,26 @@ tr.diff-row td:first-child{box-shadow:inset 3px 0 0 var(--warn-line)}
   flex-direction:column;gap:8px}
 .shot-thumb{width:64px;height:64px;object-fit:cover;border-radius:var(--r-sm);
   border:1px solid var(--border);flex:0 0 64px}
-.shot-shown{margin-bottom:10px}
+.shot-shown{margin-bottom:8px}
 .shot-shown figcaption{color:var(--text-2);font-size:13px;margin-top:4px}
 .check-rows{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
-.check-rows li{margin:7px 0;display:flex;gap:8px;align-items:baseline;
+.check-rows li{margin:8px 0;display:flex;gap:8px;align-items:baseline;
   flex-wrap:wrap}
 .checklist{list-style:none;margin:8px 0;padding:0;font-size:14px}
 .checklist li{margin:4px 0}
-.two-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.two-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
 .two-cols h3{margin:0 0 4px;font-size:13px;color:var(--text-2);
-  letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+  letter-spacing:0;font-weight:600}
 @media (max-width:768px){.two-cols{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------------------------------------------------------- risk radar */
-.risk-split{display:grid;grid-template-columns:330px 1fr;gap:18px;
+.risk-split{display:grid;grid-template-columns:330px 1fr;gap:16px;
   align-items:start}
 /* The risk list is the wide column now; the map sits under both. */
 .risk-split-2{grid-template-columns:minmax(0,60fr) minmax(0,40fr)}
 @media (max-width:1100px){.risk-split-2{grid-template-columns:minmax(0,1fr)}}
-.risk-heat h3{margin:16px 0 6px;font-size:13px;color:var(--text-2);
-  letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+.risk-heat h3{margin:16px 0 8px;font-size:13px;color:var(--text-2);
+  letter-spacing:0;font-weight:600}
 .risk-heat h3:first-child{margin-top:0}
 
 table.heat{border-collapse:separate;border-spacing:3px;width:100%}
@@ -1535,19 +1570,19 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}
 .heat-cell.s5 .pill,.heat-cell.s6 .pill{background:rgba(255,255,255,.9);
   color:#7A2718}
 .heat-cell.has-risk{cursor:pointer}
-.heat-cell.has-risk:hover{transform:scale(1.07);box-shadow:var(--shadow-2);
+.heat-cell.has-risk:hover{border-color:var(--text-2);
   position:relative;z-index:2}
-.heat-cell.picked{border-color:var(--text);box-shadow:var(--shadow-2)}
+.heat-cell.picked{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
 /* One row of ids, each its own pill, so two in a cell never read as "R1R6". */
-.heat-ids{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;
+.heat-ids{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;
   align-items:center}
-.heat-cell .pill{font-size:13px;padding:1px 6px;
+.heat-cell .pill{font-size:13px;padding:2px 8px;
   background:rgba(255,255,255,.76);color:#7A2718;font-weight:700}
 .heat-cell .pill::before{display:none}
-.heat-labels{display:flex;justify-content:space-between;margin:5px 0 0;
+.heat-labels{display:flex;justify-content:space-between;margin:4px 0 0;
   font-size:13px;color:var(--muted)}
 /* Legend for the ramp: low -> high, with the words, not the hue alone. */
-.heat-key{display:flex;align-items:center;gap:7px;margin-top:12px;
+.heat-key{display:flex;align-items:center;gap:8px;margin-top:12px;
   font-size:13px;color:var(--muted)}
 .heat-key .ramp{display:flex;flex:1;height:7px;border-radius:999px;
   overflow:hidden}
@@ -1556,14 +1591,14 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}
 /* The answer, before the evidence: which high risks have no test and the
    one button that fixes all of them. */
 .todo-strip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-  padding:16px 20px;margin-bottom:14px;border-radius:var(--r-card);
+  padding:16px 20px;margin-bottom:16px;border-radius:var(--r-card);
   border:1px solid var(--border);box-shadow:var(--shadow-1)}
 .todo-strip-bad{background:var(--alert-soft);
   border-color:color-mix(in srgb,var(--bad-line) 38%,transparent)}
 /* Fields on this strip and every other dark card keep an edge of their own. */
 :root[data-theme="dark"] .field :is(input,select,textarea),
 :root[data-theme="dark"] .ctl{border-color:var(--border-strong)}
-.todo-strip-ok{background:var(--ok-bg);padding:11px 20px;
+.todo-strip-ok{background:var(--ok-bg);padding:12px 20px;
   border-color:color-mix(in srgb,var(--ok-line) 32%,transparent)}
 .todo-strip-words{flex:1 1 320px;min-width:0}
 .todo-strip-head{margin:0;font-family:var(--font-serif);font-size:20px;
@@ -1572,42 +1607,43 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}
 .todo-strip-ok .todo-strip-head{color:var(--ok-fg);font-size:16px}
 .todo-strip-names{margin:4px 0 0;font-size:13px;color:var(--text-2)}
 
-.risk-list{display:flex;flex-direction:column;gap:10px}
+.risk-list{display:flex;flex-direction:column;gap:8px}
 /* One risk is one row: the score on the left, what it is in the middle, and
    the one thing to do about it on the right. */
-.risk-card{margin:0;display:flex;gap:14px;align-items:flex-start;padding:16px;
+.risk-card{margin:0;display:flex;gap:16px;align-items:flex-start;padding:16px;
   cursor:pointer;transition:border-color .14s var(--ease),
     box-shadow .14s var(--ease)}
 .risk-card:hover{border-color:var(--border-strong)}
-.risk-card.picked{border-color:var(--accent);box-shadow:var(--shadow-2)}
-.risk-score-badge{width:54px;flex:0 0 54px;border-radius:var(--r);
-  padding:7px 0;text-align:center;background:var(--info-bg);
-  color:var(--info-fg)}
-.risk-score-badge.risk-high{background:var(--alert-soft);color:var(--bad-fg)}
-.risk-score-badge.risk-medium{background:var(--warn-bg);color:var(--warn-fg)}
+.risk-card.picked{border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent)}
+.risk-score-badge{width:56px;flex:0 0 56px;border-radius:var(--r);
+  padding:8px 0;text-align:center;background:var(--card-3);
+  color:var(--text);box-shadow:inset 3px 0 0 var(--seq-2)}
+.risk-score-badge.risk-high{box-shadow:inset 3px 0 0 var(--seq-6)}
+.risk-score-badge.risk-medium{box-shadow:inset 3px 0 0 var(--seq-4)}
 .risk-score-num{display:block;font-family:var(--font-serif);font-size:22px;
   line-height:1.1}
 .risk-score-of{display:block;font-size:12px;opacity:.85}
 .risk-words{flex:1;min-width:0}
 h3.risk-title{margin:0;font-weight:600;font-size:15px;line-height:1.4}
-.risk-effect{margin:3px 0 0;color:var(--text-2);font-size:13px}
-.risk-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.risk-effect{margin:4px 0 0;color:var(--text-2);font-size:13px}
+.risk-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .risk-action{flex:0 0 auto}
 .risk-trace{position:sticky;top:74px}
 .risk-detail-title{margin:0 0 12px}
 /* The panel leads with what you can do about the risk. */
 .panel-actions{align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
-.risk-scores-line{margin:14px 0 0;font-size:13px;color:var(--text-2);
-  display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.risk-scores-line{margin:16px 0 0;font-size:13px;color:var(--text-2);
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .risk-scores-line strong{color:var(--text);font-weight:600}
 .risk-scores-edit{margin-top:8px}
-.risk-why{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.risk-why{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
 .risk-why summary{cursor:pointer;font-size:13px;font-weight:600;
   color:var(--text-2)}
 .risk-why > :not(summary){margin-top:8px}
-.risk-accept{margin-top:10px}
+.risk-accept{margin-top:8px}
 .risk-accepted-line{margin:0 0 8px;font-size:13px;color:var(--text-2)}
-.risk-accept-form{margin-top:10px;padding-top:10px;
+.risk-accept-form{margin-top:8px;padding-top:8px;
   border-top:1px solid var(--border)}
 @media (max-width:1100px){.risk-trace{position:static}}
 @media (max-width:560px){
@@ -1615,17 +1651,17 @@ h3.risk-title{margin:0;font-weight:600;font-size:15px;line-height:1.4}
   .risk-action{width:100%}
   .risk-action .btn{width:100%}
 }
-.risk-card h3{margin:0 0 9px;font-size:15.5px;line-height:1.4}
-.coverage{font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.risk-card h3{margin:0 0 8px;font-size:15.5px;line-height:1.4}
+.coverage{font-weight:600;display:inline-flex;align-items:center;gap:8px}
 .coverage.ok{color:var(--ok-fg)}
 .coverage.warn{color:var(--warn-fg)}
 .coverage.bad{color:var(--bad-fg)}
-.score-row{margin-top:10px}
+.score-row{margin-top:8px}
 /* "How hard to notice" broke across two lines and the box ended up under
    its own label. The three fields wrap as whole fields, never inside one. */
-.score-field{font-size:13px;color:var(--text-2);display:inline-flex;gap:6px;
+.score-field{font-size:13px;color:var(--text-2);display:inline-flex;gap:8px;
   align-items:center;white-space:nowrap}
-.score-row{flex-wrap:wrap;gap:10px}
+.score-row{flex-wrap:wrap;gap:8px}
 /* Three scores side by side: the control system's 140px would push the last
  * one onto its own line, so they keep a number's width. */
 .field .score-field input,.score-field input{width:68px;padding:0 8px;
@@ -1640,7 +1676,7 @@ h3.risk-title{margin:0;font-weight:600;font-size:15px;line-height:1.4}
  * on every desk. Three states, each with a colour AND an icon AND words, so
  * the state never rests on colour alone. */
 .source-card{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;
-  padding:14px 18px;margin:0 0 16px;border-radius:var(--r-card);
+  padding:16px 16px;margin:0 0 16px;border-radius:var(--r-card);
   border:1px solid var(--border);background:var(--card);
   box-shadow:var(--shadow-1)}
 .source-card:empty{display:none}
@@ -1666,7 +1702,7 @@ h3.risk-title{margin:0;font-weight:600;font-size:15px;line-height:1.4}
 .source-card.fresh .source-title{color:var(--ok-fg)}
 .source-card.fresh .source-extra{color:color-mix(in srgb,var(--ok-fg) 86%,var(--text))}
 /* Ship check's own list of inputs that lag behind its verdict. */
-.source-older{margin:6px 0 0;font-size:13px;padding:8px 10px;
+.source-older{margin:8px 0 0;font-size:13px;padding:8px 8px;
   border-radius:var(--r);background:var(--warn-bg);color:var(--warn-fg)}
 .source-older a{color:var(--warn-fg);font-weight:600}
 .source-older .muted{color:color-mix(in srgb,var(--warn-fg) 78%,transparent)}
@@ -1718,7 +1754,7 @@ body[data-card-primary="automation"] #automation-generate.btn-primary:hover{
 .next-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   margin:0 0 12px}
 .next-label{font-size:13px;font-weight:600;color:var(--text-2)}
-.next-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;
+.next-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;
   border:1px solid var(--border);border-radius:var(--r);background:var(--card);
   text-decoration:none;color:var(--text);box-shadow:var(--shadow-1);
   transition:border-color .14s var(--ease),box-shadow .14s var(--ease)}
@@ -1752,22 +1788,22 @@ svg.next-mark{color:var(--ok-line)}
    three different heights because one hint wrapped and the others did not. */
 .stories-bar .row{align-items:flex-start;gap:12px}
 .stories-bar .field .hint{min-height:2.6em}
-.story-card{margin-bottom:10px}
+.story-card{margin-bottom:8px}
 .story-card.story-open{border-color:var(--accent)}
 .story-head{gap:8px;margin-bottom:8px}
 .story-title{margin:0;font-family:var(--font-serif);font-size:19px;
   line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;
   -webkit-box-orient:vertical;overflow:hidden}
-.story-facts{margin:6px 0 0;font-size:13px;color:var(--text-2)}
+.story-facts{margin:8px 0 0;font-size:13px;color:var(--text-2)}
 .story-actions{margin-top:12px;gap:8px}
 .story-actions .story-status{width:auto;min-width:140px;height:var(--ctl-h-sm);
   font-size:13px}
-.story-inline{margin-top:10px;gap:8px}
+.story-inline{margin-top:8px;gap:8px}
 .story-inline input{width:auto;min-width:140px;height:var(--ctl-h-sm);
   font-size:13px;border:1px solid var(--border-strong);
-  border-radius:var(--r-sm);padding:0 10px;background:var(--card);
+  border-radius:var(--r-sm);padding:0 8px;background:var(--card);
   color:var(--text)}
-.delete-all-box{margin-top:14px;border-color:color-mix(in srgb,var(--bad-line) 40%,transparent)}
+.delete-all-box{margin-top:16px;border-color:color-mix(in srgb,var(--bad-line) 40%,transparent)}
 @media (max-width:640px){
   .stories-bar .row{flex-direction:column;align-items:stretch}
   .stories-bar .field{width:100%}
@@ -1775,8 +1811,8 @@ svg.next-mark{color:var(--ok-line)}
 }
 
 /* ------------------------------------------------- stories in this browser */
-.nav-stories{display:flex;align-items:center;gap:10px;margin-top:8px;
-  padding:10px 14px;border-radius:var(--r);color:var(--rail-ink-2);
+.nav-stories{display:flex;align-items:center;gap:8px;margin-top:8px;
+  padding:8px 16px;border-radius:var(--r);color:var(--rail-ink-2);
   text-decoration:none;font-weight:500;font-size:14px;position:relative;
   border-top:1px solid rgba(255,255,255,.1)}
 .nav-stories:hover{background:rgba(255,255,255,.07);color:#fff}
@@ -1784,9 +1820,9 @@ svg.next-mark{color:var(--ok-line)}
 /* rgba(255,255,255,.14) over the rail gave the number about 3:1 against
    the badge it sat in. A real token, and a real contrast. */
 .nav-count{margin-left:auto;font-family:var(--font-mono);font-size:13px;
-  font-weight:600;padding:2px 7px;border-radius:999px;
+  font-weight:600;padding:2px 8px;border-radius:999px;
   background:var(--count-bg);color:var(--count-fg)}
-.save-status{margin-left:14px;font-size:13px;color:var(--muted);
+.save-status{margin-left:16px;font-size:13px;color:var(--muted);
   white-space:nowrap}
 .save-status.save-status-bad{color:var(--bad-fg);font-weight:600}
 @media (max-width:640px){.save-status{display:none}}
@@ -1795,7 +1831,7 @@ svg.next-mark{color:var(--ok-line)}
 .draft-pop{position:relative;margin:12px 0;max-width:420px;
   box-shadow:var(--shadow-2)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);
-  z-index:70;padding:11px 18px;border-radius:999px;background:var(--text);
+  z-index:70;padding:12px 16px;border-radius:999px;background:var(--text);
   color:var(--canvas);font-size:13.5px;font-weight:600;
   box-shadow:var(--shadow-2);opacity:0;pointer-events:none;
   transition:opacity .2s var(--ease),transform .2s var(--ease)}
@@ -1811,7 +1847,7 @@ svg.next-mark{color:var(--ok-line)}
   clip-path:inset(50%);white-space:nowrap}
 
 @media (max-width:480px){
-  .source-card{padding:12px 14px}
+  .source-card{padding:12px 16px}
   .source-card .btn,.source-actions{width:100%}
   .source-actions .btn{flex:1 1 100%}
 }
@@ -1822,10 +1858,10 @@ svg.next-mark{color:var(--ok-line)}
 .matrix-factor:last-child{border-bottom:none}
 .matrix-factor-head{margin-bottom:8px}
 .matrix-factor-name{max-width:240px}
-.matrix-values{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.matrix-values{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .matrix-add-value{width:130px;height:var(--ctl-h-sm);font-size:13px}
 /* A value reads as a removable chip, not a table cell. */
-.chip-value{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;
+.chip-value{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 8px;
   border-radius:999px;background:var(--card-3);color:var(--text);font-size:13px}
 .btn.btn-icon-tiny{width:18px;height:18px;min-width:0;padding:0;flex:0 0 18px;
   border-radius:50%;border-color:transparent;background:transparent;
@@ -1833,11 +1869,11 @@ svg.next-mark{color:var(--ok-line)}
 .btn.btn-icon-tiny:hover{background:var(--bad-bg);color:var(--bad-fg);
   border-color:transparent;box-shadow:none}
 .btn.btn-icon-tiny:focus-visible{box-shadow:var(--ring)}
-.matrix-reason{margin:6px 0 0}
+.matrix-reason{margin:8px 0 0}
 .matrix-rule-list{list-style:none;margin:0;padding:0;display:flex;
   flex-direction:column;gap:8px}
 .matrix-rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);
+  padding:8px 8px;border:1px solid var(--border);border-radius:var(--r);
   background:var(--card-2);font-size:13.5px}
 .matrix-rule .ctl{width:auto;min-width:120px;height:var(--ctl-h-sm);font-size:13px}
 .matrix-table td{vertical-align:middle}
@@ -1855,14 +1891,14 @@ svg.next-mark{color:var(--ok-line)}
 /* ------------------------------------------------------------- ship check */
 /* The decision, full width, in the colour its own rules chose. */
 .ship-banner{display:flex;align-items:center;gap:20px;flex-wrap:wrap;
-  padding:24px 26px;margin-bottom:16px;border-radius:var(--r-card);
+  padding:24px 24px;margin-bottom:16px;border-radius:var(--r-card);
   border:1px solid var(--border);background:var(--card);
   box-shadow:var(--shadow-1)}
 .ship-banner-words{flex:1 1 320px;min-width:0}
 /* Inside the banner the freshness card is one line, not a card: no box, no
  * background, no shadow -- it belongs to the banner it sits in. */
 .source-card.source-in-banner{background:transparent;border:none;
-  box-shadow:none;padding:0;margin:10px 0 0;font-size:13px;
+  box-shadow:none;padding:0;margin:8px 0 0;font-size:13px;
   align-items:center;gap:8px}
 .source-card.source-in-banner .source-title{font-size:13px}
 .source-card.source-in-banner .source-mark{width:16px;height:16px;flex:0 0 16px;
@@ -1874,7 +1910,7 @@ svg.next-mark{color:var(--ok-line)}
 /* One status line, on every desk and inside the decision card: a dot, a
    sentence, and the desks worth opening. Three lines that could disagree
    with one another became this. */
-.status-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;
+.status-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;
   margin:0;font-size:13px;color:var(--text-2)}
 .status-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;
   align-self:center}
@@ -1886,10 +1922,10 @@ svg.next-mark{color:var(--ok-line)}
   padding:0;margin:8px 0 0}
 
 /* "Fix first:", and the one thing to fix. */
-.ship-fix-first{margin:8px 0 10px;font-size:15px;line-height:1.5}
-.ship-fix-label{font-family:var(--font-mono);font-size:13px;font-weight:600;
-  letter-spacing:.04em;text-transform:uppercase;margin-right:6px}
-.ship-banner-actions{margin-top:14px}
+.ship-fix-first{margin:8px 0 8px;font-size:15px;line-height:1.5}
+.ship-fix-label{font-size:13px;font-weight:600;
+  letter-spacing:.02em;margin-right:8px}
+.ship-banner-actions{margin-top:16px}
 .grade-points{margin:0;font-size:13px;font-weight:500}
 
 /* While the verdict is being worked out: the shape of it, not a blank. */
@@ -1900,7 +1936,7 @@ svg.next-mark{color:var(--ok-line)}
   color-mix(in srgb,var(--border) 70%,transparent) 75%);
   background-size:200% 100%;border-radius:6px;
   animation:skeleton-sweep 1.3s ease-in-out infinite}
-.skeleton-title{height:30px;width:min(280px,70%);margin:8px 0 10px}
+.skeleton-title{height:30px;width:min(280px,70%);margin:8px 0 8px}
 .skeleton-line{height:13px;width:min(420px,90%);margin:0 0 8px}
 .skeleton-line.short{width:min(220px,55%)}
 .skeleton-circle{width:78px;height:78px;border-radius:50%;flex:0 0 78px}
@@ -1913,34 +1949,34 @@ svg.next-mark{color:var(--ok-line)}
   display:flex;flex-direction:column;gap:2px}
 .path-step{counter-increment:step;display:grid;
   grid-template-columns:1fr auto;gap:12px;align-items:start;
-  padding:14px 0;border-top:1px solid var(--border)}
+  padding:16px 0;border-top:1px solid var(--border)}
 .path-step:first-child{border-top:none}
 .path-words{min-width:0}
 .path-do{margin:0;font-weight:600;font-size:15px;line-height:1.45;
-  display:flex;gap:10px;align-items:baseline}
+  display:flex;gap:8px;align-items:baseline}
 .path-do::before{content:counter(step);font-family:var(--font-mono);
   font-size:13px;font-weight:600;color:var(--text-2);flex:0 0 auto}
 .path-why{margin:4px 0 0 24px;font-size:13px}
 .path-side{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .path-step .ship-accept-form{grid-column:1 / -1;margin-left:24px}
-.path-step .checklist{margin:6px 0 0 24px}
+.path-step .checklist{margin:8px 0 0 24px}
 
 /* All checks: one row each, evidence on the left, status on the right. */
-.check-table{display:flex;flex-direction:column;margin-top:10px}
+.check-table{display:flex;flex-direction:column;margin-top:8px}
 .check-row{display:grid;grid-template-columns:1fr auto;gap:12px;
   align-items:start;padding:12px 0;border-top:1px solid var(--border)}
 .check-row:first-child{border-top:none}
 .check-words{min-width:0}
 .check-name{margin:0;font-weight:600;font-size:14px}
-.check-evidence{margin:3px 0 0;font-size:13px}
+.check-evidence{margin:4px 0 0;font-size:13px}
 .check-status{align-self:start;white-space:nowrap}
 .ship-story-card .ship-story-text{margin:8px 0 0;color:var(--text-2);
   max-width:80ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
   overflow:hidden}
 .ship-story-card{margin-bottom:16px}
-.ship-banner-label{font-family:var(--font-mono);font-size:13px;font-weight:500;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--text-2)}
-.ship-banner .ship-verdict-label{margin:6px 0 6px;font-size:32px;
+.ship-banner-label{font-size:13px;font-weight:500;
+  letter-spacing:.02em;color:var(--muted)}
+.ship-banner .ship-verdict-label{margin:8px 0 8px;font-size:32px;
   font-family:var(--font-serif);font-weight:400;letter-spacing:-.01em}
 .ship-banner p{margin:0 0 4px}
 .ship-banner.ship-ok{background:var(--ok-bg);
@@ -1952,7 +1988,7 @@ svg.next-mark{color:var(--ok-line)}
 
 /* The grade: a letter in a ring, and the sums behind it one press away. */
 .grade-holder{position:relative;flex:0 0 auto;display:flex;
-  flex-direction:column;align-items:center;gap:6px;text-align:center}
+  flex-direction:column;align-items:center;gap:8px;text-align:center}
 .btn.grade-open{font-size:13px}
 .btn.grade-circle{width:78px;height:78px;padding:0;border-radius:50%;
   border:3px solid currentColor;background:transparent;
@@ -1964,52 +2000,52 @@ svg.next-mark{color:var(--ok-line)}
   line-height:1}
 .grade-why{position:absolute;right:0;top:calc(100% + 8px);z-index:20;
   width:min(320px,80vw);margin:0;box-shadow:var(--shadow-2);
-  padding:14px 16px;text-align:left}
-.grade-why-head{margin:0 0 6px}
-.grade-lines{margin:0;padding-left:18px;font-size:13px;color:var(--text-2)}
-.grade-lines li{margin:3px 0}
+  padding:16px 16px;text-align:left}
+.grade-why-head{margin:0 0 8px}
+.grade-lines{margin:0;padding-left:16px;font-size:13px;color:var(--text-2)}
+.grade-lines li{margin:4px 0}
 
 /* The evidence receipt: one tile per check that ran. */
 .receipt{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-  gap:10px;margin:14px 0}
-.receipt-tile{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;
+  gap:8px;margin:16px 0}
+.receipt-tile{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;
   border:1px solid var(--border);border-radius:var(--r);background:var(--card-2)}
 .receipt-mark{font-size:13px;font-weight:700;line-height:1}
 .receipt-words{min-width:0}
 .receipt-title{margin:0;font-weight:600;font-size:14px}
-.receipt-line{margin:3px 0 0;font-size:13px;color:var(--text-2)}
-.todo-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.receipt-line{margin:4px 0 0;font-size:13px;color:var(--text-2)}
+.todo-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .todo-row{margin:0}
 .accepted-row{padding:12px 0;border-bottom:1px solid var(--border)}
 .accepted-row:last-child{border-bottom:none}
 
-.ship-story .ship-story-text{margin:6px 0 10px;color:var(--text);max-width:80ch}
+.ship-story .ship-story-text{margin:8px 0 8px;color:var(--text);max-width:80ch}
 /* The quiet half of the empty state. With a report already on the page the
    only thing missing is the story text, so this is a note on one line, not
    a front door — and its button stays secondary so the report keeps the
    page's one yellow button. */
-.ship-story-note{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-  padding:14px 18px}
+.ship-story-note{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:16px 16px}
 .ship-story-note p{margin:0}
-.ship-verdict{display:block;padding:24px 26px}
-.ship-verdict .ship-verdict-label{margin:8px 0 6px;font-size:28px;letter-spacing:-.028em}
+.ship-verdict{display:block;padding:24px 24px}
+.ship-verdict .ship-verdict-label{margin:8px 0 8px;font-size:28px;letter-spacing:-.028em}
 .ship-verdict.ship-ok{border-color:color-mix(in srgb,var(--ok-line) 40%,transparent);
   background:color-mix(in srgb,var(--ok-bg) 55%,var(--card))}
 .ship-verdict.ship-warn{border-color:color-mix(in srgb,var(--warn-line) 40%,transparent);
   background:color-mix(in srgb,var(--warn-bg) 55%,var(--card))}
 .ship-verdict.ship-bad{border-color:color-mix(in srgb,var(--bad-line) 40%,transparent);
   background:color-mix(in srgb,var(--bad-bg) 55%,var(--card))}
-.ship-checks{display:flex;flex-direction:column;gap:10px;margin:16px 0}
-.ship-row{padding:14px 16px}
-.ship-row-head{align-items:center;gap:10px}
+.ship-checks{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.ship-row{padding:16px 16px}
+.ship-row-head{align-items:center;gap:8px}
 .ship-row-title{font-size:15.5px;letter-spacing:-.012em}
 .ship-row-summary{margin:8px 0 0;color:var(--text-2)}
-.ship-accepted-note{margin:6px 0 0;color:var(--text-2)}
-.ship-details{margin-top:10px}
+.ship-accepted-note{margin:8px 0 0;color:var(--text-2)}
+.ship-details{margin-top:8px}
 .ship-details summary{cursor:pointer;font-size:13px;color:var(--text-2)}
 .ship-details ul{margin:8px 0 0;padding-left:20px;color:var(--text-2);font-size:13.5px}
-.ship-accept-row{margin-top:10px}
-.ship-accept-form{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.ship-accept-row{margin-top:8px}
+.ship-accept-form{margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
 .ship-accept-form textarea{width:100%}
 
 /* Print / save as PDF: the verdict and the seven checks, nothing else.
@@ -2041,7 +2077,7 @@ svg.next-mark{color:var(--ok-line)}
 @media (max-width:900px){
   :root{--rail-w:0px}
   .sidebar{position:static;width:auto;height:auto;flex-direction:row;
-    align-items:center;gap:6px;overflow-x:auto;padding:0 12px;
+    align-items:center;gap:8px;overflow-x:auto;padding:0 12px;
     border-right:none;border-bottom:1px solid rgba(255,255,255,.1)}
   .nav-n{display:none}
   .nav a.active{background:var(--rail-2)}
@@ -2051,18 +2087,18 @@ svg.next-mark{color:var(--ok-line)}
   .nav-group{padding:0;display:flex;align-items:center}
   .nav-label,.rail-foot{display:none}
   .nav{flex-direction:row;padding:0;gap:4px}
-  .nav a{padding:7px 10px;font-size:13.5px;white-space:nowrap}
+  .nav a{padding:8px 8px;font-size:13.5px;white-space:nowrap}
   /* In the horizontal strip the status sits next to its label; pushing it to
    * the far right with margin-left:auto would stretch every link. */
   .nav-status{margin-left:4px}
   .nav a.active::before{left:0;top:auto;bottom:-1px;transform:none;
     width:100%;height:3px;border-radius:3px 3px 0 0;background:var(--cta)}
   .main{margin-left:0}
-  .topbar{padding:0 14px;height:54px;flex:0 0 54px}
+  .topbar{padding:0 16px;height:54px;flex:0 0 54px}
   .crumb .crumb-root{display:none}
-  .content{padding:18px 14px 64px}
+  .content{padding:16px 16px 64px}
   .page-head h1{font-size:22px}
-  .verdict{padding:18px;gap:16px}
+  .verdict{padding:16px;gap:16px}
   .to-top{right:14px;bottom:14px}
 }
 
@@ -2075,21 +2111,21 @@ svg.next-mark{color:var(--ok-line)}
     mask-image:linear-gradient(to right,#000 85%,transparent)}
   .sidebar::-webkit-scrollbar{display:none}
   .nav a{scroll-snap-align:center}
-  .nav a:last-child{margin-right:26px}
+  .nav a:last-child{margin-right:24px}
   .content{padding:16px 16px 60px}
   .card{padding:16px 16px}
-  .verdict{padding:16px;gap:14px}
+  .verdict{padding:16px;gap:16px}
   .pq-note{flex-direction:column;gap:4px}
   .steps li{flex:1 1 100%}
   .field-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
-  table.grid th,table.grid td{padding:8px 9px}
+  table.grid th,table.grid td{padding:8px 8px}
 }
 
 @media (max-width:420px){
   /* The chip keeps the key's state; its words move into the label. */
   #key-chip-text{position:absolute;width:1px;height:1px;overflow:hidden;
     clip-path:inset(50%);white-space:nowrap}
-  .btn.key-chip{padding:7px 10px;gap:6px}
+  .btn.key-chip{padding:8px 8px;gap:8px}
 }
 
 /* ── "What's this?" for the few QA words a tester has to learn ──────────────
@@ -2108,7 +2144,7 @@ svg.next-mark{color:var(--ok-line)}
   width:max(240px,min(320px,78vw));white-space:normal;
   background:var(--card);color:var(--text);border:1px solid var(--border-strong);
   border-radius:10px;box-shadow:var(--shadow-2);
-  padding:10px 12px;font-size:13px;font-weight:400;line-height:1.5;
+  padding:8px 12px;font-size:13px;font-weight:400;line-height:1.5;
   text-transform:none;letter-spacing:normal}
 .explain-panel strong{display:block;margin-bottom:2px;color:var(--text)}
 
@@ -2122,12 +2158,12 @@ svg.next-mark{color:var(--ok-line)}
    a different element from .page-pill, which a desk fills with its own
    counts: the two used to share one slot, so opening Risk radar replaced
    "CART-204 · Draft" with "9 risks" and the reader lost the thread. */
-.page-head .story-chip{grid-column:1;justify-self:start;margin-bottom:6px}
+.page-head .story-chip{grid-column:1;justify-self:start;margin-bottom:8px}
 
 /* The bar that says another tab moved first. It sits above everything on
    the page because it is about the page, not about one card on it. */
-.story-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-  margin-bottom:18px;padding:12px 16px;
+.story-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  margin-bottom:16px;padding:12px 16px;
   border-left:3px solid var(--warn-line)}
 .story-bar-words{flex:1 1 260px;min-width:0;font-weight:500}
 .story-bar-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -2138,7 +2174,7 @@ svg.next-mark{color:var(--ok-line)}
 .more-menu{position:relative;display:inline-flex}
 .more-list{position:absolute;z-index:45;top:calc(100% + 6px);right:0;
   min-width:200px;display:flex;flex-direction:column;align-items:stretch;
-  gap:2px;padding:6px;background:var(--card);
+  gap:2px;padding:8px;background:var(--card);
   border:1px solid var(--border-strong);border-radius:var(--r);
   box-shadow:var(--shadow-2)}
 .more-list .btn{justify-content:flex-start;width:100%;white-space:nowrap}
@@ -2158,7 +2194,7 @@ svg.next-mark{color:var(--ok-line)}
 .report-head{margin-bottom:0}
 .report-story{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;
   -webkit-line-clamp:3}
-.report-nothing-stored{margin-top:6px}
+.report-nothing-stored{margin-top:8px}
 
 /* The grade beside the decision. The ship page's is a button that opens the
    arithmetic; this one has nowhere to open to, so it is the same ring
@@ -2170,14 +2206,14 @@ svg.next-mark{color:var(--ok-line)}
 
 /* One row per problem: a mark, what it says, what to do, and its id. */
 .report-rows{list-style:none;margin:0;padding:0;display:flex;
-  flex-direction:column;gap:10px}
-.report-row{display:flex;gap:10px;align-items:flex-start;
-  padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-md);
+  flex-direction:column;gap:8px}
+.report-row{display:flex;gap:8px;align-items:flex-start;
+  padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-md);
   background:var(--card-2)}
 .report-row-body{min-width:0;flex:1}
 .report-says{margin:0;font-weight:500;overflow-wrap:anywhere}
-.report-fix{margin:3px 0 0;overflow-wrap:anywhere}
-.report-meta{margin:5px 0 0;color:var(--muted)}
+.report-fix{margin:4px 0 0;overflow-wrap:anywhere}
+.report-meta{margin:4px 0 0;color:var(--muted)}
 
 .report-mark{flex:0 0 auto;width:22px;height:22px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
@@ -2192,17 +2228,17 @@ svg.next-mark{color:var(--ok-line)}
 .report-unchecked .report-meta{margin:0}
 .report-fixed .report-says{color:var(--text-2);font-weight:400}
 
-.report-asks{margin:6px 0 0;padding-left:18px;display:flex;
-  flex-direction:column;gap:5px}
+.report-asks{margin:8px 0 0;padding-left:16px;display:flex;
+  flex-direction:column;gap:4px}
 .report-asks li{overflow-wrap:anywhere}
-.note-ask{margin-top:14px}
+.note-ask{margin-top:16px}
 
-.report-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .report-broken p{max-width:60ch}
 
 @media (max-width:620px){
   .report-actions .btn{width:100%;justify-content:center}
-  .report-row{padding:10px}
+  .report-row{padding:8px}
 }
 .report-subhead{margin:16px 0 8px;font-family:var(--font-serif);font-size:17px;
   font-weight:500;color:var(--text-2)}

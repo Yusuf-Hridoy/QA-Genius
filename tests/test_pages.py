@@ -52,7 +52,7 @@ def test_home_lists_four_desks_and_hides_two() -> None:
     assert "Bug desk" not in body
     assert "Quality insights" not in body
     assert "Performance" not in body
-    assert "Make the next release easier to trust." in body
+    assert "Make the next release easier to trust" in body
     assert "Trim the test matrix" in body
 
 

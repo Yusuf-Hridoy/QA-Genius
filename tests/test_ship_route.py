@@ -54,7 +54,7 @@ def post(body: dict):
 def test_the_page_loads():
     response = client.get("/ship")
     assert response.status_code == 200
-    assert "Make the release call with the reasons attached." in response.text
+    assert "Make the release call with the reasons attached" in response.text
 
 
 def test_the_page_says_no_ai_and_no_key():

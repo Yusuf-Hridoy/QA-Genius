@@ -21,7 +21,7 @@
       <option value="{{ p.id }}" data-key-url="{{ p.key_url }}">{{ p.name }}</option>
       {% endfor %}
     </select>
-    <p class="field-link"><a id="drawer-key-link" href="{{ providers[0].key_url }}" target="_blank" rel="noopener">Get a free key →</a></p>
+    <p class="field-link"><a id="drawer-key-link" href="{{ providers[0].key_url }}" target="_blank" rel="noopener">Get a free key</a></p>
     {% endcall %}
     {% call field("drawer-label", "Label", optional=true, hint="A nickname for you. It never leaves this browser.") %}
     <input type="text" id="drawer-label" name="qag-key-label" maxlength="60" placeholder="e.g. My Gemini key" autocomplete="off">

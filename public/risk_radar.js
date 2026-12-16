@@ -616,7 +616,7 @@
     note.setAttribute("role", "status");
     if (link) {
       note.appendChild(document.createTextNode(" "));
-      var go = el("a", "risk-written-link", "View on Test cases →");
+      var go = el("a", "risk-written-link", "View on Test cases");
       go.setAttribute("href", "/requirements/test-cases");
       note.appendChild(go);
     }
@@ -818,7 +818,7 @@
    *
    * "Find risks" is the main button while the page has no answer on it.
    * Once the risks are drawn, the to-do strip at the top carries the main
-   * button ("Write tests for both →") and finding them again is a second
+   * button ("Write tests for both") and finding them again is a second
    * thought, so it drops to an ordinary button. Loading the example swaps
    * the form away and hid the clash; a reload draws both, which is where
    * the two yellow buttons showed up.

@@ -1138,7 +1138,7 @@
     var generate = el(
       "button",
       "btn btn-primary",
-      stale ? "Update test cases →" : "Generate test cases →"
+      stale ? "Update test cases" : "Generate test cases"
     );
     generate.setAttribute("type", "button");
     generate.id = "generate-test-cases";

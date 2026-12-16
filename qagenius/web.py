@@ -2598,7 +2598,7 @@ def risks_page(request: Request) -> HTMLResponse:
         "risk_radar.html",
         {
             "active": "risks",
-            "page_title": "Find what could break before it breaks.",
+            "page_title": "Find what could break before it breaks",
             "page_lede": (
                 "Risk scores are worked out by code. Each one links to its reason "
                 "and the next useful test."
@@ -3039,7 +3039,7 @@ def ship_page(request: Request) -> HTMLResponse:
         "ship_check.html",
         {
             "active": "ship",
-            "page_title": "Make the release call with the reasons attached.",
+            "page_title": "Make the release call with the reasons attached",
             "page_lede": (
                 "Rules and your own results decide this — not AI text. "
                 "No AI, no key needed."
@@ -3358,7 +3358,7 @@ def matrix_page(request: Request) -> HTMLResponse:
         "test_matrix.html",
         {
             "active": "matrix",
-            "page_title": "Test the combinations that matter.",
+            "page_title": "Test the combinations that matter",
             "page_lede": (
                 "Code finds the fewest runs where every two options are tested "
                 "together, and proves it."

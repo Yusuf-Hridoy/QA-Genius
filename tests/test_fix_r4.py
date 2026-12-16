@@ -58,7 +58,7 @@ def test_the_main_button_opens_the_first_check_that_needs_fixing() -> None:
     assert order, body[:400]
     # The failing check is first, whatever order the checks were computed in.
     assert order[0] == "risks"
-    assert "Open Risk radar →" in body
+    assert "Open Risk radar" in body
     main_button = re.search(
         r'<a class="btn btn-primary" href="([^"]+)">Open ([^<]+)</a>', body
     )

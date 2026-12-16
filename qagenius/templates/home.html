@@ -6,13 +6,12 @@
 {# Everything with a number in it is filled in by home.js from the run in
    this browser. The page is complete and readable before that happens. #}
 <div class="page-head">
-  <span class="eyebrow">Welcome to QA-Genius</span>
-  <h1 class="page-title page-title-hero">Make the next release easier to trust.</h1>
+  <h1 class="page-title page-title-hero">Make the next release easier to trust</h1>
   <p class="lede">One clear path from story to release. See what's tested, what's
     missing, and why.</p>
   <div class="row">
     <a href="/requirements/story" class="btn btn-primary" id="hero-go">
-      <span class="btn-label">Start with a story</span> {{ icons.icon("arrow-right", 15) }}</a>
+      <span class="btn-label">Start with a story</span> {{ icons.icon("arrow-right", 16) }}</a>
     <a href="/ship" class="btn">See release decision</a>
   </div>
 </div>
@@ -56,34 +55,34 @@
       <p class="muted">Nothing to see yet. Check a story and the gaps show up here.</p>
     </div>
     <p class="attention-foot"><a href="/ship" id="attention-all">See everything in Ship check
-      {{ icons.icon("arrow-right", 13) }}</a></p>
+      {{ icons.icon("arrow-right", 16) }}</a></p>
   </section>
 </div>
 
 <div class="action-cards">
   <a class="action-card" href="/requirements/story">
-    {{ icons.tile("file-text") }}
+    <span class="desk-id">01</span>
     <h3 class="card-title">Clarify a story</h3>
     <p>Turn a vague request into criteria your team can agree on.</p>
-    <span class="go">Story {{ icons.icon("arrow-right", 13) }}</span>
+    <span class="go">Story</span>
   </a>
   <a class="action-card" href="/risks">
-    {{ icons.tile("target", "alert") }}
+    <span class="desk-id">02</span>
     <h3 class="card-title">Find blind spots</h3>
     <p>See which risks have no test yet.</p>
-    <span class="go">Risk radar {{ icons.icon("arrow-right", 13) }}</span>
+    <span class="go">Risk radar</span>
   </a>
   <a class="action-card" href="/requirements/matrix">
-    {{ icons.tile("grid", "info") }}
+    <span class="desk-id">03</span>
     <h3 class="card-title">Trim the test matrix</h3>
     <p>Test the combinations that matter, not every one.</p>
-    <span class="go">Test matrix {{ icons.icon("arrow-right", 13) }}</span>
+    <span class="go">Test matrix</span>
   </a>
   <a class="action-card" href="/ship">
-    {{ icons.tile("flag", "ok") }}
+    <span class="desk-id">04</span>
     <h3 class="card-title">Explain the release decision</h3>
     <p>Get a decision with the reasons attached.</p>
-    <span class="go">Ship check {{ icons.icon("arrow-right", 13) }}</span>
+    <span class="go">Ship check</span>
   </a>
 </div>
 

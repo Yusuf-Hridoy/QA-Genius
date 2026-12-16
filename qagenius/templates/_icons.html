@@ -4,11 +4,11 @@
            {{ icons.icon("alert-triangle") }}
            {{ icons.tile("clock", "warn") }}
 
-   Every icon is a 24-grid outline at 1.5px, so they all weigh the same
-   next to each other. An icon is never the only thing that says a state --
+   Every icon is a 24-grid outline at 1.5px drawn at 16px, so they all
+   weigh the same next to each other and sit on one line with the words. An icon is never the only thing that says a state --
    there is always a word beside it. #}
 
-{% macro icon(name, size=17) -%}
+{% macro icon(name, size=16) -%}
 <svg class="ico" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none"
   stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
   stroke-linejoin="round" aria-hidden="true">

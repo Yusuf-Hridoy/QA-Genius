@@ -26,7 +26,7 @@ def test_the_scripts_are_served() -> None:
 def test_the_page_says_where_the_stories_live() -> None:
     body = client.get("/stories").text
     assert "Saved in this browser until you delete them." in body
-    assert "All your stories in one place." in body
+    assert "All your stories in one place" in body
 
 
 def test_the_toolbar_offers_search_filter_and_sort() -> None:

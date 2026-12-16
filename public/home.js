@@ -350,7 +350,7 @@
     if (question) {
       var strip = el("div", "bench-strip");
       strip.appendChild(el("span", "bench-strip-text", question.text));
-      var link = el("a", "bench-strip-link", question.label + " →");
+      var link = el("a", "bench-strip-link", question.label);
       link.href = question.href;
       strip.appendChild(link);
       body.appendChild(strip);

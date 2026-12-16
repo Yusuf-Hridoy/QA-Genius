@@ -172,7 +172,7 @@ def test_a_field_is_darker_than_the_card_it_sits_on_in_the_dark() -> None:
     #0F1636 was rgb 15,22,54 against a page of rgb 14,20,48, which nobody
     could see. This one is a well in the card, with a border on top.
     """
-    assert DARK["--field"].upper() == "#0A1029"
+    assert DARK["--field"].upper() == "#0E0E10"
     assert _luminance(DARK["--field"]) < _luminance(DARK["--card"])
     assert _luminance(DARK["--field"]) < _luminance(DARK["--canvas"])
     # And it keeps a border a reader can see.
@@ -272,9 +272,14 @@ def test_a_sentence_is_never_painted_in_the_quiet_ink() -> None:
     assert "var(--text-2)" in CSS[start : CSS.index("}", start)]
 
 
-def test_the_senior_tester_chip_is_the_same_amber_everywhere() -> None:
-    """.pill.accent would otherwise win and paint it cobalt on one desk."""
+def test_the_senior_tester_chip_is_the_same_quiet_label_everywhere() -> None:
+    """.pill.accent would otherwise win and paint it cobalt on one desk.
+
+    Every label on a screen is now the same paper and the same ink, and the
+    dot beside it is what says which state it is in, so this one has to be
+    held to the same rule rather than kept amber on its own.
+    """
     assert ".pill.pq-label" in CSS
     start = CSS.index(".pill.pq-label")
     block = CSS[start : CSS.index("}", start)]
-    assert "var(--warn-bg)" in block and "var(--warn-fg)" in block
+    assert "var(--card-3)" in block and "var(--text-2)" in block

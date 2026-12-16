@@ -271,7 +271,7 @@ def test_freshness_says_which_thing_changed():
 def test_an_unknown_path_is_a_friendly_404_not_a_500():
     response = client.get("/no-such-desk", headers=HTML)
     assert response.status_code == 404
-    assert "This page doesn't exist." in response.text
+    assert "This page doesn't exist" in response.text
     assert "Go to Overview" in response.text
     # Still the app, not a bare browser page.
     assert "QA-Genius" in response.text

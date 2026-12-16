@@ -7,17 +7,11 @@
 {% endif %}
 <div class="stat-row stat-row-4">
   <div class="stat"><div class="num">{{ counts.total }}</div><div class="lbl">Test cases</div></div>
-  {# The ring lives inside its number now, small enough that "100%" still
-     fits inside the circle at every width. #}
-  <div class="stat stat-with-ring">
-    <div>
-      <div class="num">{{ coverage.covered | length }} / {{ criteria | length }}</div>
-      <div class="lbl">Criteria tested</div>
-    </div>
-    <div class="score-ring stat-ring" style="--pct:{{ coverage.percent }};--ring-color:var(--{{ coverage_pill }}-line)"
-      role="img" aria-label="Coverage {{ coverage.percent }} percent">
-      <span class="score-num">{{ coverage.percent }}<span class="pct">%</span></span>
-    </div>
+  {# "4 / 5" and a ring reading 80% are the same fact twice. The number is
+     the one that can be read at a glance, so the ring went. #}
+  <div class="stat">
+    <div class="num">{{ coverage.covered | length }} / {{ criteria | length }}</div>
+    <div class="lbl">Criteria tested</div>
   </div>
   <div class="stat{% if depth.thin_ids %} stat-warn{% endif %}"><div class="num">{{ depth.thin_ids | length }}</div><div class="lbl">Need more tests</div></div>
   <div class="stat"><div class="num">{{ review.added | length if review else 0 }}</div><div class="lbl">Extra tests from the senior tester</div></div>
@@ -156,7 +150,7 @@
     <button type="button" class="btn btn-small btn-danger" id="clear-selected-cases">Clear</button>
     <span class="muted small" id="selected-count" aria-live="polite">0 selected</span>
     <span class="spacer"></span>
-    <button type="button" class="btn btn-primary" id="automate-selected" disabled>Automate selected →</button>
+    <button type="button" class="btn btn-primary" id="automate-selected" disabled>Automate selected</button>
   </div>
   <p class="form-note" id="select-hint"></p>
 </div>
@@ -196,7 +190,7 @@
   <div class="row">
     <button type="button" class="btn" id="download-csv">Download CSV</button>
     <button type="button" class="btn" id="download-xlsx">Download Excel</button>
-    <a class="btn" href="/requirements/matrix">Build test matrix →</a>
+    <a class="btn" href="/requirements/matrix">Build test matrix</a>
     {% if is_example %}
     <button type="button" class="btn" id="example-strengthen"
       hx-post="/requirements/test-cases/example-strengthen"

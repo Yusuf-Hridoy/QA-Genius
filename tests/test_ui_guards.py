@@ -192,17 +192,25 @@ def test_the_shared_ring_is_still_there_for_everything_else() -> None:
 
 
 def test_the_rail_footer_label_fits_on_one_line() -> None:
-    """"LOCAL-FIRST · NO ACCOUNT" broke onto a second line.
+    """"Local-first · no account" has to stay on one line.
 
     The rail is 252px with 16px of padding each side, so the label gets
-    219px. At .12em it wants 225px and "ACCOUNT" dropped underneath; at
-    .06em it takes 206px. nowrap keeps it one line if the wording grows,
-    and scripts/check_polish.py catches it if it grows past the rail.
+    219px. It is set in sentence case at .01em now, which is far inside
+    that, and nowrap keeps it one line if the wording grows.
+    scripts/check_polish.py catches it if it grows past the rail.
     """
-    assert "letter-spacing:.06em;text-transform:uppercase" in STYLE
-    assert ".12em;text-transform:uppercase;color:var(--rail-ink)" not in STYLE
     label = STYLE[STYLE.index(".rail-foot-label{") :][:220]
     assert "white-space:nowrap" in label
+    assert "text-transform:uppercase" not in label
+
+
+def test_no_label_on_a_screen_is_set_in_tracked_capitals() -> None:
+    """Uppercase with wide tracking was the loudest thing on every page.
+
+    Labels are sentence case now and hierarchy comes from size and colour,
+    so nothing in the stylesheet shouts a word the writer did not.
+    """
+    assert "text-transform:uppercase" not in STYLE
 
 
 def test_the_quiet_ship_note_never_takes_the_yellow() -> None:

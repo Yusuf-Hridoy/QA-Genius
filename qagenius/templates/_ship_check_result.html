@@ -44,7 +44,7 @@
       <p class="muted small">{{ report.checked }} of {{ total_checks }} checks ran</p>
       <div class="ship-banner-actions">
         {% if todo %}
-        <a class="btn btn-primary" href="{{ todo[0].link }}">Open {{ tools[todo[0].id] }} →</a>
+        <a class="btn btn-primary" href="{{ todo[0].link }}">Open {{ tools[todo[0].id] }}</a>
         {% else %}
         <button type="button" class="btn btn-primary" id="ship-copy-md">Copy as Markdown</button>
         {% endif %}
@@ -91,7 +91,7 @@
           <p class="path-why muted">{{ item.title }} · {{ status_labels[item.status] }}</p>
         </div>
         <div class="path-side">
-          <a class="btn btn-sm ship-row-link" href="{{ item.link }}">Open {{ tools[item.id] }} →</a>
+          <a class="btn btn-sm ship-row-link" href="{{ item.link }}">Open {{ tools[item.id] }}</a>
           {# A criterion with no test and a story nobody can read are
              fixed, not signed off. Those rows offer the fix only. #}
           {% if item.status == "fail" and item.id in acceptable %}
@@ -141,7 +141,7 @@
           </ul>
         </div>
         <div class="path-side">
-          <a class="btn btn-sm ship-row-link" href="{{ item.link }}">Open {{ tools[item.id] }} →</a>
+          <a class="btn btn-sm ship-row-link" href="{{ item.link }}">Open {{ tools[item.id] }}</a>
         </div>
       </li>
       {% endfor %}
