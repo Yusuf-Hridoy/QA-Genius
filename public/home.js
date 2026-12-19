@@ -255,32 +255,12 @@
     return states;
   }
 
-  function paintSteps(run, states) {
-    var list = byId("overview-steps");
-    if (!list) return;
-    var forStep = {
-      story: states.story,
-      risks: states.risks,
-      matrix: states.matrix,
-      ship: states.ship
-    };
-    Array.prototype.forEach.call(list.children, function (item) {
-      var desk = item.getAttribute("data-desk");
-      var state = forStep[desk] || "none";
-      var where = item.querySelector(".step-state");
-      if (where) where.textContent = STATE_WORDS[state] || STATE_WORDS.none;
-      var settled = state === "fresh" || state === "ship_ready";
-      item.classList.toggle("done", settled);
-      item.classList.toggle("step-warn", state === "ship_risks");
-      item.classList.toggle("step-bad", state === "ship_not");
-      item.classList.toggle("now", !settled && state !== "ship_risks" &&
-        state !== "ship_not");
-    });
-    /* Only the first unfinished step is the one you are on. */
-    var pending = list.querySelectorAll("li.now");
-    Array.prototype.forEach.call(pending, function (item, at) {
-      if (at > 0) item.classList.remove("now");
-    });
+  /* The strip is six step slots like every other stepper, so it reads the
+   * one answer. It used to paint from its own table over four desks, so
+   * during the demo it said "Not started" six times while every step page
+   * it links to said "Example". */
+  function paintSteps() {
+    if (window.QAGSourceCard) window.QAGSourceCard.renderSteps();
   }
 
   /* ---------- the workbench card ---------- */
@@ -542,7 +522,30 @@
     if (!go) return;
     var label = go.querySelector(".btn-label");
     var story = String((run && run.story) || "").trim();
-    if (label) label.textContent = story ? "Continue your story" : "Start with a story";
+    var showing = Boolean(run && run._is_example);
+    /* The demo fills the run, so "Continue your story" offered to continue
+     * a story that is nobody's and is never saved. */
+    if (label) {
+      label.textContent = showing
+        ? "Start a new story"
+        : story
+          ? "Continue your story"
+          : "Start with a story";
+    }
+    /* Once the demo is on screen, the thing to do next is start your own
+     * story, not press "Try the demo" again. The yellow moves across and
+     * the demo becomes a quiet link back to what you are already looking
+     * at. */
+    var demo = byId("hero-demo");
+    if (!demo) return;
+    demo.classList.toggle("btn-primary", !showing);
+    demo.classList.toggle("btn-ghost", showing);
+    demo.classList.toggle("link-button", showing);
+    go.classList.toggle("btn-primary", showing);
+    var demoLabel = demo.querySelector(".btn-label");
+    if (demoLabel) {
+      demoLabel.textContent = showing ? "Reload the demo" : "Try the demo";
+    }
   }
 
   /* ---------- the Ship check report ---------- */
@@ -558,6 +561,8 @@
     var payload = { story: run.story || "", context: run.context || "" };
     if (run.story_label) payload.story_label = run.story_label;
     if (run.story_status) payload.story_status = run.story_status;
+    /* The demo is nobody's draft: the report drops the status chip. */
+    if (run._is_example) payload._is_example = true;
     if (run.story_analysis) payload.story_analysis = run.story_analysis;
     if (run.duel_summary) payload.duel_summary = run.duel_summary;
     if (run.test_cases && run.test_cases.result) {
@@ -646,7 +651,7 @@
     var run = readRun();
     var states = deskStates(run);
     paintHero(run);
-    paintSteps(run, states);
+    paintSteps();
     paintBench(run);
     paintSlot();
     paintOthers("");

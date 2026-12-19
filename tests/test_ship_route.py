@@ -94,19 +94,22 @@ def test_the_example_ships_with_known_risks():
 
 def test_the_example_has_the_statuses_the_demo_earns():
     found = statuses(client.post("/ship/example").text)
+    # Every check has an answer. A check that did not run scores 0 of 2,
+    # and two of those were the whole of the difference between the F the
+    # demo used to show and the C it earns.
     assert found == {
         "clarity": "pass",
-        "duel": "not_checked",
+        "duel": "warn",
         "coverage": "pass",
-        "depth": "warn",
+        "depth": "pass",
         "risks": "accepted",
-        "automation": "not_checked",
+        "automation": "pass",
         "matrix": "warn",
     }
 
 
-def test_the_example_says_five_of_seven_checks_ran():
-    assert "5 of 7 checks ran" in client.post("/ship/example").text
+def test_the_example_says_every_check_ran():
+    assert "All checks ran" in client.post("/ship/example").text
 
 
 def test_the_example_never_names_a_real_company():
@@ -216,7 +219,8 @@ def test_the_page_shows_a_tile_for_every_check_that_ran():
     assert ran
     for check_id in ran:
         assert f'data-check="{check_id}" data-status=' in text
-    assert "Not run yet:" in text
+    # Nothing is left unrun in the demo, so there is no line to list.
+    assert "Not run yet:" not in text
 
 
 def test_accept_with_reason_appears_only_on_a_failed_row():

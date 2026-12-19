@@ -89,10 +89,14 @@
     return (words && words[status]) || "Draft";
   }
 
-  /* The chip a desk shows: "CART-204 · Draft". Nothing without an id. */
+  /* The chip a desk shows: "CART-204 · Draft". Nothing without an id, and
+   * no status word for the demo: the demo is nobody's draft, and saying so
+   * beside a banner that says "Nothing is saved" reads as a story in
+   * progress that the reader cannot find in My stories. */
   function storyChip(run) {
     var one = labelOf(run);
     if (!one.label) return "";
+    if (run && run._is_example) return one.label;
     return one.label + " · " + statusWord(one.status);
   }
 
@@ -104,6 +108,9 @@
     if (!doc()) return null;
     var found = byId("story-chip");
     if (found) return found;
+    /* A step page carries the story id in its own header row, so a second
+     * chip beside the title said "AUR-14" twice on one screen. */
+    if (byId("step-head")) return null;
     var head = doc().querySelector(".page-head");
     if (!head) return null;
     var chip = el("span", "chip chip-id story-chip");

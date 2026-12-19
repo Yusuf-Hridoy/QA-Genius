@@ -226,32 +226,38 @@ def test_the_page_data_round_trips_through_rescore(monkeypatch) -> None:
 # ---------- /risks/example ----------
 
 
-def test_the_example_shows_every_coverage_state() -> None:
+def test_the_example_shows_a_tested_risk_and_an_untested_one() -> None:
+    """Every risk in the demo is either tested or honestly without a test.
+
+    R8 used to name TC-005, which is the unknown-code test and has nothing
+    to do with the case of the letters R8 is about. It is tagged on the
+    test that really covers it now, so the demo no longer ships an example
+    of a claim its own words do not back.
+    """
     body = client.post("/risks/example").text
-    # A risk a test was written for, a risk whose only test is about
-    # something else, and a risk nothing reaches at all.
     assert "Tested by TC-010 (tagged risk:R1)" in body
-    assert "its words do not say what goes wrong here" in body
     assert "No test yet" in body
-    # Three words on the chips, and nothing softer in between.
-    assert ">Check the test</span>" in body
     assert ">No test</span>" in body
+    # The softer middles are gone from the vocabulary altogether.
     assert "Has a test (not confirmed)" not in body
     assert "Test may not match" not in body
 
 
-def test_the_example_counts_its_untested_high_risks() -> None:
+def test_the_example_counts_only_the_high_risks_still_open() -> None:
+    """R9 and R10 have no test and are accepted in writing, with an owner
+    and a review date. The desk shouted "2 high risks have no test" in red
+    beside a Ship check row that called those same two accepted."""
     body = client.post("/risks/example").text
-    # The saved analysis plus the classics the senior tester adds; the button and
-    # the stat must agree on the number whatever that number is.
     shown = re.search(
         r'<div class="num">(\d+)</div><div class="lbl">High risk, no test</div>', body
     )
-    assert shown and int(shown.group(1)) >= 2
-    # The strip at the top names the same number the stat does.
-    assert f"{shown.group(1)} high risks have no test" in body
-    assert "Write tests for" in body
-    assert "stat stat-bad" in body
+    assert shown and int(shown.group(1)) == 0
+    assert "high risks have no test" not in body
+    assert "Write tests for" not in body
+    assert "stat stat-bad" not in body
+    # Said once, quietly, where a reader can still find them.
+    assert "2 accepted in writing" in body
+    assert "R9, R10" in body
 
 
 def test_the_example_needs_no_key_and_says_so() -> None:

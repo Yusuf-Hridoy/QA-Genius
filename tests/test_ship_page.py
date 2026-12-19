@@ -88,8 +88,13 @@ def test_the_banner_tone_matches_the_verdict(tone, label):
     assert label in text
 
 
-def test_the_banner_counts_the_checks_that_ran():
-    assert "5 of 7 checks ran" in client.post("/ship/example").text
+def test_the_banner_says_in_one_line_whether_everything_ran():
+    """Five numbers over the fold was a scoreboard. The letter keeps one
+    line; the arithmetic sits behind How it's worked out."""
+    body = client.post("/ship/example").text
+    assert "All checks ran" in body
+    assert "7 of 7 checks ran" in body
+    assert body.index("All checks ran") < body.index("7 of 7 checks ran")
 
 
 # ---------- the rows ----------
@@ -138,7 +143,8 @@ def test_a_script_tag_in_a_reason_shows_as_text():
 def test_details_are_a_disclosure_not_a_wall_of_text():
     body = client.post("/ship/example").text
     assert '<details class="ship-details">' in body
-    assert "no test" in body
+    # The two-reader row's one fork is what the demo has left to settle.
+    assert "Whether exactly $20.00 qualifies" in body
 
 
 # ---------- the buttons ----------

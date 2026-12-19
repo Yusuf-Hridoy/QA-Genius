@@ -1362,19 +1362,25 @@
     }
   }
 
-  /* One yellow button per screen. The bar's Next is it when the step has
-   * nothing of its own on screen; once the desk draws its own main action
-   * ("Find risks", "Write test cases"), that is the thing to press and the
-   * bar steps back to a plain button. */
+  /* One yellow button per screen, and it is always the bar's Next.
+   *
+   * The path is the product: whatever a desk offers, the thing that moves
+   * you forward is the same button in the same place on all six steps.
+   * This used to work the other way round, so a desk with an action of its
+   * own ("Open Two-reader check" on Ship check) took the yellow and the
+   * bar went white, and the one constant on the screen moved about. */
   function oneYellow() {
     var next =
       document.getElementById("step-bar-next") ||
       document.getElementById("step-bar-fix");
     if (!next) return;
+    next.classList.add("btn-primary");
     var others = document.querySelectorAll(
-      ".content .btn-primary:not(.step-bar-ai)"
+      ".content .btn-primary:not(.step-bar-ai):not(#step-bar-next):not(#step-bar-fix)"
     );
-    next.classList.toggle("btn-primary", others.length === 0);
+    Array.prototype.forEach.call(others, function (one) {
+      one.classList.remove("btn-primary");
+    });
   }
 
   document.body.addEventListener("htmx:afterSwap", oneYellow);
@@ -1690,6 +1696,7 @@
 
   window.QAG = {
     setPagePill: setPagePill,
+    oneYellow: oneYellow,
     NOT_A_KEY: NOT_A_KEY,
     looksLikeKey: looksLikeKey,
     callsTheAi: callsTheAi,

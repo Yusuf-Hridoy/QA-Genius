@@ -1,4 +1,7 @@
 # QA-Genius v2 rules
+
+**Never push to `main`. Work only on the branch the brief names, push only that branch, and stop at every checkpoint. The owner merges.**
+
 - Python 3.12, FastAPI, Jinja2, HTMX. No React, Node, npm, LangChain, database or accounts.
 - Users bring their own keys. Keys live in the browser. The server never stores or logs a key.
 - Prompt text in qagenius/prompts.py is reused from v1. Change it only when a brief says so.

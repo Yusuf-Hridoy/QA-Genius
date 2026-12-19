@@ -91,12 +91,12 @@ def test_what_to_do_next_puts_needs_fixing_above_check_this() -> None:
 def test_the_grade_says_why_on_the_page() -> None:
     """A letter on its own is a letter nobody can argue with."""
     body = client.post("/ship/example").text
-    assert 'class="grade-points"' in body
     assert "How it's worked out" in body
-    points = re.search(r'<p class="grade-points">([^<]+)</p>', body)
-    assert points, body[:400]
-    assert re.match(r"^\d+ of \d+ points$", points.group(1).strip())
-    # The sums themselves open in place, under the circle.
+    # One line under the letter, then the sums, which open in place.
+    assert "All checks ran" in body
+    why = re.search(r'<p class="grade-why-head">.*?</p>', body, re.S)
+    assert why, body[:400]
+    assert re.search(r"\d+ of\s+\d+\s+points", why.group(0))
     assert 'id="grade-why"' in body
 
 

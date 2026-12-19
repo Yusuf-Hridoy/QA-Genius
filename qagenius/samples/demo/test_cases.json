@@ -179,7 +179,9 @@
       "bdd_scenario": null,
       "automation_feasibility": "Yes",
       "automation_effort": "Low",
-      "tags": [],
+      "tags": [
+        "risk:R8"
+      ],
       "traceability": "AC-8, AC-1"
     },
     {
@@ -202,6 +204,47 @@
         "risk:R1"
       ],
       "traceability": "AC-1"
+    },
+    {
+      "id": "TC-011",
+      "title": "A code on its last day still works",
+      "category": "Boundary",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Set the shop clock to the last day of the code SPRING24",
+        "Put $100.00 of goods in the cart",
+        "Enter the code SPRING24",
+        "Press Apply"
+      ],
+      "expected_result": "A discount of $10.00 is applied and the order total is $90.00.",
+      "priority": "P2",
+      "test_data": "subtotal $100.00, code SPRING24 (last day today)",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Medium",
+      "tags": [],
+      "traceability": "AC-4, AC-1"
+    },
+    {
+      "id": "TC-012",
+      "title": "A valid code still works after an unknown one was tried",
+      "category": "Functional",
+      "pre_conditions": "The shopper has goods in the cart and is on the checkout page.",
+      "steps": [
+        "Put $100.00 of goods in the cart",
+        "Enter the code NOTACODE",
+        "Press Apply",
+        "Enter the code SAVE10",
+        "Press Apply"
+      ],
+      "expected_result": "A discount of $10.00 is applied and the order total is $90.00.",
+      "priority": "P2",
+      "test_data": "subtotal $100.00, codes NOTACODE then SAVE10",
+      "bdd_scenario": null,
+      "automation_feasibility": "Yes",
+      "automation_effort": "Low",
+      "tags": [],
+      "traceability": "AC-5, AC-1"
     }
   ]
 }

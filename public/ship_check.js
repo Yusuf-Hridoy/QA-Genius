@@ -58,6 +58,8 @@
      * Markdown behind it both say which story they are about. */
     if (run.story_label) payload.story_label = run.story_label;
     if (run.story_status) payload.story_status = run.story_status;
+    /* The demo is nobody's draft: the report drops the status chip. */
+    if (run._is_example) payload._is_example = true;
     if (run.story_analysis) payload.story_analysis = run.story_analysis;
     if (run.duel_summary) payload.duel_summary = run.duel_summary;
     if (run.test_cases && run.test_cases.result) {
@@ -220,6 +222,10 @@
     var output = byId("ship-output");
     if (output) output.innerHTML = html;
     liftBanner();
+    /* The report arrives by fetch, not by an htmx swap, so the one-yellow
+     * rule never saw it: "Open Two-reader check" in the banner stayed
+     * yellow next to the bar's own yellow Next. */
+    if (window.QAG && window.QAG.oneYellow) window.QAG.oneYellow();
   }
 
   /* The decision belongs directly under the page title, and the line that

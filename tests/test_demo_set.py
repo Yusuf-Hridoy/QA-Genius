@@ -27,7 +27,9 @@ def test_the_demo_is_the_aurora_coupon_story():
     story = demo_story()
     assert story.label == DEMO_LABEL
     assert len(story.criteria) == 8
-    assert len(story.cases) == 10
+    # Twelve: the ten the demo started with, plus the second test AC-4 and
+    # AC-5 each needed before "How well tested" would call them covered.
+    assert len(story.cases) == 12
 
 
 def test_every_test_names_a_criterion_that_exists():

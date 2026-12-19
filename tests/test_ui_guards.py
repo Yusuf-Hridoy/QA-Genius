@@ -229,8 +229,10 @@ def test_the_sample_sentence_is_only_said_when_nothing_else_says_it() -> None:
     """
     card = (ROOT / "public" / "source_card.js").read_text(encoding="utf-8")
     guarded = (
-        'if (!resultSaysSample()) {\n'
-        '      body.appendChild(el("p", "source-title", "Showing a sample."));\n'
+        "if (!resultSaysSample()) {\n"
+        "      body.appendChild(\n"
+        '        el("p", "source-title", "Example · built from the demo story")\n'
+        "      );\n"
         "    }"
     )
     assert guarded in card, "the sample sentence is said unconditionally again"

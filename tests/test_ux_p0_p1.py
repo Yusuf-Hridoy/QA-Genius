@@ -104,7 +104,13 @@ COUNTS = (
     ("/requirements/test-cases/example", {"criteria", "test_cases"}),
     (
         "/risks/example",
-        {"risks", "high_risks", "high_untested", "risks_check_test"},
+        {
+            "risks",
+            "high_risks",
+            "high_untested",
+            "high_untested_open",
+            "risks_check_test",
+        },
     ),
 )
 
@@ -127,6 +133,34 @@ def test_a_desk_sends_no_count_it_did_not_work_out() -> None:
 
 
 # ---------- the demo ----------
+
+
+def test_the_demo_run_is_shaped_like_a_real_one() -> None:
+    """Every part in the shape the desks themselves store.
+
+    The criteria went out as plain strings while a real run holds
+    {id, text}. Step 3 read `c.text.trim()`, threw, and drew nothing: the
+    demo's Test cases page was a header over an empty page.
+    """
+    run = client.get("/demo/run").json()
+    assert run["criteria"], "no criteria"
+    for one in run["criteria"]:
+        assert isinstance(one, dict), one
+        assert one["id"].startswith("AC-")
+        assert one["text"].strip()
+    saved = run["test_cases"]
+    assert set(saved) == {"result", "criteria"}
+    assert saved["result"]["test_cases"]
+    for case in saved["result"]["test_cases"]:
+        # Every field the card reads is there, in the type the model names:
+        # the card trims the strings, so a missing one is a thrown error.
+        for name in ("id", "title", "category", "pre_conditions",
+                     "expected_result", "priority", "traceability",
+                     "automation_feasibility", "automation_effort"):
+            assert isinstance(case.get(name), str), (case.get("id"), name)
+        assert isinstance(case.get("steps"), list), case.get("id")
+        assert all(isinstance(one, str) for one in case["steps"])
+        assert isinstance(case.get("tags"), list), case.get("id")
 
 
 def test_the_whole_demo_comes_in_one_request() -> None:

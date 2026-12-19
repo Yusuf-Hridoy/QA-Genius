@@ -483,6 +483,7 @@ def demo_run() -> JSONResponse:
         list(factors), list(rules), matrix, [], reasons
     )["matrix_data"]
     analysis = demo_story_check()["result"]
+    automation_script, automation_selected = demo_automation()
     reading_a, reading_b, comparison = demo_duel()
     agreed = len(comparison.agreements)
     forks = list(comparison.forks)
@@ -495,7 +496,11 @@ def demo_run() -> JSONResponse:
             "story_label": demo.label,
             "story_status": "draft",
             "story_type": demo.story_type,
-            "criteria": [one.text for one in demo.criteria],
+            # The shape the browser stores after a real story check: the
+            # page reads one.text, and a bare string has none.
+            "criteria": [
+                {"id": one.id, "text": one.text} for one in demo.criteria
+            ],
             "story_analysis": analysis,
             "duel_summary": {
                 "agreement_pct": 100 if not total else round(100 * agreed / total),
@@ -513,6 +518,13 @@ def demo_run() -> JSONResponse:
             },
             "risk_acceptances": dict(demo_acceptances()),
             "matrix": matrix_data,
+            # The automation project the demo already ships with. Without
+            # it the browser's Ship check scored that row 0 of 2 and the
+            # demo showed a D on a page whose own Automation step was done.
+            "automation": {
+                "script": automation_script.model_dump(),
+                "selected_ids": list(automation_selected),
+            },
             "counts": demo_counts(),
         }
     )
@@ -2582,8 +2594,36 @@ def _heat_rows(report: RiskReport) -> list[dict]:
     return rows
 
 
-def _untested_high(report: RiskReport) -> list[dict[str, str]]:
-    """What the Write tests button sends to step 3."""
+def _parse_acceptances_json(raw: str) -> dict[str, dict[str, str]]:
+    """The acceptances the browser holds, or none when they make no sense.
+
+    An unreadable register is the same as no register: a risk nobody can
+    show an acceptance for is an open one.
+    """
+    try:
+        value = json.loads(raw or "{}")
+    except json.JSONDecodeError:
+        return {}
+    if not isinstance(value, dict):
+        return {}
+    return {
+        str(key): dict(one)
+        for key, one in value.items()
+        if isinstance(one, dict)
+    }
+
+
+def _untested_high(
+    report: RiskReport, accepted: set[str] | None = None
+) -> list[dict[str, str]]:
+    """What the Write tests button sends to step 3.
+
+    A risk somebody accepted in writing is left out. It has an owner and a
+    review date, so there is nothing here for anybody to do, and putting it
+    in a red strip saying "2 high risks have no test" argued with the Ship
+    check row that called the same two accepted.
+    """
+    written = set(accepted or ())
     return [
         {
             "id": item.risk.id,
@@ -2592,7 +2632,9 @@ def _untested_high(report: RiskReport) -> list[dict[str, str]]:
             "test_idea": item.risk.test_idea,
         }
         for item in report.risks
-        if item.level == "high" and item.coverage in ("none", "weak")
+        if item.level == "high"
+        and item.coverage in ("none", "weak")
+        and str(item.risk.id or "") not in written
     ]
 
 
@@ -2605,9 +2647,11 @@ def _risk_result_context(
     is_example: bool = False,
     answered_line: str = "",
     yours: bool = False,
+    acceptances: dict[str, dict[str, str]] | None = None,
 ) -> dict:
     """Every number here is computed from the analysis, never read back from it."""
     report = score_risks(analysis, cases)
+    written = {str(one) for one in (acceptances or {})}
     # A weak claim is not coverage: the test the AI named is about something else.
     # The two kinds that do count are shown apart, because "tested" and
     # "probably tested" are not the same promise and the ring holds both.
@@ -2620,7 +2664,15 @@ def _risk_result_context(
         "verified_count": verified,
         "probably_count": probably,
         "heat_rows": _heat_rows(report),
-        "untested": _untested_high(report),
+        "untested": _untested_high(report, written),
+        # Said quietly under the numbers, never in red: these are decided.
+        "accepted_untested": [
+            item.risk.id
+            for item in report.risks
+            if item.level == "high"
+            and item.coverage == "none"
+            and str(item.risk.id or "") in written
+        ],
         "level_pill": LEVEL_PILLS,
         "coverage_tone": COVERAGE_TONES,
         "ac_text": {criterion.id: criterion.text for criterion in criteria},
@@ -2650,6 +2702,13 @@ def _risk_result_context(
                 1
                 for one in report.risks
                 if one.level == "high" and one.coverage == "none"
+            ),
+            high_untested_open=sum(
+                1
+                for one in report.risks
+                if one.level == "high"
+                and one.coverage == "none"
+                and str(one.risk.id or "") not in written
             ),
             risks_check_test=sum(
                 1 for one in report.risks if one.coverage == "weak"
@@ -2700,6 +2759,7 @@ def risks_run(
     user_story: str = Form(default=""),
     criteria_json: str = Form(default="[]"),
     cases_json: str = Form(default="[]"),
+    acceptances_json: str = Form(default="{}"),
 ) -> HTMLResponse:
     user_story = user_story.strip()
     if not user_story:
@@ -2750,6 +2810,7 @@ def risks_run(
         criteria=criteria,
         notes=notes + guard_notes,
         provider_name=provider["name"] if provider else "unknown provider",
+        acceptances=_parse_acceptances_json(acceptances_json),
     )
 
 
@@ -2779,6 +2840,10 @@ def risks_rescore(
         provider_name="code" if automatic else "your adjusted scores",
         answered_line=RECHECKED_BY_CODE if automatic else ADJUSTED_SCORES,
         yours=not automatic,
+        # The browser has always sent the register; the page used to redraw
+        # without it and shout "2 high risks have no test" about two risks
+        # it had just drawn an "Accepted" chip on.
+        acceptances=payload.risk_acceptances,
     )
 
 
@@ -2815,6 +2880,9 @@ def risks_example(request: Request) -> HTMLResponse:
         notes=[],
         provider_name="saved example",
         is_example=True,
+        # R9 and R10 are accepted in writing in the demo, so the risk page
+        # says what Ship check says about them.
+        acceptances=dict(demo_acceptances()),
     )
 
 
@@ -3217,6 +3285,9 @@ async def ship_report_route(request: Request) -> HTMLResponse:
         decide_release(inputs),
         _ship_story(raw),
         ignored,
+        # The demo says so, so the report drops the "Draft" chip: the demo
+        # is nobody's draft and is never saved.
+        is_example=bool(raw.get("_is_example")),
         label=label,
         status_word=status_word,
     )

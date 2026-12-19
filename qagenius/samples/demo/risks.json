@@ -154,7 +154,7 @@
         "AC-8"
       ],
       "covered_by": [
-        "TC-005"
+        "TC-009"
       ],
       "test_idea": "Try a lower-case code on each browser."
     },

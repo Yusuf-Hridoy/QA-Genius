@@ -327,6 +327,11 @@
         criteriaTexts(latest)
       );
       event.detail.parameters.cases_json = JSON.stringify(currentCases(latest));
+      /* What has already been accepted in writing, so the answer does not
+       * come back shouting about risks somebody already signed for. */
+      event.detail.parameters.acceptances_json = JSON.stringify(
+        latest.risk_acceptances || {}
+      );
     });
 
     /* Arrived from "Find risks" on the story result: run once, then clear the
@@ -801,14 +806,20 @@
       window.QAG.setPagePill("");
       return;
     }
+    var written = acceptances();
     var untested = 0;
     Array.prototype.forEach.call(cards, function (card) {
       /* The same bucket the stat card counts: a high risk with no test, and
-       * one whose only evidence is a claim the words do not back. */
+       * one whose only evidence is a claim the words do not back. A risk
+       * accepted in writing is not in it — it has an owner and a review
+       * date, and the pill used to say "2 high with no test" about two
+       * risks Ship check called accepted on the same run. */
       var coverage = card.getAttribute("data-coverage");
+      var riskId = card.getAttribute("data-risk-id");
       if (
         card.getAttribute("data-level") === "high" &&
-        (coverage === "none" || coverage === "weak")
+        (coverage === "none" || coverage === "weak") &&
+        !written[riskId]
       ) {
         untested += 1;
       }

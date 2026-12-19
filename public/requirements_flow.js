@@ -62,15 +62,19 @@
     return out;
   }
 
+  /* A criterion is {id, text} once it has been through renumber(), and a
+   * plain string before that. Both are read here, and anything else reads
+   * as empty: `c.text.trim()` on a string threw before the Test cases page
+   * had drawn a single row, and the page stayed blank. */
   function criteriaTexts(run) {
-    return (run && run.criteria ? run.criteria : []).map(function (c) {
-      return c.text;
+    return (run && run.criteria ? run.criteria : []).map(function (one) {
+      return typeof one === "string" ? one : String((one && one.text) || "");
     });
   }
 
   function nonEmpty(run) {
     return criteriaTexts(run).filter(function (text) {
-      return text.trim() !== "";
+      return String(text || "").trim() !== "";
     });
   }
 

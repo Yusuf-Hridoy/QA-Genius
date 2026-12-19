@@ -1,6 +1,6 @@
 {
   "label": "AUR-14",
   "story_type": "User story",
-  "story": "As a shopper on Aurora Storefront, I want to enter a discount code at checkout so that I pay less for my order.",
+  "story": "As a shopper on Aurora Storefront, I want to enter a discount code at checkout on an order over $20.00 so that I pay less for my order.",
   "context": "Aurora Storefront checkout. Discount = 10% of the goods subtotal, never more than $50.00. Eligibility: the goods subtotal must be more than $20.00. One code per order. A code expires at the end of its last day. Amounts are rounded to the nearest cent, half up. An unknown code leaves the order total unchanged and shows an error."
 }

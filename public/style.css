@@ -2263,6 +2263,9 @@ body:has(.step-bar) .to-top{bottom:calc(var(--step-bar-h) + 16px)}
 .step-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   margin:0 0 12px;font-size:13px;color:var(--text-2)}
 .step-head-story{font-weight:600;color:var(--text)}
+/* "AUR-14 · Step 4 of 6 · Risks": one row, one reading of where you are. */
+.step-head-step{color:var(--text-2)}
+.step-head-step::before{content:"\00b7";margin-right:8px;color:var(--muted)}
 .step-head-sep{color:var(--muted)}
 .step-head-state{margin-left:auto;padding:2px 8px;border-radius:999px;
   border:1px solid var(--border);color:var(--text-2);background:var(--card-2)}

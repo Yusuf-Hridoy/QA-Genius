@@ -87,7 +87,9 @@
       {% block page_head %}
       {% if page_title %}
       <div class="page-head">
-        {% if eyebrow %}<span class="eyebrow" id="page-eyebrow">{{ eyebrow }}</span>{% endif %}
+        {# A step page says "Step 4 of 6 · Risks" once, in its header row.
+           Anything else with an eyebrow keeps it here. #}
+        {% if eyebrow and not step_id %}<span class="eyebrow" id="page-eyebrow">{{ eyebrow }}</span>{% endif %}
         <h1 class="page-title">{{ page_title }}</h1>
         {% if page_lede %}<p class="lede">{{ page_lede }}</p>{% endif %}
         <span class="page-pill" id="page-pill"{% if not page_pill %} hidden{% endif %}>{{ page_pill }}</span>

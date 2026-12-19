@@ -97,7 +97,7 @@ def test_the_three_states_never_rest_on_colour_alone() -> None:
     for state in ("none", "stale", "fresh"):
         assert f"{state}:" in card or f'"{state}"' in card
     assert '"Your work changed."' in card
-    assert "Matches your latest story" in card
+    assert "Up to date · " in card
     assert "Your latest work" in card
     # One line per state: a dot and a sentence, never the dot alone.
     assert 'el("span", "status-dot dot-" + tone)' in card

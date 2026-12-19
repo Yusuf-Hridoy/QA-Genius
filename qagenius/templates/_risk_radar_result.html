@@ -28,8 +28,14 @@
 </div>
 {% else %}
 <div class="todo-strip todo-strip-ok" role="status">
-  <p class="todo-strip-head">Every high risk has a test.</p>
+  <p class="todo-strip-head">{% if accepted_untested %}Every high risk has a test or an acceptance in writing.{% else %}Every high risk has a test.{% endif %}</p>
 </div>
+{% endif %}
+{# Said once, quietly, under the strip. An accepted risk has an owner and a
+   review date: there is nothing here for anybody to do, and it used to sit
+   in a red strip arguing with the Ship check row that called it accepted. #}
+{% if accepted_untested %}
+<p class="muted small risk-accepted-note">{{ accepted_untested | length }} accepted in writing · {{ accepted_untested | join(", ") }}</p>
 {% endif %}
 
 {# ── one compact row of numbers ───────────────────────────────────── #}
@@ -38,8 +44,9 @@
   <div class="stat"><div class="num">{{ report.counts.high }}</div><div class="lbl">High risk</div></div>
   <div class="stat"><div class="num">{{ covered }}<span class="unit"> / {{ report.counts.total }}</span></div>
     <div class="lbl">Tested</div></div>
-  <div class="stat{% if report.counts.untested_high %} stat-bad{% endif %}">
-    <div class="num">{{ report.counts.untested_high }}</div><div class="lbl">High risk, no test</div>
+  {# The open ones. The accepted ones are on the line above the numbers. #}
+  <div class="stat{% if untested %} stat-bad{% endif %}">
+    <div class="num">{{ untested | length }}</div><div class="lbl">High risk, no test</div>
   </div>
 </div>
 

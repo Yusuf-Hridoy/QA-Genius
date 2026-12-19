@@ -23,6 +23,8 @@ from pathlib import Path
 from qagenius.models import (
     AutomationScript,
     DuelComparison,
+    DuelFork,
+    DuelSummary,
     Interpretation,
     RiskAnalysis,
     TestCase,
@@ -190,8 +192,11 @@ def demo_plan():
 def demo_ship():
     """The demo's release decision, worked out from the demo's own inputs.
 
-    Automation is left out on purpose: the demo shows what a run looks like
-    before anybody writes the code, and a check nobody ran counts as 0.
+    Every check the demo has an answer for is handed in, because a check
+    that did not run scores 0 of 2 and drags the letter down for no reason
+    a reader can see. The demo had six of seven answers and still showed an
+    F, which reads as a broken product rather than a story with one open
+    question.
     """
     from qagenius.models import AmbiguityAnalysis
     from qagenius.services.release_decision import decide_release
@@ -200,8 +205,21 @@ def demo_ship():
     story = demo_story()
     plan = demo_plan()
     factors, _, _ = demo_matrix()
+    _, _, comparison = demo_duel()
+    script, selected = demo_automation()
+    agreed = len(comparison.agreements)
+    total = agreed + len(comparison.forks)
     return decide_release(
         ShipInputs(
+            duel=DuelSummary(
+                agreement_pct=100 if not total else round(100 * agreed / total),
+                forks=[
+                    DuelFork(topic=one.topic, severity=one.severity)
+                    for one in comparison.forks
+                ],
+            ),
+            automation_script=script,
+            automation_selected_ids=list(selected),
             story=story.story,
             context=story.context,
             criteria=story.criteria_text,
@@ -233,4 +251,5 @@ def demo_counts() -> dict[str, int]:
         list(demo_review().suite.test_cases),
         demo_risks(),
         demo_story_check()["result"],
+        acceptances=dict(demo_acceptances()),
     )

@@ -42,6 +42,7 @@ def counts_for(
     test_cases: list[TestCase] | None = None,
     risks: RiskAnalysis | None = None,
     story_check: dict | None = None,
+    acceptances: dict[str, dict[str, str]] | None = None,
 ) -> dict[str, int]:
     """Every number a page is allowed to show about this run."""
     cases = list(test_cases or [])
@@ -52,15 +53,27 @@ def counts_for(
         "risks": 0,
         "high_risks": 0,
         "high_untested": 0,
+        "high_untested_open": 0,
         "risks_check_test": 0,
     }
     if risks is None:
         return counts
     report = score_risks(risks, cases)
+    written = set(acceptances or {})
+    untested = [
+        one
+        for one in report.risks
+        if one.level == "high" and one.coverage == NO_TEST
+    ]
     counts["risks"] = len(report.risks)
     counts["high_risks"] = sum(1 for one in report.risks if one.level == "high")
-    counts["high_untested"] = sum(
-        1 for one in report.risks if one.level == "high" and one.coverage == NO_TEST
+    counts["high_untested"] = len(untested)
+    # A risk somebody accepted in writing, with an owner and a review date,
+    # is a decision already taken. The risk desk shouted "2 high risks have
+    # no test" in red beside a Ship check row that read "accepted": both
+    # were counting truly, and they were counting different things.
+    counts["high_untested_open"] = sum(
+        1 for one in untested if str(one.risk.id or "") not in written
     )
     counts["risks_check_test"] = sum(
         1 for one in report.risks if one.coverage == CHECK_THE_TEST

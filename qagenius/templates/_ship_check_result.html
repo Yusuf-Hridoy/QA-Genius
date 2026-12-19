@@ -41,7 +41,6 @@
       {# One line about how current this is. source_card.js fills it; the
          page used to carry three lines that could disagree with each other. #}
       <div id="source-card-slot"></div>
-      <p class="muted small">{{ report.checked }} of {{ total_checks }} checks ran</p>
       <div class="ship-banner-actions">
         {% if todo %}
         <a class="btn btn-primary" href="{{ todo[0].link }}">Open {{ tools[todo[0].id] }}</a>
@@ -57,18 +56,21 @@
               aria-label="Grade {{ grade.letter }}. Why this grade?">
         <span class="grade-letter">{{ grade.letter }}</span>
       </button>
-      <p class="grade-points">{{ grade.points }} of {{ grade.max_points }} points</p>
+      {# One line under the letter, and only one. A check nobody ran scored
+         0, and saying so is the difference between a grade and a
+         flattering one; when they all ran, saying that is worth as much. #}
       {% if grade.not_done %}
-      {# A check nobody ran scored 0. Saying so under the letter is the
-         difference between a grade and a flattering one. #}
-      <p class="grade-missed">{{ grade.not_done }} check{{ "" if grade.not_done == 1 else "s" }}
-        not done yet count{{ "s" if grade.not_done == 1 else "" }} as 0</p>
+      <p class="grade-missed">{{ grade.not_done }} check{{ "" if grade.not_done == 1 else "s" }} not run yet count{{ "s" if grade.not_done == 1 else "" }} as 0</p>
+      {% else %}
+      <p class="grade-points">All checks ran</p>
       {% endif %}
       <button type="button" class="btn btn-small grade-open" id="grade-open"
               aria-expanded="false" aria-controls="grade-why">How it's worked out</button>
       <div class="grade-why card" id="grade-why" hidden>
         <p class="grade-why-head"><strong>Why {{ grade.letter }}: {{ grade.points }} of
           {{ grade.max_points }} points</strong></p>
+        {# The arithmetic the banner used to shout. #}
+        <p class="muted small">{{ report.checked }} of {{ total_checks }} checks ran · {{ fine | length }} of {{ ran | length }} fine</p>
         <ul class="grade-lines">
           {% for line in grade.lines %}<li>{{ line }}</li>{% endfor %}
         </ul>
@@ -206,7 +208,10 @@
     <div class="row card-head">
       <span class="eyebrow">Your story</span>
       {% if story_label %}<span class="chip chip-id">{{ story_label }}</span>{% endif %}
-      {% if story_status_word %}<span class="chip">{{ story_status_word }}</span>{% endif %}
+      {# The demo is nobody's draft. Saying "Draft" beside a banner that
+         says "Nothing is saved" reads as work in progress the reader
+         cannot find in My stories. #}
+      {% if story_status_word and not is_example %}<span class="chip">{{ story_status_word }}</span>{% endif %}
       <span class="spacer"></span>
       <a class="btn btn-sm" href="/requirements/story">Change story</a>
     </div>

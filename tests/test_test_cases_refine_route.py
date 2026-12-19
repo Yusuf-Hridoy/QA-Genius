@@ -233,11 +233,14 @@ def test_example_strengthen_only_adds_cases() -> None:
     response = client.post("/requirements/test-cases/example-strengthen")
     assert response.status_code == 200
     body = response.text
-    assert "+6 added" in body
+    assert "+4 added" in body
     assert "~0 changed" in body
     assert "−0 removed" in body
     assert "Criteria needing more tests" in body
-    assert "2 → 0" in body
+    # Nothing is thin to begin with any more: the demo ships with the second
+    # test AC-4 and AC-5 each needed, so strengthening deepens what is
+    # already covered rather than filling a hole.
+    assert "0 → 0" in body
     assert "This only adds tests." in body
 
 

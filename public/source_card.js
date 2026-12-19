@@ -102,21 +102,21 @@
    * on the story, so promising it matches your criteria would be a lie. */
   var DEPENDS_ON_STORY_ONLY = { matrix: true };
 
-  function freshLine(desk, latest, builtAt) {
-    var when = window.QAGRun.timeAgo(builtAt);
-    var built = when ? " · built " + when : "";
-    if (DEPENDS_ON_STORY_ONLY[desk]) {
-      return "Matches your latest story" + built;
-    }
+  /* The same four words the stepper and the sidebar use, and nothing else.
+   *
+   * This line used to claim it matched your latest story, with a count and
+   * a time and a green tick, beside a stepper that said "Example" and a
+   * Ship check that claimed to be current in different words again. Four
+   * names for three states, on one screen. */
+  function freshLine(desk, latest) {
+    if (DEPENDS_ON_STORY_ONLY[desk]) return "Up to date";
     return (
-      "Matches your latest story, " +
+      "Up to date · " +
       latest.criteriaCount +
       (latest.criteriaCount === 1 ? " criterion" : " criteria") +
       " and " +
       latest.caseCount +
-      (latest.caseCount === 1 ? " test case" : " test cases") +
-      built +
-      "."
+      (latest.caseCount === 1 ? " test case" : " test cases")
     );
   }
 
@@ -191,13 +191,17 @@
     return Boolean(flag && flag.getClientRects().length);
   }
 
-  /* A sample is on screen: say so, and offer to do the real thing. */
+  /* The demo is on screen: say so in the step's own word, and offer to do
+     the real thing. "Example" here, "Example" in the stepper, "Example" in
+     the sidebar — one word for one state. */
   function buildExample(card, desk, latest) {
     card.className = "source-card none example";
     card.appendChild(icon(ICONS.none, "source-mark"));
     var body = el("div", "source-body");
     if (!resultSaysSample()) {
-      body.appendChild(el("p", "source-title", "Showing a sample."));
+      body.appendChild(
+        el("p", "source-title", "Example · built from the demo story")
+      );
     }
     body.appendChild(
       el(
@@ -254,7 +258,7 @@
     card.className = "source-card fresh";
     card.appendChild(icon(ICONS.fresh, "source-mark"));
     var body = el("div", "source-body");
-    body.appendChild(statusLine("ok", freshLine(desk, latest, status.built_at)));
+    body.appendChild(statusLine("ok", freshLine(desk, latest)));
     /* Either the recheck is still pending (auto) or it has just run and left
      * its record; both are worth saying, because neither cost a key. */
     var rechecked = run && run.risk_analysis_rechecked;
@@ -303,8 +307,13 @@
 
   function buildShip(card, run, status) {
     card.className = "source-card status-only";
+    if (run && run._is_example) {
+      card.className = "source-card status-only example";
+      card.appendChild(statusLine("ok", "Example · built from the demo story"));
+      return;
+    }
     if (!status.changes.length) {
-      card.appendChild(statusLine("ok", "Up to date with your latest work."));
+      card.appendChild(statusLine("ok", "Up to date"));
       return;
     }
     var line = statusLine(
@@ -322,8 +331,8 @@
    * The stepper used to tick a step when its number was lower than the one
    * you were on. That is its position, not its content, so Story and
    * Criteria showed a green tick on the Test cases page with nothing
-   * written at all. The sidebar and the source cards said "Matches your
-   * work" for desks that had never been built.
+   * written at all, and the sidebar and the source cards claimed to match
+   * your work for desks that had never been built.
    *
    *   not_started  nothing built for this step in this run
    *   example      the run is the demo
@@ -421,48 +430,10 @@
     }
   }
 
-  /* ---------- the sidebar ---------- */
-
-  /* A dot or a tick beside each desk, so the state is known before clicking.
-   * Colour alone would say nothing to a colour-blind reader, so each one
-   * carries a shape and a word only a screen reader hears. */
-  function renderNav() {
-    var slots = document.querySelectorAll(".nav-status[data-desk]");
-    if (!slots.length || !window.QAGRun) return;
-    var run = window.QAGRun.read();
-    Array.prototype.forEach.call(slots, function (slot) {
-      var desk = slot.getAttribute("data-desk");
-      var status = window.QAGRun.statusOf(desk, run);
-      var stale = desk === "ship" ? status.changes.length > 0 : status.state === "stale";
-      slot.textContent = "";
-      slot.removeAttribute("title");
-      if (stale) {
-        var reason =
-          desk === "ship"
-            ? "Old — some of this is older than your latest work"
-            : "Old — " + (status.changes[0] || "your work changed").toLowerCase();
-        slot.appendChild(el("span", "dot-stale"));
-        slot.appendChild(el("span", "sr-only", "out of date"));
-        slot.setAttribute("title", reason);
-        slot.setAttribute("aria-label", reason);
-        return;
-      }
-      if (desk !== "ship" && status.state === "fresh") {
-        slot.appendChild(icon(ICONS.fresh, "tick-fresh"));
-        slot.appendChild(el("span", "sr-only", "matches your latest work"));
-        slot.setAttribute("title", "Matches your latest work");
-        slot.setAttribute("aria-label", "Matches your latest work");
-        return;
-      }
-      slot.removeAttribute("aria-label");
-    });
-  }
-
   /* ---------- the "next" strip on a result ---------- */
 
-  /* The same four words the stepper uses. "Not built yet", "Old" and
-   * "Matches your work" were three more ways of saying the same three
-   * things, in three different places. */
+  /* The same four words the stepper uses. There used to be three more
+   * ways of saying these same three things, in three different places. */
   var STATE_WORDS = {
     none: STEP_STATES.not_started,
     stale: STEP_STATES.needs_update,
@@ -507,6 +478,11 @@
 
     var run = window.QAGRun.read();
     var status = window.QAGRun.statusOf(desk, run);
+    /* The whole run is the demo, however each desk got its own answer, so
+     * the card says the word the stepper says. It used to read "Up to
+     * date · 8 criteria and 19 test cases" on a page whose stepper said
+     * "Example" six times. */
+    if (run && run._is_example) status = { state: "example", changes: [] };
     var latest = window.QAGRun.describeLatest(run);
 
     card.textContent = "";
@@ -538,6 +514,10 @@
       latest.storyTitle ? "yes" : "no"
     );
     dimStaleResult(desk, status.state);
+    /* The card draws its own button after the page settled, so the
+     * one-yellow rule has to look again: the risk desk showed a yellow
+     * "Find risks for this" next to the bar's yellow Next. */
+    if (window.QAG && window.QAG.oneYellow) window.QAG.oneYellow();
   }
 
   /* An out-of-date answer is still an answer: it stays on screen, dimmed and
@@ -607,7 +587,6 @@
 
   function drawAll() {
     render();
-    renderNav();
     renderNext();
     renderSteps();
   }
